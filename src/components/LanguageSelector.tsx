@@ -6,10 +6,10 @@ import { Language } from '@/lib/translations';
 export default function LanguageSelector() {
   const { lang, setLang } = useLanguage();
 
-  const languages: { code: Language; label: string; flag: string }[] = [
-    { code: 'ps', label: 'پښتو', flag: '🏔️' },
-    { code: 'ur', label: 'اردو', flag: '🇵🇰' },
-    { code: 'en', label: 'English', flag: '🌐' },
+  const languages: { code: Language; label: string; icon: string }[] = [
+    { code: 'ps', label: 'پښتو', icon: '🏔️' },
+    { code: 'ur', label: 'اردو', icon: '🌙' },
+    { code: 'en', label: 'English', icon: '🌐' },
   ];
 
   return (
@@ -18,13 +18,16 @@ export default function LanguageSelector() {
         <button
           key={l.code}
           onClick={() => setLang(l.code)}
-          className={`px-4 py-2 rounded-full text-base font-medium transition-all ${
-            lang === l.code
-              ? 'bg-emerald-700 text-white shadow-md'
-              : 'bg-white/80 text-emerald-800 border border-emerald-200 hover:bg-emerald-50'
-          }`}
+          className={`
+            px-5 py-2.5 rounded-2xl text-sm font-semibold transition-all duration-300
+            ${lang === l.code
+              ? 'bg-gradient-to-r from-calm-600 to-ocean-500 text-white shadow-lg shadow-calm-500/20 scale-105'
+              : 'glass-card text-calm-800 hover:shadow-md hover:scale-[1.02] active:scale-95'
+            }
+          `}
         >
-          <span className="mr-1">{l.flag}</span> {l.label}
+          <span className="mr-1.5 text-base">{l.icon}</span>
+          {l.label}
         </button>
       ))}
     </div>

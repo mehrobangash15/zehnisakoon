@@ -6,17 +6,59 @@ import PageHeader from '@/components/PageHeader';
 
 type Topic = 'depression' | 'anxiety' | 'ptsd' | 'stigma' | 'sleep' | 'anger';
 
+const topicIcons: Record<Topic, React.ReactNode> = {
+  depression: (
+    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+      <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>
+    </svg>
+  ),
+  anxiety: (
+    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+      <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><line x1="8" y1="15" x2="16" y2="15"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>
+    </svg>
+  ),
+  ptsd: (
+    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+    </svg>
+  ),
+  stigma: (
+    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+  ),
+  sleep: (
+    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+  ),
+  anger: (
+    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+      <circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><path d="M7.5 8l2 1.5"/><path d="M16.5 8l-2 1.5"/>
+    </svg>
+  ),
+};
+
+const topicGradients: Record<Topic, string> = {
+  depression: 'from-ocean-400 to-ocean-600',
+  anxiety: 'from-sunset-400 to-sunset-600',
+  ptsd: 'from-rose-400 to-rose-600',
+  stigma: 'from-lavender-400 to-lavender-600',
+  sleep: 'from-indigo-400 to-indigo-600',
+  anger: 'from-red-400 to-orange-500',
+};
+
 export default function LibraryPage() {
   const { t, dir, lang } = useLanguage();
   const [activeTopic, setActiveTopic] = useState<Topic | null>(null);
 
-  const topics: { key: Topic; icon: string; titleKey: string }[] = [
-    { key: 'depression', icon: '😞', titleKey: 'libDepression' },
-    { key: 'anxiety', icon: '😰', titleKey: 'libAnxiety' },
-    { key: 'ptsd', icon: '💔', titleKey: 'libPTSD' },
-    { key: 'stigma', icon: '🤫', titleKey: 'libStigma' },
-    { key: 'sleep', icon: '😴', titleKey: 'sleep' },
-    { key: 'anger', icon: '😤', titleKey: 'anger' },
+  const topics: { key: Topic; titleKey: string }[] = [
+    { key: 'depression', titleKey: 'libDepression' },
+    { key: 'anxiety', titleKey: 'libAnxiety' },
+    { key: 'ptsd', titleKey: 'libPTSD' },
+    { key: 'stigma', titleKey: 'libStigma' },
+    { key: 'sleep', titleKey: 'sleep' },
+    { key: 'anger', titleKey: 'anger' },
   ];
 
   const content: Record<Topic, { title: Record<string, string>; sections: { heading: Record<string, string>; body: Record<string, string> }[] }> = {
@@ -174,27 +216,40 @@ export default function LibraryPage() {
 
   if (activeTopic) {
     const c = content[activeTopic];
+    const gradient = topicGradients[activeTopic];
     return (
-      <div className="max-w-lg mx-auto px-4 py-6 min-h-screen" dir={dir}>
+      <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
         <PageHeader titleKey="menuLibrary" />
 
-        <div className="mt-4">
-          <h2 className="text-2xl font-bold text-emerald-800 mb-4">
-            {topics.find(t => t.key === activeTopic)?.icon} {c.title[lang] || c.title.en}
-          </h2>
-
-          {c.sections.map((sec, i) => (
-            <div key={i} className="bg-white rounded-2xl p-5 shadow-sm mb-4">
-              <h3 className="text-lg font-bold text-gray-800 mb-2">{sec.heading[lang] || sec.heading.en}</h3>
-              <p className="text-gray-700 leading-relaxed whitespace-pre-line">{sec.body[lang] || sec.body.en}</p>
+        <div className="mt-4 animate-fade-in">
+          {/* Topic header */}
+          <div className="glass-card rounded-3xl p-6 mb-5 text-center">
+            <div className={`inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br ${gradient} items-center justify-center text-white shadow-lg mb-3`}>
+              {topicIcons[activeTopic]}
             </div>
-          ))}
+            <h2 className="text-2xl font-bold bg-gradient-to-r from-calm-700 to-ocean-600 bg-clip-text text-transparent">
+              {c.title[lang] || c.title.en}
+            </h2>
+          </div>
+
+          {/* Sections */}
+          <div className="space-y-4 stagger-children">
+            {c.sections.map((sec, i) => (
+              <div key={i} className="glass-card rounded-2xl p-5">
+                <h3 className="text-lg font-bold text-gray-800 mb-2">{sec.heading[lang] || sec.heading.en}</h3>
+                <p className="text-gray-600 leading-relaxed whitespace-pre-line">{sec.body[lang] || sec.body.en}</p>
+              </div>
+            ))}
+          </div>
 
           <button
             onClick={() => setActiveTopic(null)}
-            className="block w-full text-center bg-emerald-100 text-emerald-700 py-4 rounded-xl text-lg font-medium mt-4"
+            className="flex items-center justify-center gap-2 w-full mt-5 glass-card text-calm-600 py-4 rounded-2xl text-lg font-medium hover:shadow-lg transition-all"
           >
-            ← {lang === 'ps' ? 'واپس' : lang === 'ur' ? 'واپس' : 'Back'}
+            <svg className={`w-5 h-5 ${dir === 'rtl' ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+              <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+            </svg>
+            {lang === 'ps' ? 'واپس' : lang === 'ur' ? 'واپس' : 'Back'}
           </button>
         </div>
       </div>
@@ -202,34 +257,42 @@ export default function LibraryPage() {
   }
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-6 min-h-screen" dir={dir}>
+    <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
       <PageHeader titleKey="menuLibrary" />
 
-      <p className="text-gray-600 mt-4 mb-6 text-center">
+      <p className="text-gray-400 mt-4 mb-6 text-center animate-fade-in">
         {lang === 'ps' ? 'په ساده ژبه معلومات — پوه شئ او ځان ته پام وکړئ' : lang === 'ur' ? 'آسان زبان میں معلومات — سمجھیں اور اپنا خیال رکھیں' : 'Information in simple words — understand and take care of yourself'}
       </p>
 
-      <div className="space-y-3">
+      <div className="space-y-3 stagger-children">
         {topics.map((topic) => (
           <button
             key={topic.key}
             onClick={() => setActiveTopic(topic.key)}
-            className="w-full text-start bg-white rounded-2xl shadow-sm p-5 flex items-center gap-4 hover:bg-purple-50 active:scale-[0.98] transition-all"
+            className="w-full text-start glass-card rounded-2xl p-5 flex items-center gap-4 hover:shadow-lg active:scale-[0.98] transition-all duration-200 group"
           >
-            <span className="text-3xl">{topic.icon}</span>
-            <span className="text-lg font-bold text-gray-800">
+            <div className={`flex-shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br ${topicGradients[topic.key]} flex items-center justify-center text-white shadow-md group-hover:shadow-lg transition-shadow`}>
+              {topicIcons[topic.key]}
+            </div>
+            <span className="text-lg font-bold text-gray-800 flex-1">
               {content[topic.key].title[lang] || content[topic.key].title.en}
             </span>
+            <svg className={`w-5 h-5 text-gray-300 group-hover:text-calm-500 transition-colors ${dir === 'rtl' ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
           </button>
         ))}
       </div>
 
-      {/* Link to research section */}
+      {/* Research link */}
       <a
         href="/library/research"
-        className="block mt-6 text-center bg-indigo-100 text-indigo-700 py-4 rounded-xl text-lg font-medium"
+        className="flex items-center justify-center gap-3 mt-6 bg-gradient-to-r from-lavender-500 to-lavender-600 text-white py-4 rounded-2xl text-lg font-bold shadow-lg shadow-lavender-400/30 hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
       >
-        🔬 {t('menuResearch' as any)}
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        {t('menuResearch' as any)}
       </a>
     </div>
   );
