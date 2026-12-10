@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* RTL support for Pashto/Urdu */
+[dir="rtl"] {
+  font-family: 'Segoe UI', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', Tahoma, sans-serif;
+}
+
+/* Large tap targets for mobile */
+button, a {
+  min-height: 44px;
+}
+
+/* Smooth animations */
+.animate-breathe {
+  animation: breathe 8s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  25% { transform: scale(1.3); opacity: 1; }
+  50% { transform: scale(1); opacity: 0.6; }
+  75% { transform: scale(1.3); opacity: 1; }
+}
+
+/* Mood emoji bounce */
+.mood-bounce {
+  transition: transform 0.2s;
+}
+.mood-bounce:hover {
+  transform: scale(1.15);
+}
+.mood-bounce:active {
+  transform: scale(0.95);
+}

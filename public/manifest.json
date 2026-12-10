@@ -1,0 +1,18 @@
+{
+  "name": "ZehniSakoon - ذہنی سکون",
+  "short_name": "ZehniSakoon",
+  "description": "Mental health support for the people of KP - دماغی صحت کی مدد",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ecfdf5",
+  "theme_color": "#065f46",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
