@@ -67,7 +67,7 @@ export default function ScreeningPage() {
     if (pct <= 0.65) return {
       level: 'resultModerate',
       gradient: 'from-sunset-400 to-sunset-600',
-      bgGradient: 'from-sunset-50 to-amber-100',
+      bgGradient: 'from-sunset-50 to-sunset-100',
       textColor: 'text-sunset-700',
       icon: (
         <svg className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -100,8 +100,8 @@ export default function ScreeningPage() {
       <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
         <PageHeader titleKey="menuCheckYourself" />
 
-        <div className={`glass-card rounded-3xl p-8 text-center mt-4 animate-fade-in bg-gradient-to-br ${result.bgGradient}`}>
-          <div className={`inline-flex w-20 h-20 rounded-3xl bg-gradient-to-br ${result.gradient} items-center justify-center text-white shadow-lg mb-5`}>
+        <div className={`glass-card rounded-3xl p-8 text-center mt-4 animate-fade-in`}>
+          <div className={`inline-flex w-20 h-20 rounded-3xl bg-lavender-100 items-center justify-center text-ocean-700 mb-5`}>
             {result.icon}
           </div>
           <h2 className={`text-2xl font-bold mb-3 ${result.textColor}`}>
@@ -115,7 +115,7 @@ export default function ScreeningPage() {
         {result.level === 'resultSevere' && (
           <a
             href="/crisis"
-            className="flex items-center justify-center gap-3 mt-5 bg-gradient-to-r from-red-500 to-rose-500 text-white py-4 rounded-2xl text-lg font-bold shadow-lg shadow-red-400/30 hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+            className="flex items-center justify-center gap-3 mt-5 bg-red-500 hover:bg-red-600 text-white py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
           >
             <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/>
@@ -127,7 +127,7 @@ export default function ScreeningPage() {
         <div className="flex gap-3 mt-5">
           <button
             onClick={restart}
-            className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-calm-500 to-ocean-500 text-white py-4 rounded-2xl text-lg font-bold shadow-lg shadow-calm-400/30 hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+            className="flex-1 flex items-center justify-center gap-2 bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
@@ -153,7 +153,7 @@ export default function ScreeningPage() {
       {/* Progress */}
       <div className="mt-4 mb-6 animate-fade-in">
         <div className="flex justify-between text-sm mb-2">
-          <span className="font-bold bg-gradient-to-r from-calm-600 to-ocean-500 bg-clip-text text-transparent">
+          <span className="font-bold text-ocean-700">
             {current + 1} / {total}
           </span>
           <span className="text-gray-400">
@@ -162,7 +162,7 @@ export default function ScreeningPage() {
         </div>
         <div className="w-full h-2.5 bg-white/60 rounded-full overflow-hidden backdrop-blur-sm shadow-inner">
           <div
-            className="h-full bg-gradient-to-r from-calm-400 via-ocean-400 to-lavender-400 rounded-full transition-all duration-500 ease-out"
+            className="h-full bg-calm-600 rounded-full transition-all duration-500 ease-out"
             style={{ width: `${((current + 1) / total) * 100}%` }}
           />
         </div>
@@ -181,7 +181,7 @@ export default function ScreeningPage() {
 
       {/* Question */}
       <div className="glass-card rounded-3xl p-6 mb-6 animate-fade-in">
-        <div className="inline-flex w-10 h-10 rounded-xl bg-gradient-to-br from-lavender-400 to-lavender-600 items-center justify-center text-white shadow-md mb-4">
+        <div className="inline-flex w-10 h-10 rounded-xl bg-lavender-100 items-center justify-center text-ocean-700 mb-4">
           <span className="text-lg font-bold">{current + 1}</span>
         </div>
         <p className="text-xl leading-relaxed text-gray-800 font-medium">
@@ -195,10 +195,10 @@ export default function ScreeningPage() {
           <button
             key={key}
             onClick={() => selectAnswer(answerScores[i])}
-            className="w-full text-start glass-card hover:shadow-lg rounded-2xl px-5 py-4 text-lg transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] group"
+            className="w-full text-start glass-card rounded-2xl px-5 py-4 text-lg transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] group"
           >
             <div className="flex items-center gap-3">
-              <div className={`w-8 h-8 rounded-xl bg-gradient-to-br ${answerGradients[i]} flex items-center justify-center text-white text-sm font-bold shadow-sm group-hover:shadow-md transition-shadow`}>
+              <div className={`w-8 h-8 rounded-xl bg-lavender-100 flex items-center justify-center text-ocean-700 text-sm font-bold transition-shadow`}>
                 {i + 1}
               </div>
               <span className="text-gray-700 font-medium">{t(key as any)}</span>

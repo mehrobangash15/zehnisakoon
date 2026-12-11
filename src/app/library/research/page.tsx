@@ -138,7 +138,7 @@ export default function ResearchPage() {
         <div key={si} className="mb-8 animate-fade-in">
           {/* Section header */}
           <div className="flex items-center gap-3 mb-4">
-            <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${sectionGradients[si]} flex items-center justify-center text-white shadow-md`}>
+            <div className={`w-10 h-10 rounded-xl bg-lavender-100 flex items-center justify-center text-ocean-700`}>
               {sectionIcons[si]}
             </div>
             <h2 className="text-xl font-bold text-gray-800">

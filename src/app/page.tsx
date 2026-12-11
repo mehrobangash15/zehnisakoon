@@ -63,51 +63,36 @@ const ProfessionalIcon = () => (
 );
 
 export default function Home() {
-  const { t, dir, isReady } = useLanguage();
+  const { t, dir } = useLanguage();
 
   return (
     <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
-      {/* Header with logo */}
-      <div className="text-center mb-8 animate-fade-in">
-        <div className="relative inline-block">
-          <div className="absolute inset-0 bg-gradient-to-br from-calm-300/40 to-ocean-300/40 rounded-full blur-2xl animate-breathe" />
-          <Image
-            src="/logo.png"
-            alt="ZehniSakoon Logo"
-            width={120}
-            height={120}
-            className="mx-auto mb-4 relative drop-shadow-lg"
-            priority
-          />
-        </div>
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-calm-700 via-ocean-600 to-lavender-500 bg-clip-text text-transparent mb-2">
-          ذہنی سکون
-        </h1>
-        <p className="text-gray-500 text-base leading-relaxed">
+      {/* Header: the logo itself, on a clean background */}
+      <div className="text-center mb-7 animate-fade-in">
+        <Image
+          src="/logo-clear.png"
+          alt="ZehniSakoon, ذہنی سکون, Mental Peace"
+          width={260}
+          height={217}
+          className="mx-auto mb-3"
+          priority
+        />
+        <p className="text-gray-500 text-base leading-relaxed max-w-xs mx-auto">
           {t('tagline')}
         </p>
       </div>
 
       {/* Language selector */}
-      <div className="mb-8">
+      <div className="mb-5">
         <LanguageSelector />
       </div>
 
-      {/* Feature badges */}
-      <div className="flex justify-center gap-3 mb-8">
-        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full glass-card text-calm-700 text-xs font-medium">
-          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-          {t('free')}
-        </span>
-        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full glass-card text-ocean-600 text-xs font-medium">
-          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-            <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" />
-          </svg>
-          {t('offlineReady')}
-        </span>
-      </div>
+      {/* Two quiet notes instead of badges */}
+      <p className="flex justify-center items-center gap-2 text-xs text-gray-500 mb-7">
+        <span>{t('free')}</span>
+        <span className="w-1 h-1 rounded-full bg-calm-400" aria-hidden="true" />
+        <span>{t('offlineReady')}</span>
+      </p>
 
       {/* Main menu cards */}
       <div className="space-y-3 mb-10 stagger-children">
@@ -117,7 +102,6 @@ export default function Home() {
           icon={<CrisisIcon />}
           titleKey="menuCrisis"
           descKey="menuCrisisDesc"
-          gradient="from-red-400 to-rose-500"
           emergency
         />
 
@@ -126,7 +110,6 @@ export default function Home() {
           icon={<ScreeningIcon />}
           titleKey="menuCheckYourself"
           descKey="menuCheckYourselfDesc"
-          gradient="from-calm-500 to-calm-600 shadow-calm-500/30"
         />
 
         <MenuCard
@@ -134,7 +117,6 @@ export default function Home() {
           icon={<ExercisesIcon />}
           titleKey="menuExercises"
           descKey="menuExercisesDesc"
-          gradient="from-ocean-400 to-ocean-600 shadow-ocean-400/30"
         />
 
         <MenuCard
@@ -142,7 +124,6 @@ export default function Home() {
           icon={<MoodIcon />}
           titleKey="menuMoodTracker"
           descKey="menuMoodTrackerDesc"
-          gradient="from-sunset-300 to-amber-400 shadow-amber-400/30"
         />
 
         <MenuCard
@@ -150,7 +131,6 @@ export default function Home() {
           icon={<LibraryIcon />}
           titleKey="menuLibrary"
           descKey="menuLibraryDesc"
-          gradient="from-lavender-400 to-lavender-500 shadow-lavender-400/30"
         />
 
         <MenuCard
@@ -158,7 +138,6 @@ export default function Home() {
           icon={<ResearchIcon />}
           titleKey="menuResearch"
           descKey="menuResearchDesc"
-          gradient="from-indigo-400 to-indigo-600 shadow-indigo-400/30"
         />
 
         <MenuCard
@@ -166,16 +145,15 @@ export default function Home() {
           icon={<ProfessionalIcon />}
           titleKey="menuProfessional"
           descKey="menuProfessionalDesc"
-          gradient="from-ocean-500 to-blue-600 shadow-ocean-500/30"
         />
       </div>
 
       {/* Footer */}
-      <footer className="text-center py-8 border-t border-white/30">
-        <p className="text-gray-400 text-sm">
+      <footer className="text-center py-8 border-t border-[#dcebe2]">
+        <p className="text-gray-500 text-sm">
           {t('madeFor')}
         </p>
-        <p className="text-gray-300 text-xs mt-2 tracking-wide">
+        <p className="text-gray-500 text-xs mt-2 tracking-wide" dir="ltr">
           ZehniSakoon v1.0 — KPCVE 2026
         </p>
       </footer>

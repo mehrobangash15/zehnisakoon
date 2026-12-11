@@ -1,34 +1,76 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  --color-calm-50: #f0fdf8;
-  --color-calm-100: #dcfce9;
-  --color-calm-200: #bbf7d4;
-  --color-calm-300: #86efad;
-  --color-calm-400: #4ade80;
-  --color-calm-500: #22c55e;
-  --color-calm-600: #16a34a;
-  --color-calm-700: #15803d;
-  --color-calm-800: #166534;
-  --color-calm-900: #14532d;
-  --color-ocean-50: #f0f9ff;
-  --color-ocean-100: #e0f2fe;
-  --color-ocean-200: #bae6fd;
-  --color-ocean-300: #7dd3fc;
-  --color-ocean-400: #38bdf8;
-  --color-ocean-500: #0ea5e9;
-  --color-ocean-600: #0284c7;
-  --color-lavender-50: #faf5ff;
-  --color-lavender-100: #f3e8ff;
-  --color-lavender-200: #e9d5ff;
-  --color-lavender-300: #d8b4fe;
-  --color-lavender-400: #c084fc;
-  --color-lavender-500: #a855f7;
-  --color-sunset-50: #fff7ed;
-  --color-sunset-100: #ffedd5;
-  --color-sunset-200: #fed7aa;
-  --color-sunset-300: #fdba74;
+  /* Fresh Leaf: colors taken from the ZehniSakoon logo */
+  --font-sans: var(--font-nunito), 'Nunito', system-ui, sans-serif;
+
+  /* Greens: logo leaf #24A045 and "Sakoon" emerald #0C8F4E */
+  --color-calm-50: #f1f8f3;
+  --color-calm-100: #e2f2e7;
+  --color-calm-200: #c3e5cd;
+  --color-calm-300: #7cc492;
+  --color-calm-400: #24a045;
+  --color-calm-500: #0b864a;
+  --color-calm-600: #0a7f45;
+  --color-calm-700: #0a6b42;
+  --color-calm-800: #075a3a;
+  --color-calm-900: #054a31;
+
+  /* Teals: logo head and "Zehni" #005852, "Mental Peace" #04685C */
+  --color-ocean-50: #eff7f5;
+  --color-ocean-100: #dcefea;
+  --color-ocean-200: #b5ddd5;
+  --color-ocean-300: #84c5b9;
+  --color-ocean-400: #3f9e8f;
+  --color-ocean-500: #117a6c;
+  --color-ocean-600: #04685c;
+  --color-ocean-700: #005852;
+  --color-ocean-800: #004842;
+  --color-ocean-900: #003a35;
+
+  /* Soft mint (was lavender) */
+  --color-lavender-50: #f4f9f6;
+  --color-lavender-100: #e6f3eb;
+  --color-lavender-200: #d2e8da;
+  --color-lavender-300: #b4d6c0;
+  --color-lavender-400: #4f9a6c;
+  --color-lavender-500: #3f845b;
+  --color-lavender-600: #3d7552;
+  --color-lavender-700: #315f43;
+
+  /* Warm sand (was sunset) */
+  --color-sunset-50: #faf7f1;
+  --color-sunset-100: #f3ede1;
+  --color-sunset-200: #e8ddc8;
+  --color-sunset-300: #d8c7a6;
+
+  /* Text greys with a soft teal tint, all readable on the light background */
+  --color-gray-50: #f6f9f8;
+  --color-gray-100: #edf2f0;
+  --color-gray-200: #dce5e1;
+  --color-gray-300: #6f827c;
+  --color-gray-400: #5f736d;
+  --color-gray-500: #4f6660;
+  --color-gray-600: #3e544f;
+  --color-gray-700: #2e423d;
+  --color-gray-800: #17322d;
+  --color-gray-900: #102824;
+
+  /* Emergency: a calm clay red that stays clear and readable */
+  --color-red-50: #fbeae5;
+  --color-red-100: #f6d7cf;
+  --color-red-200: #ecb9ad;
+  --color-red-300: #de978a;
+  --color-red-400: #b8544b;
+  --color-red-500: #a63e37;
+  --color-red-600: #8f332d;
+  --color-red-700: #7a2b26;
+  --color-red-800: #63231f;
+  --color-rose-50: #fbeae5;
+  --color-rose-100: #f6d7cf;
+  --color-rose-400: #b8544b;
+  --color-rose-500: #a63e37;
+  --color-rose-600: #8f332d;
 }
 
 * {
@@ -38,16 +80,32 @@
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: var(--font-nunito), 'Nunito', system-ui, sans-serif;
+  color: #17322d;
   -webkit-font-smoothing: antialiased;
-  background: linear-gradient(170deg, #f0fdf8 0%, #e0f2fe 30%, #faf5ff 60%, #fff7ed 100%);
-  background-attachment: fixed;
+  background: #f4f9f6;
   min-height: 100vh;
 }
 
-/* RTL support for Pashto/Urdu */
-[dir="rtl"] {
-  font-family: 'Segoe UI', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', Tahoma, sans-serif;
+/* Urdu: classic Nastaliq. Pashto: clear Naskh. English: Nunito. */
+html[lang="ur"] body {
+  font-family: var(--font-nastaliq), 'Noto Nastaliq Urdu', var(--font-nunito), serif;
+}
+html[lang="ps"] body {
+  font-family: var(--font-naskh), 'Noto Naskh Arabic', var(--font-nunito), serif;
+}
+/* Nastaliq needs tall lines so letters don't touch */
+html[lang="ur"] :is(h1, h2, h3, h4, p, span, a, button, label, li, textarea, input) {
+  line-height: 2 !important;
+}
+html[lang="ps"] :is(h1, h2, h3, h4, p, span, a, button, label, li, textarea, input) {
+  line-height: 1.8 !important;
+}
+html[lang="ur"] textarea, html[lang="ur"] input, html[lang="ur"] button {
+  font-family: var(--font-nastaliq), 'Noto Nastaliq Urdu', serif;
+}
+html[lang="ps"] textarea, html[lang="ps"] input, html[lang="ps"] button {
+  font-family: var(--font-naskh), 'Noto Naskh Arabic', serif;
 }
 
 /* Large tap targets for mobile */
@@ -77,8 +135,8 @@ button, a {
 
 /* Gentle pulse glow */
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
-  50% { box-shadow: 0 0 20px 4px rgba(34, 197, 94, 0.15); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(36, 160, 69, 0); }
+  50% { box-shadow: 0 0 20px 4px rgba(36, 160, 69, 0.15); }
 }
 .animate-pulse-glow {
   animation: pulse-glow 3s ease-in-out infinite;
@@ -118,18 +176,16 @@ button, a {
   transform: scale(0.95);
 }
 
-/* Glass morphism card */
+/* Clean card (kept the old class name so every page picks it up) */
 .glass-card {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  background: #ffffff;
+  border: 1px solid #dcebe2;
+  box-shadow: 0 1px 2px rgba(0, 88, 82, 0.04), 0 6px 20px rgba(0, 88, 82, 0.05);
 }
 
 /* Nature-inspired decorative background dots */
 .bg-dots {
-  background-image: radial-gradient(circle, rgba(34, 197, 94, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(36, 160, 69, 0.07) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
@@ -141,21 +197,21 @@ button, a {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(34, 197, 94, 0.2);
+  background: rgba(0, 88, 82, 0.2);
   border-radius: 2px;
 }
 
 /* Breathing exercise phases */
 .phase-inhale {
-  background: linear-gradient(135deg, #bae6fd, #7dd3fc);
+  background: #b5ddd5;
   transform: scale(1.25);
 }
 .phase-hold {
-  background: linear-gradient(135deg, #fef08a, #fde047);
+  background: #e8ddc8;
   transform: scale(1.25);
 }
 .phase-exhale {
-  background: linear-gradient(135deg, #bbf7d4, #86efad);
+  background: #c3e5cd;
   transform: scale(1);
 }
 
@@ -164,6 +220,16 @@ button, a {
   transition: all 0.3s ease;
 }
 .progress-dot.active {
-  background: linear-gradient(135deg, #22c55e, #0ea5e9);
+  background: #0a7f45;
   transform: scale(1.2);
+}
+
+/* Respect people who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .stagger-children > * { opacity: 1; }
 }

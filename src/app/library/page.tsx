@@ -42,10 +42,10 @@ const topicIcons: Record<Topic, React.ReactNode> = {
 const topicGradients: Record<Topic, string> = {
   depression: 'from-ocean-400 to-ocean-600',
   anxiety: 'from-sunset-400 to-sunset-600',
-  ptsd: 'from-rose-400 to-rose-600',
+  ptsd: 'from-lavender-400 to-lavender-600',
   stigma: 'from-lavender-400 to-lavender-600',
-  sleep: 'from-indigo-400 to-indigo-600',
-  anger: 'from-red-400 to-orange-500',
+  sleep: 'from-ocean-500 to-ocean-700',
+  anger: 'from-sunset-400 to-sunset-600',
 };
 
 export default function LibraryPage() {
@@ -224,10 +224,10 @@ export default function LibraryPage() {
         <div className="mt-4 animate-fade-in">
           {/* Topic header */}
           <div className="glass-card rounded-3xl p-6 mb-5 text-center">
-            <div className={`inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br ${gradient} items-center justify-center text-white shadow-lg mb-3`}>
+            <div className={`inline-flex w-14 h-14 rounded-2xl bg-lavender-100 items-center justify-center text-ocean-700 mb-3`}>
               {topicIcons[activeTopic]}
             </div>
-            <h2 className="text-2xl font-bold bg-gradient-to-r from-calm-700 to-ocean-600 bg-clip-text text-transparent">
+            <h2 className="text-2xl font-bold text-ocean-700">
               {c.title[lang] || c.title.en}
             </h2>
           </div>
@@ -244,7 +244,7 @@ export default function LibraryPage() {
 
           <button
             onClick={() => setActiveTopic(null)}
-            className="flex items-center justify-center gap-2 w-full mt-5 glass-card text-calm-600 py-4 rounded-2xl text-lg font-medium hover:shadow-lg transition-all"
+            className="flex items-center justify-center gap-2 w-full mt-5 glass-card text-calm-600 py-4 rounded-2xl text-lg font-medium transition-all"
           >
             <svg className={`w-5 h-5 ${dir === 'rtl' ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
@@ -269,15 +269,15 @@ export default function LibraryPage() {
           <button
             key={topic.key}
             onClick={() => setActiveTopic(topic.key)}
-            className="w-full text-start glass-card rounded-2xl p-5 flex items-center gap-4 hover:shadow-lg active:scale-[0.98] transition-all duration-200 group"
+            className="w-full text-start glass-card rounded-2xl p-5 flex items-center gap-4 active:scale-[0.98] transition-all duration-200 group"
           >
-            <div className={`flex-shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br ${topicGradients[topic.key]} flex items-center justify-center text-white shadow-md group-hover:shadow-lg transition-shadow`}>
+            <div className={`flex-shrink-0 w-12 h-12 rounded-2xl bg-lavender-100 flex items-center justify-center text-ocean-700 transition-shadow`}>
               {topicIcons[topic.key]}
             </div>
             <span className="text-lg font-bold text-gray-800 flex-1">
               {content[topic.key].title[lang] || content[topic.key].title.en}
             </span>
-            <svg className={`w-5 h-5 text-gray-300 group-hover:text-calm-500 transition-colors ${dir === 'rtl' ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+            <svg className={`w-5 h-5 text-gray-500 group-hover:text-calm-500 transition-colors ${dir === 'rtl' ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path d="M9 18l6-6-6-6"/>
             </svg>
           </button>
@@ -287,7 +287,7 @@ export default function LibraryPage() {
       {/* Research link */}
       <a
         href="/library/research"
-        className="flex items-center justify-center gap-3 mt-6 bg-gradient-to-r from-lavender-500 to-lavender-600 text-white py-4 rounded-2xl text-lg font-bold shadow-lg shadow-lavender-400/30 hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+        className="flex items-center justify-center gap-3 mt-6 bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
       >
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>

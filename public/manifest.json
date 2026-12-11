@@ -4,8 +4,8 @@
   "description": "Mental health support for the people of KP - دماغی صحت کی مدد",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ecfdf5",
-  "theme_color": "#065f46",
+  "background_color": "#f4f9f6",
+  "theme_color": "#005852",
   "orientation": "portrait",
   "icons": [
     {

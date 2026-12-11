@@ -46,7 +46,7 @@ export default function CrisisPage() {
 
       {/* Calming message */}
       <div className="glass-card rounded-3xl p-6 mb-6 text-center animate-fade-in border border-red-100/60">
-        <div className="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-br from-red-400 to-rose-500 items-center justify-center text-white shadow-lg shadow-red-400/30 mb-4">
+        <div className="inline-flex w-16 h-16 rounded-2xl bg-red-50 items-center justify-center text-red-500 mb-4">
           <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
           </svg>
@@ -65,9 +65,9 @@ export default function CrisisPage() {
           <a
             key={h.number}
             href={`tel:${h.number}`}
-            className="flex items-center gap-4 glass-card rounded-2xl p-5 hover:shadow-lg transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
+            className="flex items-center gap-4 glass-card rounded-2xl p-5 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
           >
-            <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br from-red-400 to-rose-500 flex items-center justify-center text-white shadow-md">
+            <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center text-red-500">
               {h.icon}
             </div>
             <div className="flex-1">
@@ -88,7 +88,7 @@ export default function CrisisPage() {
         </p>
         <Link
           href="/exercises"
-          className="inline-flex items-center gap-2 bg-gradient-to-r from-ocean-400 to-ocean-600 text-white px-8 py-3.5 rounded-2xl font-bold shadow-lg shadow-ocean-400/30 hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-2 bg-ocean-700 hover:bg-ocean-800 text-white px-8 py-3.5 rounded-2xl font-bold transition-all duration-300 hover:scale-105 active:scale-95"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
             <circle cx="12" cy="12" r="10"/>

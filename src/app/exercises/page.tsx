@@ -43,7 +43,7 @@ export default function ExercisesPage() {
     { key: 'breathing', icon: <BreathIcon />, titleKey: 'exBreathing', descKey: 'exBreathingDesc', gradient: 'from-ocean-400 to-ocean-600' },
     { key: 'grounding', icon: <TreeIcon />, titleKey: 'exGrounding', descKey: 'exGroundingDesc', gradient: 'from-calm-500 to-calm-700' },
     { key: 'muscle', icon: <BodyIcon />, titleKey: 'exMuscle', descKey: 'exMuscleDesc', gradient: 'from-lavender-400 to-lavender-600' },
-    { key: 'thinking', icon: <BrainIcon />, titleKey: 'exThinking', descKey: 'exThinkingDesc', gradient: 'from-sunset-300 to-amber-500' },
+    { key: 'thinking', icon: <BrainIcon />, titleKey: 'exThinking', descKey: 'exThinkingDesc', gradient: 'from-sunset-400 to-sunset-600' },
   ];
 
   if (active === 'breathing') return <BreathingExercise onBack={() => setActive(null)} />;
@@ -60,16 +60,16 @@ export default function ExercisesPage() {
           <button
             key={ex.key}
             onClick={() => setActive(ex.key)}
-            className="w-full text-start glass-card rounded-3xl p-5 flex items-center gap-4 hover:shadow-lg active:scale-[0.98] transition-all duration-300"
+            className="w-full text-start glass-card rounded-3xl p-5 flex items-center gap-4 active:scale-[0.98] transition-all duration-300"
           >
-            <div className={`flex-shrink-0 w-14 h-14 rounded-2xl bg-gradient-to-br ${ex.gradient} flex items-center justify-center text-white shadow-lg`}>
+            <div className={`flex-shrink-0 w-14 h-14 rounded-2xl bg-lavender-100 flex items-center justify-center text-ocean-700`}>
               {ex.icon}
             </div>
             <div className="flex-1">
               <h3 className="text-lg font-bold text-gray-800">{t(ex.titleKey as any)}</h3>
               <p className="text-sm text-gray-500 mt-0.5">{t(ex.descKey as any)}</p>
             </div>
-            <svg className={`w-5 h-5 text-gray-300 flex-shrink-0 ${dir === 'rtl' ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className={`w-5 h-5 text-gray-500 flex-shrink-0 ${dir === 'rtl' ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
             </svg>
           </button>
@@ -147,10 +147,10 @@ function BreathingExercise({ onBack }: { onBack: () => void }) {
   useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
 
   const phaseColors = {
-    idle: 'from-gray-100 to-gray-200',
-    inhale: 'from-ocean-200 to-ocean-300',
-    hold: 'from-sunset-200 to-amber-200',
-    exhale: 'from-calm-200 to-calm-300',
+    idle: 'bg-lavender-100',
+    inhale: 'bg-ocean-200',
+    hold: 'bg-sunset-200',
+    exhale: 'bg-calm-200',
   };
 
   return (
@@ -160,9 +160,9 @@ function BreathingExercise({ onBack }: { onBack: () => void }) {
       <div className="flex flex-col items-center justify-center mt-10 animate-fade-in">
         {/* Breathing circle */}
         <div className="relative">
-          <div className={`absolute inset-0 rounded-full blur-2xl transition-all duration-1000 bg-gradient-to-br ${phaseColors[phase]} ${phase !== 'idle' ? 'opacity-60 scale-110' : 'opacity-0'}`} />
+          <div className={`absolute inset-0 rounded-full blur-2xl transition-all duration-1000 ${phaseColors[phase]} ${phase !== 'idle' ? 'opacity-60 scale-110' : 'opacity-0'}`} />
           <div
-            className={`relative w-48 h-48 rounded-full flex items-center justify-center text-3xl font-bold transition-all duration-1000 bg-gradient-to-br ${phaseColors[phase]} ${
+            className={`relative w-48 h-48 rounded-full flex items-center justify-center text-3xl font-bold transition-all duration-1000 ${phaseColors[phase]} ${
               phase === 'inhale' ? 'scale-125' :
               phase === 'hold' ? 'scale-125' :
               phase === 'exhale' ? 'scale-100' :
@@ -177,7 +177,7 @@ function BreathingExercise({ onBack }: { onBack: () => void }) {
             ) : (
               <span className={`${
                 phase === 'inhale' ? 'text-ocean-700' :
-                phase === 'hold' ? 'text-amber-700' :
+                phase === 'hold' ? 'text-sunset-700' :
                 'text-calm-700'
               }`}>
                 {count}
@@ -200,14 +200,14 @@ function BreathingExercise({ onBack }: { onBack: () => void }) {
           {phase === 'idle' ? (
             <button
               onClick={start}
-              className="bg-gradient-to-r from-ocean-500 to-ocean-600 text-white px-10 py-4 rounded-2xl text-lg font-bold shadow-lg shadow-ocean-500/30 hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95"
+              className="bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95"
             >
               {t('start' as any) || 'شروع کریں'}
             </button>
           ) : (
             <button
               onClick={stop}
-              className="bg-gradient-to-r from-red-400 to-rose-500 text-white px-10 py-4 rounded-2xl text-lg font-bold shadow-lg shadow-red-400/30 hover:shadow-xl transition-all duration-300"
+              className="bg-red-500 hover:bg-red-600 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300"
             >
               {t('stop' as any) || 'رکیں'}
             </button>
@@ -239,8 +239,8 @@ function GroundingExercise({ onBack }: { onBack: () => void }) {
     'from-ocean-400 to-ocean-600',
     'from-calm-500 to-calm-700',
     'from-lavender-400 to-lavender-600',
-    'from-sunset-300 to-amber-500',
-    'from-rose-400 to-pink-500',
+    'from-sunset-400 to-sunset-600',
+    'from-lavender-400 to-lavender-600',
   ];
 
   const steps = [
@@ -257,10 +257,10 @@ function GroundingExercise({ onBack }: { onBack: () => void }) {
 
       {step < 5 ? (
         <div className="mt-8 text-center animate-fade-in" key={step}>
-          <div className={`inline-flex w-24 h-24 rounded-3xl bg-gradient-to-br ${gradients[step]} items-center justify-center text-white shadow-xl mb-6`}>
+          <div className={`inline-flex w-24 h-24 rounded-3xl bg-lavender-100 items-center justify-center text-ocean-700 mb-6`}>
             {senseIcons[step]}
           </div>
-          <div className="text-7xl font-bold bg-gradient-to-r from-calm-600 to-ocean-500 bg-clip-text text-transparent mb-4">
+          <div className="text-7xl font-bold text-ocean-700 mb-4">
             {steps[step].count}
           </div>
           <p className="text-xl leading-relaxed text-gray-600 mb-8 px-4">
@@ -269,26 +269,26 @@ function GroundingExercise({ onBack }: { onBack: () => void }) {
 
           <div className="flex justify-center gap-2 mb-8">
             {steps.map((_, i) => (
-              <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i <= step ? `w-8 bg-gradient-to-r ${gradients[i]}` : 'w-2 bg-gray-200'}`} />
+              <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i <= step ? `w-8 bg-calm-600` : 'w-2 bg-gray-200'}`} />
             ))}
           </div>
 
           <button
             onClick={() => setStep(step + 1)}
-            className="bg-gradient-to-r from-calm-500 to-calm-600 text-white px-10 py-4 rounded-2xl text-lg font-bold shadow-lg shadow-calm-500/30 hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95"
+            className="bg-calm-600 hover:bg-calm-700 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95"
           >
             {lang === 'ps' ? 'بل' : lang === 'ur' ? 'اگلا' : 'Next'}
           </button>
         </div>
       ) : (
         <div className="mt-8 text-center animate-fade-in">
-          <div className="inline-flex w-24 h-24 rounded-3xl bg-gradient-to-br from-calm-400 to-ocean-500 items-center justify-center text-white shadow-xl mb-6">
+          <div className="inline-flex w-24 h-24 rounded-3xl bg-lavender-100 items-center justify-center text-ocean-700 mb-6">
             <svg className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
               <polyline points="22 4 12 14.01 9 11.01"/>
             </svg>
           </div>
-          <h2 className="text-2xl font-bold bg-gradient-to-r from-calm-700 to-ocean-600 bg-clip-text text-transparent mb-3">
+          <h2 className="text-2xl font-bold text-ocean-700 mb-3">
             {lang === 'ps' ? 'ښه وشوه! تاسو اوس حاضر یاست' : lang === 'ur' ? 'بہت اچھا! آپ اب یہاں موجود ہیں' : 'Well done! You are present now'}
           </h2>
           <p className="text-gray-500 mb-6">
@@ -296,7 +296,7 @@ function GroundingExercise({ onBack }: { onBack: () => void }) {
           </p>
           <button
             onClick={() => setStep(0)}
-            className="bg-gradient-to-r from-calm-500 to-calm-600 text-white px-10 py-4 rounded-2xl text-lg font-bold shadow-lg shadow-calm-500/30 hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95"
+            className="bg-calm-600 hover:bg-calm-700 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95"
           >
             {lang === 'ps' ? 'بیا وکړئ' : lang === 'ur' ? 'دوبارہ کریں' : 'Try Again'}
           </button>
@@ -337,8 +337,8 @@ function MuscleExercise({ onBack }: { onBack: () => void }) {
     'from-lavender-400 to-lavender-600',
     'from-ocean-400 to-ocean-600',
     'from-calm-500 to-calm-700',
-    'from-sunset-300 to-amber-500',
-    'from-rose-400 to-pink-500',
+    'from-sunset-400 to-sunset-600',
+    'from-lavender-400 to-lavender-600',
   ];
 
   return (
@@ -347,7 +347,7 @@ function MuscleExercise({ onBack }: { onBack: () => void }) {
 
       {step < bodyParts.length ? (
         <div className="mt-8 text-center animate-fade-in" key={step}>
-          <div className={`inline-flex w-24 h-24 rounded-3xl bg-gradient-to-br ${gradients[step]} items-center justify-center text-white shadow-xl mb-6`}>
+          <div className={`inline-flex w-24 h-24 rounded-3xl bg-lavender-100 items-center justify-center text-ocean-700 mb-6`}>
             {bodyIcons[step]}
           </div>
           <p className="text-xl leading-relaxed text-gray-600 mb-8 px-4">
@@ -356,31 +356,31 @@ function MuscleExercise({ onBack }: { onBack: () => void }) {
 
           <div className="flex justify-center gap-2 mb-8">
             {bodyParts.map((_, i) => (
-              <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i <= step ? `w-8 bg-gradient-to-r ${gradients[i]}` : 'w-2 bg-gray-200'}`} />
+              <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i <= step ? `w-8 bg-calm-600` : 'w-2 bg-gray-200'}`} />
             ))}
           </div>
 
           <button
             onClick={() => setStep(step + 1)}
-            className="bg-gradient-to-r from-lavender-400 to-lavender-600 text-white px-10 py-4 rounded-2xl text-lg font-bold shadow-lg shadow-lavender-400/30 hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95"
+            className="bg-calm-600 hover:bg-calm-700 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95"
           >
             {lang === 'ps' ? 'بل' : lang === 'ur' ? 'اگلا' : 'Next'}
           </button>
         </div>
       ) : (
         <div className="mt-8 text-center animate-fade-in">
-          <div className="inline-flex w-24 h-24 rounded-3xl bg-gradient-to-br from-lavender-400 to-calm-500 items-center justify-center text-white shadow-xl mb-6">
+          <div className="inline-flex w-24 h-24 rounded-3xl bg-lavender-100 items-center justify-center text-ocean-700 mb-6">
             <svg className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
               <polyline points="22 4 12 14.01 9 11.01"/>
             </svg>
           </div>
-          <h2 className="text-2xl font-bold bg-gradient-to-r from-lavender-500 to-calm-600 bg-clip-text text-transparent mb-3">
+          <h2 className="text-2xl font-bold text-ocean-700 mb-3">
             {lang === 'ps' ? 'بس! جسم آرام شو' : lang === 'ur' ? 'بس! جسم آرام میں ہے' : 'Done! Your body is relaxed'}
           </h2>
           <button
             onClick={() => setStep(0)}
-            className="mt-4 bg-gradient-to-r from-lavender-400 to-lavender-600 text-white px-10 py-4 rounded-2xl text-lg font-bold shadow-lg shadow-lavender-400/30 hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95"
+            className="mt-4 bg-calm-600 hover:bg-calm-700 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95"
           >
             {lang === 'ps' ? 'بیا وکړئ' : lang === 'ur' ? 'دوبارہ کریں' : 'Try Again'}
           </button>
@@ -409,7 +409,7 @@ function ThinkingExercise({ onBack }: { onBack: () => void }) {
   ];
 
   const gradients = [
-    'from-sunset-300 to-amber-500',
+    'from-sunset-400 to-sunset-600',
     'from-ocean-400 to-ocean-600',
     'from-calm-500 to-calm-700',
     'from-lavender-400 to-lavender-600',
@@ -439,7 +439,7 @@ function ThinkingExercise({ onBack }: { onBack: () => void }) {
       <PageHeader titleKey="exThinking" />
 
       <div className="mt-8 text-center animate-fade-in" key={step}>
-        <div className={`inline-flex w-20 h-20 rounded-3xl bg-gradient-to-br ${gradients[step]} items-center justify-center text-white shadow-xl mb-6`}>
+        <div className={`inline-flex w-20 h-20 rounded-3xl bg-lavender-100 items-center justify-center text-ocean-700 mb-6`}>
           {stepIcons[step]}
         </div>
         <h2 className="text-xl font-bold text-gray-800 mb-2">{steps[step].title}</h2>
@@ -453,7 +453,7 @@ function ThinkingExercise({ onBack }: { onBack: () => void }) {
 
         <div className="flex justify-center gap-2 my-6">
           {steps.map((_, i) => (
-            <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i <= step ? `w-8 bg-gradient-to-r ${gradients[i]}` : 'w-2 bg-gray-200'}`} />
+            <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i <= step ? `w-8 bg-calm-600` : 'w-2 bg-gray-200'}`} />
           ))}
         </div>
 
@@ -461,7 +461,7 @@ function ThinkingExercise({ onBack }: { onBack: () => void }) {
           {step > 0 && (
             <button
               onClick={() => setStep(step - 1)}
-              className="glass-card text-gray-600 px-6 py-3 rounded-2xl text-lg font-medium hover:shadow-md transition-all"
+              className="glass-card text-gray-600 px-6 py-3 rounded-2xl text-lg font-medium transition-all"
             >
               {lang === 'ps' ? 'مخکی' : lang === 'ur' ? 'پچھلا' : 'Back'}
             </button>
@@ -469,14 +469,14 @@ function ThinkingExercise({ onBack }: { onBack: () => void }) {
           {step < steps.length - 1 ? (
             <button
               onClick={() => setStep(step + 1)}
-              className={`bg-gradient-to-r ${gradients[step]} text-white px-10 py-3 rounded-2xl text-lg font-bold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95`}
+              className={`bg-calm-600 hover:bg-calm-700 text-white px-10 py-3 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95`}
             >
               {lang === 'ps' ? 'بل' : lang === 'ur' ? 'اگلا' : 'Next'}
             </button>
           ) : (
             <button
               onClick={() => setStep(0)}
-              className="bg-gradient-to-r from-lavender-400 to-lavender-600 text-white px-10 py-3 rounded-2xl text-lg font-bold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95"
+              className="bg-calm-600 hover:bg-calm-700 text-white px-10 py-3 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95"
             >
               {lang === 'ps' ? 'بشپړ شو' : lang === 'ur' ? 'مکمل' : 'Done'}
             </button>

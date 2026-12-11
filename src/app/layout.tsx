@@ -1,6 +1,31 @@
 import type { Metadata, Viewport } from 'next';
+import { Nunito, Noto_Nastaliq_Urdu, Noto_Naskh_Arabic } from 'next/font/google';
 import './globals.css';
 import { LanguageProvider } from '@/lib/LanguageContext';
+
+// English: Nunito, rounded like the letters in the logo
+const nunito = Nunito({
+  subsets: ['latin'],
+  weight: ['400', '600', '700', '800'],
+  variable: '--font-nunito',
+  display: 'swap',
+});
+
+// Urdu: classic Nastaliq
+const nastaliq = Noto_Nastaliq_Urdu({
+  subsets: ['arabic'],
+  weight: ['400', '600', '700'],
+  variable: '--font-nastaliq',
+  display: 'swap',
+});
+
+// Pashto: clear Naskh that has every Pashto letter
+const naskh = Noto_Naskh_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '600', '700'],
+  variable: '--font-naskh',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'ZehniSakoon — ذہنی سکون',
@@ -16,7 +41,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
-  themeColor: '#065f46',
+  themeColor: '#005852',
 };
 
 export default function RootLayout({
@@ -25,17 +50,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ur" dir="rtl">
+    <html lang="ur" dir="rtl" className={`${nunito.variable} ${nastaliq.variable} ${naskh.variable}`}>
       <body className="min-h-screen antialiased">
         <LanguageProvider>
-          {/* Decorative background elements */}
-          <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-            {/* Main gradient */}
-            <div className="absolute inset-0 bg-gradient-to-br from-calm-50 via-ocean-50 to-lavender-50" />
-            {/* Floating orbs */}
-            <div className="absolute top-20 left-10 w-72 h-72 bg-calm-200/30 rounded-full blur-3xl animate-breathe" />
-            <div className="absolute top-60 right-10 w-96 h-96 bg-ocean-200/20 rounded-full blur-3xl animate-breathe" style={{ animationDelay: '2s' }} />
-            <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-lavender-200/20 rounded-full blur-3xl animate-breathe" style={{ animationDelay: '4s' }} />
+          {/* One quiet leaf line in the corner, nothing else */}
+          <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden="true">
+            <svg className="absolute -top-6 -right-10 w-80 h-56 opacity-[0.16]" viewBox="0 0 320 220" fill="none">
+              <g transform="translate(70 150) rotate(-28) scale(1.6)" stroke="#24a045" strokeLinecap="round">
+                <path d="M0 0 C 30 -40, 90 -40, 120 0 C 90 40, 30 40, 0 0 Z" strokeWidth="1.3" />
+                <path d="M0 0 L 112 0" strokeWidth="1" />
+                <path d="M40 0 L 58 -14 M70 0 L 86 -12 M40 0 L 58 14 M70 0 L 86 12" strokeWidth="0.8" />
+              </g>
+            </svg>
           </div>
           {children}
         </LanguageProvider>
