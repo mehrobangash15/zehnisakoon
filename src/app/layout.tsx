@@ -9,7 +9,11 @@ import ReminderWatcher from '@/components/ReminderWatcher';
 import BottomNav from '@/components/BottomNav';
 import SkipLink from '@/components/SkipLink';
 
-const LANG_BOOT = `(function(){var d=document.documentElement;d.classList.add('js');try{var l=localStorage.getItem('zs-lang');if(l==='ps'||l==='en'){d.lang=l;d.dir=l==='en'?'ltr':'rtl';d.classList.add('zs-lang-pending');setTimeout(function(){d.classList.remove('zs-lang-pending')},2000);}}catch(e){}})();`;
+// Runs before the first paint. Pages are prerendered in Urdu, so when the saved language is
+// Pashto or English the page stays hidden until React has switched it (see LanguageContext).
+// On slow connections that can take many seconds, so we only give up and show the page if the
+// scripts have fully loaded and the app still has not started (a real error), or after 30 s.
+const LANG_BOOT = `(function(){var d=document.documentElement;d.classList.add('js');try{var l=localStorage.getItem('zs-lang');if(l==='ps'||l==='en'){d.lang=l;d.dir=l==='en'?'ltr':'rtl';d.classList.add('zs-lang-pending');var show=function(){d.classList.remove('zs-lang-pending')};window.addEventListener('load',function(){setTimeout(show,5000)});setTimeout(show,30000);}}catch(e){}})();`;
 
 // English: Nunito, rounded like the letters in the logo
 const nunito = Nunito({
@@ -59,8 +63,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ur" dir="rtl" className={`${nunito.variable} ${nastaliq.variable} ${naskh.variable}`} suppressHydrationWarning>
+    <html lang="ur" dir="rtl" translate="no" className={`${nunito.variable} ${nastaliq.variable} ${naskh.variable}`} suppressHydrationWarning>
       <head>
+        {/* The app has its own Pashto/Urdu/English switch: stop browser auto-translate from changing the chosen language */}
+        <meta name="google" content="notranslate" />
         {/* Apply the saved language before the first paint, so pages never flash in the wrong language */}
         <script dangerouslySetInnerHTML={{ __html: LANG_BOOT }} />
       </head>
