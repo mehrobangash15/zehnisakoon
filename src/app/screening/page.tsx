@@ -1,211 +1,181 @@
 'use client';
 
 import { useState } from 'react';
-import { useLanguage } from '@/lib/LanguageContext';
+import Link from 'next/link';
+import { useLanguage, L } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
+import Icon from '@/components/Icon';
+
+// A short wellbeing check written in plain language. It is NOT a validated
+// clinical instrument (it is not the PHQ-9 or GAD-7) and it does not diagnose.
+// Nothing is saved. A qualified clinician must review it before public launch.
 
 const questionKeys = [
   'screeningQ1', 'screeningQ2', 'screeningQ3', 'screeningQ4', 'screeningQ5',
   'screeningQ6', 'screeningQ7', 'screeningQ8', 'screeningQ9',
 ] as const;
 const answerKeys = ['answerNever', 'answerSometimes', 'answerOften', 'answerAlways'] as const;
-const answerScores = [0, 1, 2, 3];
 
-const answerGradients = [
-  'from-calm-400 to-calm-500',
-  'from-ocean-400 to-ocean-500',
-  'from-lavender-400 to-lavender-500',
-  'from-sunset-400 to-sunset-500',
-];
+// Question 2 asks if things STILL make you happy, so "every day" is the good answer.
+const REVERSED = new Set([1]);
+
+const SAFETY_Q: L = {
+  ps: 'په تېرو دوو اونیو کې، ایا داسې فکرونه درته راغلي چې مړ شئ نو ښه به وي، یا ځان ته زیان ورسوئ؟',
+  ur: 'پچھلے دو ہفتوں میں، کیا آپ کو ایسے خیالات آئے کہ مر جانا بہتر ہے، یا خود کو نقصان پہنچائیں؟',
+  en: 'In the last two weeks, have you had thoughts that you would be better off dead, or of hurting yourself?',
+};
+
+type Stage = 'intro' | 'questions' | 'safety' | 'result';
 
 export default function ScreeningPage() {
-  const { t, dir, lang } = useLanguage();
+  const { t, tr, dir } = useLanguage();
+  const [stage, setStage] = useState<Stage>('intro');
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
-  const [showResult, setShowResult] = useState(false);
+  const [safetyFlag, setSafetyFlag] = useState(false);
+  const total = questionKeys.length;
 
-  const total = 9;
-
-  function selectAnswer(score: number) {
-    const newAnswers = [...answers, score];
-    setAnswers(newAnswers);
-
-    if (current + 1 < total) {
-      setCurrent(current + 1);
-    } else {
-      setShowResult(true);
-    }
+  function selectAnswer(i: number) {
+    const score = REVERSED.has(current) ? 3 - i : i;
+    const next = [...answers.slice(0, current), score];
+    setAnswers(next);
+    if (current + 1 < total) setCurrent(current + 1);
+    else setStage('safety');
   }
 
-  function getResult() {
-    const sum = answers.reduce((a, b) => a + b, 0);
-    const max = total * 3;
-    const pct = sum / max;
-
-    if (pct <= 0.2) return {
-      level: 'resultGood',
-      gradient: 'from-calm-400 to-calm-600',
-      bgGradient: 'from-calm-50 to-calm-100',
-      textColor: 'text-calm-700',
-      icon: (
-        <svg className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>
-        </svg>
-      ),
-    };
-    if (pct <= 0.4) return {
-      level: 'resultMild',
-      gradient: 'from-ocean-400 to-ocean-600',
-      bgGradient: 'from-ocean-50 to-ocean-100',
-      textColor: 'text-ocean-700',
-      icon: (
-        <svg className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <circle cx="12" cy="12" r="10"/><line x1="8" y1="15" x2="16" y2="15"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>
-        </svg>
-      ),
-    };
-    if (pct <= 0.65) return {
-      level: 'resultModerate',
-      gradient: 'from-sunset-400 to-sunset-600',
-      bgGradient: 'from-sunset-50 to-sunset-100',
-      textColor: 'text-sunset-700',
-      icon: (
-        <svg className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>
-        </svg>
-      ),
-    };
-    return {
-      level: 'resultSevere',
-      gradient: 'from-red-400 to-rose-600',
-      bgGradient: 'from-red-50 to-rose-100',
-      textColor: 'text-red-700',
-      icon: (
-        <svg className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>
-        </svg>
-      ),
-    };
+  function goBack() {
+    if (current > 0) setCurrent(current - 1);
+    else setStage('intro');
   }
 
   function restart() {
     setCurrent(0);
     setAnswers([]);
-    setShowResult(false);
+    setSafetyFlag(false);
+    setStage('intro');
   }
 
-  if (showResult) {
-    const result = getResult();
+  if (stage === 'intro') {
     return (
-      <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
-        <PageHeader titleKey="menuCheckYourself" />
+      <div className="max-w-2xl mx-auto px-5 py-6" dir={dir}>
+        <PageHeader titleKey="menuCheckYourself" backHref="/support" />
+        <div className="glass-card rounded-3xl p-6">
+          <p className="text-gray-700 leading-relaxed mb-4">{t('screeningIntro')}</p>
+          <ul className="space-y-2 text-sm text-gray-600 mb-5">
+            <li className="flex gap-2"><Icon name="clipboard" className="w-5 h-5 text-calm-600 flex-shrink-0" />{tr({ ps: '۱۰ لنډې پوښتنې، شاوخوا دوه دقیقې', ur: '۱۰ مختصر سوالات، تقریباً دو منٹ', en: '10 short questions, about two minutes' })}</li>
+            <li className="flex gap-2"><Icon name="lock" className="w-5 h-5 text-calm-600 flex-shrink-0" />{tr({ ps: 'ستاسو ځوابونه چېرته نه خوندي کیږي او نه لېږل کیږي', ur: 'آپ کے جوابات کہیں محفوظ یا بھیجے نہیں جاتے', en: 'Your answers are not saved or sent anywhere' })}</li>
+            <li className="flex gap-2"><Icon name="alert" className="w-5 h-5 text-calm-600 flex-shrink-0" />{tr({ ps: 'دا تشخیص نه دی. یوازې ډاکټر یا رواني ماهر تشخیص کولی شي.', ur: 'یہ تشخیص نہیں ہے۔ تشخیص صرف ڈاکٹر یا ماہرِ نفسیات کر سکتا ہے۔', en: 'This is not a diagnosis. Only a doctor or psychologist can diagnose.' })}</li>
+          </ul>
+          <button onClick={() => setStage('questions')} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">
+            {t('start')}
+          </button>
+        </div>
+        <p className="text-xs text-gray-500 mt-4 leading-relaxed">
+          {tr({
+            ps: 'دا پوښتنې په ساده ژبه لیکل شوې او لا تر اوسه د کلینیکي ماهر له خوا نه دي کتل شوې.',
+            ur: 'یہ سوالات آسان زبان میں لکھے گئے ہیں اور ابھی تک کسی کلینیکل ماہر نے ان کا جائزہ نہیں لیا۔',
+            en: 'These questions are written in plain language and have not yet been reviewed by a clinician.',
+          })}
+        </p>
+      </div>
+    );
+  }
 
-        <div className={`glass-card rounded-3xl p-8 text-center mt-4 animate-fade-in`}>
-          <div className={`inline-flex w-20 h-20 rounded-3xl bg-lavender-100 items-center justify-center text-ocean-700 mb-5`}>
-            {result.icon}
+  if (stage === 'safety') {
+    return (
+      <div className="max-w-2xl mx-auto px-5 py-6" dir={dir}>
+        <PageHeader titleKey="menuCheckYourself" backHref="/support" />
+        <div className="glass-card rounded-3xl p-6 mb-4">
+          <p className="text-sm text-gray-500 mb-2">{total + 1} / {total + 1}</p>
+          <p className="text-xl leading-relaxed text-gray-800 font-medium">{tr(SAFETY_Q)}</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <button onClick={() => { setSafetyFlag(true); setStage('result'); }} className="glass-card rounded-2xl py-4 text-lg font-semibold text-gray-700">{t('yes')}</button>
+          <button onClick={() => { setSafetyFlag(false); setStage('result'); }} className="glass-card rounded-2xl py-4 text-lg font-semibold text-gray-700">{t('no')}</button>
+        </div>
+        <button onClick={() => { setCurrent(total - 1); setStage('questions'); }} className="mt-4 text-calm-600 font-medium">{t('back')}</button>
+      </div>
+    );
+  }
+
+  if (stage === 'result') {
+    const sum = answers.reduce((a, b) => a + b, 0);
+    const pct = sum / (total * 3);
+    const level = pct <= 0.2 ? 'resultGood' : pct <= 0.4 ? 'resultMild' : pct <= 0.65 ? 'resultModerate' : 'resultSevere';
+    const urgent = safetyFlag || level === 'resultSevere';
+
+    return (
+      <div className="max-w-2xl mx-auto px-5 py-6" dir={dir}>
+        <PageHeader titleKey="menuCheckYourself" backHref="/support" />
+
+        {safetyFlag && (
+          <div className="rounded-3xl bg-red-50 border border-red-100 p-5 mb-4" role="alert">
+            <h2 className="text-lg font-bold text-red-600 mb-1">
+              {tr({ ps: 'مننه چې مو ووېل. ستاسو خوندیتوب مهم دی.', ur: 'بتانے کا شکریہ۔ آپ کی حفاظت سب سے اہم ہے۔', en: 'Thank you for telling us. Your safety matters most.' })}
+            </h2>
+            <p className="text-red-700 leading-relaxed mb-3">
+              {tr({
+                ps: 'لطفاً نن له یو چا سره خبرې وکړئ: کورنۍ، ملګری، ډاکټر یا مرستې لاین. که اوس په خطر کې یاست، ۱۱۲۲ ته زنګ ووهئ.',
+                ur: 'براہِ کرم آج ہی کسی سے بات کریں: گھر والے، دوست، ڈاکٹر یا ہیلپ لائن۔ اگر آپ ابھی خطرے میں ہیں تو ۱۱۲۲ پر کال کریں۔',
+                en: 'Please talk to someone today: family, a friend, a doctor or a helpline. If you are in danger now, call 1122.',
+              })}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <a href="tel:1122" className="inline-flex items-center gap-2 bg-red-500 text-white rounded-2xl px-5 py-2.5 font-bold"><Icon name="phone" className="w-5 h-5" /><span dir="ltr">1122</span></a>
+              <Link href="/crisis" className="inline-flex items-center bg-white border border-red-200 text-red-600 rounded-2xl px-5 py-2.5 font-bold">{tr({ ps: 'مرسته او شمېرې', ur: 'مدد اور نمبر', en: 'Help and numbers' })}</Link>
+            </div>
           </div>
-          <h2 className={`text-2xl font-bold mb-3 ${result.textColor}`}>
-            {t(result.level as any)}
-          </h2>
-          <p className="text-gray-600 leading-relaxed mb-2">
-            {t(`${result.level}Desc` as any)}
+        )}
+
+        <div className="glass-card rounded-3xl p-6 text-center">
+          <h2 className="text-2xl font-bold mb-3 text-ocean-700">{t(level)}</h2>
+          <p className="text-gray-600 leading-relaxed">{t(`${level}Desc`)}</p>
+          <p className="text-xs text-gray-500 mt-4">
+            {tr({ ps: 'دا پایله تشخیص نه دی. دا یوازې ستاسو د اوسني حال یوه نښه ده.', ur: 'یہ نتیجہ تشخیص نہیں ہے۔ یہ صرف آپ کے موجودہ حال کا ایک اشارہ ہے۔', en: 'This result is not a diagnosis. It is only a sign of how things are for you right now.' })}
           </p>
         </div>
 
-        {result.level === 'resultSevere' && (
-          <a
-            href="/crisis"
-            className="flex items-center justify-center gap-3 mt-5 bg-red-500 hover:bg-red-600 text-white py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/>
-            </svg>
-            {t('menuCrisis')}
-          </a>
-        )}
-
-        <div className="flex gap-3 mt-5">
-          <button
-            onClick={restart}
-            className="flex-1 flex items-center justify-center gap-2 bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
-            </svg>
-            {t('tryAgain') || (lang === 'ps' ? 'بیا هڅه وکړئ' : lang === 'ur' ? 'دوبارہ کریں' : 'Try Again')}
-          </button>
+        <h3 className="font-bold text-ocean-700 mt-6 mb-2">{tr({ ps: 'بل ګام', ur: 'اگلا قدم', en: 'Next steps' })}</h3>
+        <div className="grid gap-2">
+          {urgent && !safetyFlag && (
+            <Link href="/crisis" className="rounded-2xl bg-red-500 text-white px-5 py-3 font-bold">{t('menuCrisis')}</Link>
+          )}
+          {level !== 'resultGood' && (
+            <Link href="/professional" className="glass-card rounded-2xl px-5 py-3 font-semibold text-ocean-700">{tr({ ps: 'له ماهر سره د خبرو لارې', ur: 'ماہر سے بات کرنے کے طریقے', en: 'Ways to talk to a professional' })}</Link>
+          )}
+          <Link href="/exercises" className="glass-card rounded-2xl px-5 py-3 font-semibold text-ocean-700">{tr({ ps: 'د آرامۍ تمرین', ur: 'سکون کی مشق', en: 'Try a calming exercise' })}</Link>
+          <Link href="/library" className="glass-card rounded-2xl px-5 py-3 font-semibold text-ocean-700">{tr({ ps: 'نور زده کړئ', ur: 'مزید جانیں', en: 'Learn more' })}</Link>
         </div>
 
-        <a
-          href="/"
-          className="block mt-3 text-center text-calm-600 py-3 text-base font-medium hover:text-calm-700 transition-colors"
-        >
-          ← {t('home')}
-        </a>
+        <button onClick={restart} className="w-full mt-5 bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">{t('tryAgain')}</button>
       </div>
     );
   }
 
   return (
-    <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
-      <PageHeader titleKey="menuCheckYourself" />
-
-      {/* Progress */}
-      <div className="mt-4 mb-6 animate-fade-in">
+    <div className="max-w-2xl mx-auto px-5 py-6" dir={dir}>
+      <PageHeader titleKey="menuCheckYourself" backHref="/support" />
+      <div className="mb-5">
         <div className="flex justify-between text-sm mb-2">
-          <span className="font-bold text-ocean-700">
-            {current + 1} / {total}
-          </span>
-          <span className="text-gray-400">
-            {Math.round(((current + 1) / total) * 100)}%
-          </span>
+          <span className="font-bold text-ocean-700">{current + 1} / {total + 1}</span>
         </div>
-        <div className="w-full h-2.5 bg-white/60 rounded-full overflow-hidden backdrop-blur-sm shadow-inner">
-          <div
-            className="h-full bg-calm-600 rounded-full transition-all duration-500 ease-out"
-            style={{ width: `${((current + 1) / total) * 100}%` }}
-          />
-        </div>
-        {/* Step dots */}
-        <div className="flex justify-between mt-2 px-1">
-          {Array.from({ length: total }).map((_, i) => (
-            <div
-              key={i}
-              className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                i < current ? 'bg-calm-400 scale-100' : i === current ? 'bg-ocean-500 scale-125' : 'bg-gray-200'
-              }`}
-            />
-          ))}
+        <div className="w-full h-2.5 bg-white rounded-full overflow-hidden border border-[#dcebe2]" role="progressbar" aria-valuemin={0} aria-valuemax={total + 1} aria-valuenow={current + 1}>
+          <div className="h-full bg-calm-600 rounded-full transition-all duration-500" style={{ width: `${((current + 1) / (total + 1)) * 100}%` }} />
         </div>
       </div>
 
-      {/* Question */}
-      <div className="glass-card rounded-3xl p-6 mb-6 animate-fade-in">
-        <div className="inline-flex w-10 h-10 rounded-xl bg-lavender-100 items-center justify-center text-ocean-700 mb-4">
-          <span className="text-lg font-bold">{current + 1}</span>
-        </div>
-        <p className="text-xl leading-relaxed text-gray-800 font-medium">
-          {t(questionKeys[current] as any)}
-        </p>
+      <div className="glass-card rounded-3xl p-6 mb-5" key={current}>
+        <p className="text-xl leading-relaxed text-gray-800 font-medium">{t(questionKeys[current])}</p>
       </div>
 
-      {/* Answer options */}
-      <div className="space-y-3 stagger-children">
+      <div className="space-y-3">
         {answerKeys.map((key, i) => (
-          <button
-            key={key}
-            onClick={() => selectAnswer(answerScores[i])}
-            className="w-full text-start glass-card rounded-2xl px-5 py-4 text-lg transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] group"
-          >
-            <div className="flex items-center gap-3">
-              <div className={`w-8 h-8 rounded-xl bg-lavender-100 flex items-center justify-center text-ocean-700 text-sm font-bold transition-shadow`}>
-                {i + 1}
-              </div>
-              <span className="text-gray-700 font-medium">{t(key as any)}</span>
-            </div>
+          <button key={key} onClick={() => selectAnswer(i)} className="w-full text-start glass-card rounded-2xl px-5 py-4 text-lg hover:border-calm-300">
+            <span className="text-gray-700 font-medium">{t(key)}</span>
           </button>
         ))}
       </div>
+      <button onClick={goBack} className="mt-4 text-calm-600 font-medium">{t('back')}</button>
     </div>
   );
 }

@@ -1,0 +1,44 @@
+import { readJSON, writeJSON, STORAGE_KEYS, todayKey } from './storage';
+
+export type MoodFactor = 'family' | 'work' | 'money' | 'health' | 'relationships' | 'loneliness' | 'studies' | 'other';
+
+export type MoodEntry = {
+  /** 5 = great … 1 = very low */
+  mood: number;
+  /** Shown text from older versions of the app */
+  date: string;
+  time: string;
+  note?: string;
+  /** Added in v2: ISO timestamp and local day key, used for charts */
+  ts?: string;
+  day?: string;
+  /** Optional extras, 1 (low) … 5 (high) */
+  sleep?: number;
+  stress?: number;
+  energy?: number;
+  factors?: MoodFactor[];
+};
+
+export const MOOD_LIMIT = 400; // about a year of daily check-ins
+
+export function loadMoods(): MoodEntry[] {
+  return readJSON<MoodEntry[]>(STORAGE_KEYS.mood, []);
+}
+
+export function saveMoods(entries: MoodEntry[]) {
+  writeJSON(STORAGE_KEYS.mood, entries.slice(0, MOOD_LIMIT));
+}
+
+export function addMood(partial: Omit<MoodEntry, 'date' | 'time' | 'ts' | 'day'>): MoodEntry[] {
+  const now = new Date();
+  const entry: MoodEntry = {
+    ...partial,
+    date: now.toLocaleDateString(),
+    time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    ts: now.toISOString(),
+    day: todayKey(now),
+  };
+  const updated = [entry, ...loadMoods()];
+  saveMoods(updated);
+  return updated;
+}

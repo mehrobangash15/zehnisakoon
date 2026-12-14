@@ -1,149 +1,96 @@
 'use client';
 
-import { useLanguage } from '@/lib/LanguageContext';
+import Link from 'next/link';
+import { useLanguage, L } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
+import Icon from '@/components/Icon';
+
+const PLANNED: { icon: string; title: L; desc: L }[] = [
+  {
+    icon: 'user',
+    title: { ps: 'تصدیق شوي ماهران', ur: 'تصدیق شدہ ماہرین', en: 'Verified professionals' },
+    desc: { ps: 'رواني ډاکټران او کلینیکي رواني پوهان، یوازې د اسنادو له کتنې وروسته', ur: 'سائیکاٹرسٹ اور کلینیکل سائیکالوجسٹ، صرف اسناد کی جانچ کے بعد', en: 'Psychiatrists and clinical psychologists, listed only after their credentials are checked' },
+  },
+  {
+    icon: 'headphones',
+    title: { ps: 'آنلاین یا مخامخ', ur: 'آن لائن یا آمنے سامنے', en: 'Online or in person' },
+    desc: { ps: 'تاسو به وټاکئ چې څنګه خبرې کوئ', ur: 'آپ خود چنیں گے کہ کیسے بات کرنی ہے', en: 'You choose how you want to talk' },
+  },
+  {
+    icon: 'users',
+    title: { ps: 'ښځینه ماهرانې', ur: 'خواتین ماہرین', en: 'Female professionals' },
+    desc: { ps: 'که له ښځې ماهرې سره خبرې غواړئ', ur: 'اگر آپ کسی خاتون ماہر سے بات کرنا چاہیں', en: 'If you prefer to speak with a woman' },
+  },
+  {
+    icon: 'lock',
+    title: { ps: 'محرمیت', ur: 'رازداری', en: 'Privacy' },
+    desc: { ps: 'یوازې اړین معلومات، او د محرمیت حدود به په واضح ډول بیان شي', ur: 'صرف ضروری معلومات، اور رازداری کی حدود واضح طور پر بتائی جائیں گی', en: 'Only the information needed, with the limits of confidentiality explained clearly' },
+  },
+];
 
 export default function ProfessionalPage() {
-  const { t, dir, lang } = useLanguage();
-
-  const features = [
-    {
-      icon: (
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
-        </svg>
-      ),
-      gradient: 'from-ocean-400 to-ocean-600',
-      title: { ps: 'آنلاین ملاقات', ur: 'آنلائن ملاقات', en: 'Online Appointment' },
-      desc: { ps: 'له کور نه ویډیو کال ته — کومه سفر ته اړتیا نشته', ur: 'گھر سے ویڈیو کال — کہیں جانے کی ضرورت نہیں', en: 'Video call from home — no need to travel' },
-    },
-    {
-      icon: (
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-        </svg>
-      ),
-      gradient: 'from-calm-400 to-calm-600',
-      title: { ps: 'بشپړ رازداري', ur: 'مکمل رازداری', en: 'Complete Privacy' },
-      desc: { ps: 'ستاسو خبرې به بشپړ خفیه وي', ur: 'آپ کی بات مکمل طور پر خفیہ رہے گی', en: 'Your conversations will be completely private' },
-    },
-    {
-      icon: (
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-        </svg>
-      ),
-      gradient: 'from-lavender-400 to-lavender-600',
-      title: { ps: 'پښتو او اردو', ur: 'پشتو اور اردو', en: 'Pashto & Urdu' },
-      desc: { ps: 'خپله ژبه کې خبرې وکړئ', ur: 'اپنی زبان میں بات کریں', en: 'Talk in your own language' },
-    },
-    {
-      icon: (
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-        </svg>
-      ),
-      gradient: 'from-sunset-400 to-sunset-600',
-      title: { ps: 'کم خرچ', ur: 'کم خرچ', en: 'Affordable' },
-      desc: { ps: 'روپیو ۳۰۰ — ۵۰۰ فیس — د لومړي ناستې وړیا', ur: '۳۰۰ — ۵۰۰ روپے فیس — پہلی ملاقات مفت', en: 'Rs. 300-500 fee — first session free' },
-    },
-  ];
+  const { tr, dir } = useLanguage();
 
   return (
-    <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
-      <PageHeader titleKey="menuProfessional" />
+    <div className="max-w-3xl mx-auto px-5 py-6" dir={dir}>
+      <PageHeader titleKey="menuProfessional" backHref="/support" />
 
-      {/* Hero */}
-      <div className="glass-card rounded-3xl p-6 mt-4 text-center animate-fade-in">
-        <div className="inline-flex w-16 h-16 rounded-2xl bg-lavender-100 items-center justify-center text-ocean-700 mb-4">
-          <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
-        </div>
-        <h2 className="text-xl font-bold text-ocean-700 mb-2">
-          {lang === 'ps' ? 'د ماهر سره خبرې وکړئ' : lang === 'ur' ? 'ماہر سے بات کریں' : 'Talk to an Expert'}
+      <div className="rounded-3xl bg-sunset-50 border border-sunset-200 p-5 mb-6">
+        <h2 className="text-lg font-bold text-ocean-700 mb-1">
+          {tr({ ps: 'دا خدمت لا جوړېږي', ur: 'یہ سروس ابھی تیار ہو رہی ہے', en: 'This service is still being developed' })}
         </h2>
-        <p className="text-gray-500 leading-relaxed">
-          {lang === 'ps'
-            ? 'ماهر ډاکټران او ذهني روغتیا مشاوران چمتو دي چې تاسو سره خبرې وکړي — پخپله ژبه.'
-            : lang === 'ur'
-              ? 'ماہر ڈاکٹر اور ذہنی صحت مشیر تیار ہیں آپ سے بات کرنے کے لیے — آپ کی اپنی زبان میں۔'
-              : 'Expert doctors and mental health counselors are ready to talk to you — in your own language.'}
+        <p className="text-gray-700 leading-relaxed">
+          {tr({
+            ps: 'تر اوسه هیڅ ماهر نه دی لیست شوی او ملاقاتونه نه شي بوک کېدای. موږ به یوازې هغه ماهران اضافه کړو چې اسناد یې تصدیق شوي وي. فیسونه به یوازې هغه وخت وښودل شي چې تایید شي.',
+            ur: 'ابھی کوئی ماہر درج نہیں ہے اور ملاقات بُک نہیں ہو سکتی۔ ہم صرف ان ماہرین کو شامل کریں گے جن کی اسناد کی تصدیق ہو چکی ہو۔ فیس صرف تصدیق کے بعد دکھائی جائے گی۔',
+            en: 'No professionals are listed yet and appointments cannot be booked. We will only add professionals whose credentials have been verified. Fees will only be shown once they are confirmed.',
+          })}
         </p>
       </div>
 
-      {/* Features */}
-      <div className="space-y-3 mt-5 stagger-children">
-        {features.map((f, i) => (
-          <div key={i} className="glass-card rounded-2xl p-5 flex items-start gap-4">
-            <div className={`flex-shrink-0 w-11 h-11 rounded-xl bg-lavender-100 flex items-center justify-center text-ocean-700`}>
-              {f.icon}
+      <h2 className="text-lg font-bold text-ocean-700 mb-3">
+        {tr({ ps: 'دا به څه وړاندې کړي', ur: 'یہ کیا پیش کرے گی', en: 'What it will offer' })}
+      </h2>
+      <div className="grid sm:grid-cols-2 gap-3 mb-6">
+        {PLANNED.map((f) => (
+          <div key={f.icon} className="glass-card rounded-2xl p-4 flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-lavender-100 text-ocean-700 flex items-center justify-center flex-shrink-0">
+              <Icon name={f.icon} className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-gray-800">
-                {f.title[lang] || f.title.en}
-              </h3>
-              <p className="text-sm text-gray-500 mt-0.5">
-                {f.desc[lang] || f.desc.en}
-              </p>
+              <h3 className="font-bold text-gray-800">{tr(f.title)}</h3>
+              <p className="text-sm text-gray-500">{tr(f.desc)}</p>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Coming soon */}
-      <div className="mt-6 glass-card rounded-3xl p-6 text-center animate-fade-in border border-sunset-100/60">
-        <div className="inline-flex w-12 h-12 rounded-xl bg-lavender-100 items-center justify-center text-ocean-700 mb-3">
-          <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-          </svg>
-        </div>
-        <h3 className="font-bold text-sunset-700 mb-1">
-          {lang === 'ps' ? 'ژر راځي' : lang === 'ur' ? 'جلد آ رہا ہے' : 'Coming Soon'}
-        </h3>
-        <p className="text-gray-500 text-sm leading-relaxed">
-          {lang === 'ps'
-            ? 'د ماهرانو سره آنلاین ملاقات ژر شروع کیږي. ابه د بیړنۍ مرستې لپاره ۱۱۶۶ ته زنګ وهئ.'
-            : lang === 'ur'
-              ? 'ماہرین سے آنلائن ملاقات جلد شروع ہو گی۔ ابھی ہنگامی مدد کے لیے ۱۱۶۶ پر کال کریں۔'
-              : 'Online appointments with experts coming soon. For now, call 1166 for immediate help.'}
-        </p>
-      </div>
+      <section className="glass-card rounded-3xl p-5 mb-6">
+        <h2 className="text-lg font-bold text-ocean-700 mb-2">
+          {tr({ ps: 'تر هغه وخته، مرسته چېرته ومومئ', ur: 'تب تک مدد کہاں سے لیں', en: 'Until then, where to get help' })}
+        </h2>
+        <ul className="list-disc ps-5 space-y-1 text-gray-700 leading-relaxed">
+          <li>{tr({ ps: 'خپل ډاکټر یا نږدې روغتیايي مرکز ته لاړ شئ. هغوی کولی شي تاسو رواني ډاکټر ته ولېږي.', ur: 'اپنے ڈاکٹر یا قریبی مرکزِ صحت سے رجوع کریں۔ وہ آپ کو سائیکاٹرسٹ کے پاس بھیج سکتے ہیں۔', en: 'See your family doctor or nearest health centre. They can refer you to a psychiatrist.' })}</li>
+          <li>{tr({ ps: 'لوی تدریسي روغتونونه د رواني ناروغیو څانګې لري (OPD).', ur: 'بڑے تدریسی ہسپتالوں میں نفسیات کا شعبہ (او پی ڈی) ہوتا ہے۔', en: 'Large teaching hospitals have psychiatry outpatient departments (OPD).' })}</li>
+          <li>{tr({ ps: 'د روزن مشورې لاین ته زنګ ووهئ.', ur: 'روزن کاؤنسلنگ ہیلپ لائن پر کال کریں۔', en: 'Call the Rozan Counseling Helpline.' })}</li>
+        </ul>
+        <Link href="/crisis" className="mt-3 inline-flex items-center gap-2 text-calm-600 font-bold underline underline-offset-4">
+          {tr({ ps: 'ټولې شمېرې وګورئ', ur: 'تمام نمبر دیکھیں', en: 'See all numbers' })}
+        </Link>
+      </section>
 
-      {/* For professionals */}
-      <div className="mt-5 glass-card rounded-2xl p-5 border border-ocean-100/60 animate-fade-in">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="w-10 h-10 rounded-xl bg-lavender-100 flex items-center justify-center text-ocean-700">
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-            </svg>
-          </div>
-          <h3 className="font-bold text-ocean-700">
-            {lang === 'ps' ? 'ماهرانو لپاره' : lang === 'ur' ? 'ماہرین کے لیے' : 'For Professionals'}
-          </h3>
-        </div>
-        <p className="text-sm text-gray-500 mb-3">
-          {lang === 'ps'
-            ? 'ایا تاسو ډاکټر یا مشاور یاست؟ زموږ سره یوځای شئ او خپلو ناروغانو سره آنلاین خبرې وکړئ.'
-            : lang === 'ur'
-              ? 'کیا آپ ڈاکٹر یا مشیر ہیں؟ ہمارے ساتھ شامل ہوں اور اپنے مریضوں سے آنلائن بات کریں۔'
-              : 'Are you a doctor or counselor? Join us and talk to your patients online.'}
+      <section className="glass-card rounded-3xl p-5">
+        <h2 className="font-bold text-ocean-700 mb-1">
+          {tr({ ps: 'ماهرانو لپاره', ur: 'ماہرین کے لیے', en: 'For professionals' })}
+        </h2>
+        <p className="text-sm text-gray-600 leading-relaxed">
+          {tr({
+            ps: 'که تاسو رواني ډاکټر یا کلینیکي رواني پوه یاست او غواړئ یوځای شئ، نوم لیکنه لا نه ده پرانیستل شوې. د تصدیق پروسه (لکه د PMDC ثبت) به مخکې له مخکې اعلان شي.',
+            ur: 'اگر آپ سائیکاٹرسٹ یا کلینیکل سائیکالوجسٹ ہیں اور شامل ہونا چاہتے ہیں تو رجسٹریشن ابھی شروع نہیں ہوئی۔ تصدیق کا طریقہ (جیسے PMDC رجسٹریشن) پہلے سے بتایا جائے گا۔',
+            en: 'If you are a psychiatrist or clinical psychologist and would like to join, registration is not open yet. The verification process (such as PMDC registration) will be published first.',
+          })}
         </p>
-        <div className="bg-ocean-50 rounded-xl p-3 text-center text-ocean-600 text-sm font-medium">
-          {lang === 'ps' ? 'رجسٹریشن ژر شروع کیږي' : lang === 'ur' ? 'رجسٹریشن جلد شروع ہو گی' : 'Registration opening soon'}
-        </div>
-      </div>
-
-      {/* Crisis link */}
-      <a
-        href="/crisis"
-        className="flex items-center justify-center gap-3 mt-6 bg-red-500 hover:bg-red-600 text-white py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
-      >
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/>
-        </svg>
-        {lang === 'ps' ? 'بیړنۍ مرسته ته اړتیا لرئ؟' : lang === 'ur' ? 'ہنگامی مدد چاہیے؟' : 'Need emergency help?'}
-      </a>
+      </section>
     </div>
   );
 }

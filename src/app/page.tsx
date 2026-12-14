@@ -1,162 +1,107 @@
 'use client';
 
-import Image from 'next/image';
-import { useLanguage } from '@/lib/LanguageContext';
-import LanguageSelector from '@/components/LanguageSelector';
-import MenuCard from '@/components/MenuCard';
+import Link from 'next/link';
+import { useLanguage, L } from '@/lib/LanguageContext';
+import BrandMark from '@/components/BrandMark';
+import MoodCheckIn from '@/components/MoodCheckIn';
+import SectionTile from '@/components/SectionTile';
+import Icon from '@/components/Icon';
+import { SECTIONS } from '@/data/sections';
+import { FEATURED_TOPICS } from '@/data/featured';
+import { useEffect, useState } from 'react';
 
-/* SVG Icons as components */
-const CrisisIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-  </svg>
-);
+const TAGLINES: L = {
+  en: 'Your Mind Matters. You Are Not Alone.',
+  ur: 'آپ اہم ہیں۔ آپ کے احساسات اہم ہیں۔',
+  ps: 'ستاسو احساسات مهم دي. تاسو یوازې نه یاست.',
+};
 
-const ScreeningIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
-    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    <circle cx="12" cy="7" r="1" fill="currentColor" />
-  </svg>
-);
-
-const ExercisesIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10" />
-    <path d="M12 6v6l4 2" />
-    <path d="M8 12a4 4 0 0 0 8 0" />
-  </svg>
-);
-
-const MoodIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10" />
-    <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-    <line x1="9" y1="9" x2="9.01" y2="9" />
-    <line x1="15" y1="9" x2="15.01" y2="9" />
-  </svg>
-);
-
-const LibraryIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-    <path d="M8 7h8M8 11h6" />
-  </svg>
-);
-
-const ResearchIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="11" cy="11" r="8" />
-    <path d="M21 21l-4.35-4.35" />
-    <path d="M8 8h6M8 11h4" />
-  </svg>
-);
-
-const ProfessionalIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-    <circle cx="12" cy="7" r="4" />
-    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-  </svg>
-);
+function dayOfYear() {
+  const now = new Date();
+  return Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
+}
 
 export default function Home() {
-  const { t, dir } = useLanguage();
+  const { tr, dir, lang } = useLanguage();
+  // Pick the featured topic after mount so the static HTML and the phone agree
+  const [day, setDay] = useState(0);
+  useEffect(() => setDay(dayOfYear()), []);
+  const featured = FEATURED_TOPICS[day % FEATURED_TOPICS.length];
 
   return (
-    <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
-      {/* Header: the logo itself, on a clean background */}
-      <div className="text-center mb-7 animate-fade-in">
-        <Image
-          src="/logo-clear.png"
-          alt="ZehniSakoon, ذہنی سکون, Mental Peace"
-          width={260}
-          height={217}
-          className="mx-auto mb-3"
-          priority
-        />
-        <p className="text-gray-500 text-base leading-relaxed max-w-xs mx-auto">
-          {t('tagline')}
+    <div className="max-w-3xl mx-auto px-5 py-6" dir={dir}>
+      {/* Welcome */}
+      <section className="rounded-3xl bg-white border border-[#dcebe2] p-6 mb-5 animate-fade-in">
+        <div className="flex items-center gap-4 mb-4">
+          <BrandMark className="w-16 h-16 flex-shrink-0" />
+          <div>
+            <p lang="ur" className="brand-urdu text-3xl text-ocean-700">ذہنی سکون</p>
+            <p lang="en" className="brand-latin text-xl font-extrabold text-calm-600">ZehniSakoon</p>
+          </div>
+        </div>
+        <h1 className="text-2xl font-bold text-ocean-700 mb-2">{tr(TAGLINES)}</h1>
+        {lang !== 'en' && <p lang="en" dir="ltr" className="text-sm text-gray-500 mb-2">{TAGLINES.en}</p>}
+        <p className="text-gray-600 leading-relaxed">
+          {tr({
+            ps: 'ښه راغلاست. ذهني سکون د خیبر پښتونخوا د خلکو لپاره وړیا ځای دی، چې خپل احساسات وپېژنئ، ورځنۍ اندېښنې کمې کړئ او اړینه مرسته ومومئ. په پښتو، اردو او انګرېزي. نوم لیکنې ته اړتیا نشته.',
+            ur: 'خوش آمدید۔ ذہنی سکون خیبر پختونخوا کے لوگوں کے لیے ایک مفت جگہ ہے جہاں آپ اپنے احساسات سمجھ سکتے ہیں، روزمرہ کا دباؤ کم کر سکتے ہیں اور ضرورت پڑنے پر مدد تلاش کر سکتے ہیں۔ پشتو، اردو اور انگریزی میں۔ رجسٹریشن کی ضرورت نہیں۔',
+            en: 'Welcome. ZehniSakoon is a free space for the people of Khyber Pakhtunkhwa to understand their feelings, ease everyday stress and find help when it is needed. In Pashto, Urdu and English. No sign-up needed.',
+          })}
         </p>
+      </section>
+
+      {/* Mood check-in */}
+      <div className="mb-5"><MoodCheckIn /></div>
+
+      {/* Six sections */}
+      <h2 className="text-lg font-bold text-ocean-700 mb-3">
+        {tr({ ps: 'تاسو څه ته اړتیا لرئ؟', ur: 'آپ کو کیا چاہیے؟', en: 'What would help you today?' })}
+      </h2>
+      <div className="grid grid-cols-2 gap-3 mb-6">
+        {SECTIONS.map((s) => <SectionTile key={s.id} item={s} compact />)}
       </div>
 
-      {/* Language selector */}
-      <div className="mb-5">
-        <LanguageSelector />
+      {/* Calming recommendation + featured learning */}
+      <div className="grid sm:grid-cols-2 gap-3 mb-6">
+        <Link href="/exercises#breathing" className="glass-card rounded-3xl p-5 block hover:border-calm-300">
+          <div className="flex items-center gap-2 text-calm-600 text-sm font-bold mb-1">
+            <Icon name="wind" className="w-5 h-5" />
+            {tr({ ps: 'اوس د آرامۍ لپاره', ur: 'ابھی سکون کے لیے', en: 'Calm down now' })}
+          </div>
+          <p className="font-bold text-ocean-700 mb-1">{tr({ ps: 'دوه دقیقې ارامه ساه', ur: 'دو منٹ آرام سے سانس', en: 'Two minutes of easy breathing' })}</p>
+          <p className="text-sm text-gray-500">{tr({ ps: 'ورو ساه واخلئ او ورو یې پرېږدئ. هر وخت درېدلی شئ.', ur: 'آہستہ سانس لیں اور آہستہ چھوڑیں۔ جب چاہیں رک سکتے ہیں۔', en: 'Breathe in slowly, breathe out slowly. Stop any time.' })}</p>
+        </Link>
+        <Link href={`/library#${featured.id}`} className="glass-card rounded-3xl p-5 block hover:border-calm-300">
+          <div className="flex items-center gap-2 text-calm-600 text-sm font-bold mb-1">
+            <Icon name="book" className="w-5 h-5" />
+            {tr({ ps: 'د نن ورځې لوست', ur: 'آج کا مضمون', en: 'Today’s read' })}
+          </div>
+          <p className="font-bold text-ocean-700 mb-1">{tr(featured.title)}</p>
+          <p className="text-sm text-gray-500">{tr(featured.desc)}</p>
+        </Link>
       </div>
 
-      {/* Two quiet notes instead of badges */}
-      <p className="flex justify-center items-center gap-2 text-xs text-gray-500 mb-7">
-        <span>{t('free')}</span>
-        <span className="w-1 h-1 rounded-full bg-calm-400" aria-hidden="true" />
-        <span>{t('offlineReady')}</span>
-      </p>
-
-      {/* Main menu cards */}
-      <div className="space-y-3 mb-10 stagger-children">
-        {/* Emergency first — always visible */}
-        <MenuCard
-          href="/crisis"
-          icon={<CrisisIcon />}
-          titleKey="menuCrisis"
-          descKey="menuCrisisDesc"
-          emergency
-        />
-
-        <MenuCard
-          href="/screening"
-          icon={<ScreeningIcon />}
-          titleKey="menuCheckYourself"
-          descKey="menuCheckYourselfDesc"
-        />
-
-        <MenuCard
-          href="/exercises"
-          icon={<ExercisesIcon />}
-          titleKey="menuExercises"
-          descKey="menuExercisesDesc"
-        />
-
-        <MenuCard
-          href="/mood"
-          icon={<MoodIcon />}
-          titleKey="menuMoodTracker"
-          descKey="menuMoodTrackerDesc"
-        />
-
-        <MenuCard
-          href="/library"
-          icon={<LibraryIcon />}
-          titleKey="menuLibrary"
-          descKey="menuLibraryDesc"
-        />
-
-        <MenuCard
-          href="/library/research"
-          icon={<ResearchIcon />}
-          titleKey="menuResearch"
-          descKey="menuResearchDesc"
-        />
-
-        <MenuCard
-          href="/professional"
-          icon={<ProfessionalIcon />}
-          titleKey="menuProfessional"
-          descKey="menuProfessionalDesc"
-        />
-      </div>
-
-      {/* Footer */}
-      <footer className="text-center py-8 border-t border-[#dcebe2]">
-        <p className="text-gray-500 text-sm">
-          {t('madeFor')}
+      {/* Local support + emergency */}
+      <section className="rounded-3xl bg-red-50 border border-red-100 p-5">
+        <h2 className="font-bold text-red-500 text-lg mb-1">
+          {tr({ ps: 'که همدا اوس په خطر کې یاست', ur: 'اگر آپ ابھی خطرے میں ہیں', en: 'If you are in danger right now' })}
+        </h2>
+        <p className="text-red-700 text-sm leading-relaxed mb-3">
+          {tr({
+            ps: 'ریسکیو ۱۱۲۲ ته زنګ ووهئ یا نږدې روغتون ته لاړ شئ. له یو باوري کس ته ووایاست چې له تاسو سره پاتې شي.',
+            ur: 'ریسکیو ۱۱۲۲ پر کال کریں یا قریبی ہسپتال جائیں۔ کسی قابلِ اعتماد شخص کو بتائیں کہ آپ کے ساتھ رہے۔',
+            en: 'Call Rescue 1122 or go to the nearest hospital. Ask someone you trust to stay with you.',
+          })}
         </p>
-        <p className="text-gray-500 text-xs mt-2 tracking-wide" dir="ltr">
-          ZehniSakoon v1.0 — KPCVE 2026
-        </p>
-      </footer>
+        <div className="flex flex-wrap gap-2">
+          <a href="tel:1122" className="inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white rounded-2xl px-5 py-2.5 font-bold">
+            <Icon name="phone" className="w-5 h-5" /> <span dir="ltr">1122</span>
+          </a>
+          <Link href="/crisis" className="inline-flex items-center gap-2 bg-white border border-red-200 text-red-600 rounded-2xl px-5 py-2.5 font-bold">
+            {tr({ ps: 'نور شمېرې او لارښوونه', ur: 'مزید نمبر اور رہنمائی', en: 'More numbers and guidance' })}
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }
