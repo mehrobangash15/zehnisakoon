@@ -1,6 +1,6 @@
 # ZehniSakoon (ذہنی سکون)
 
-**Your Mind Matters. You Are Not Alone.**
+**Your Peace Matters. You Are Not Alone.**
 
 A free, trilingual (Pashto, Urdu, English) mental-wellbeing web app (PWA) for the people of Khyber Pakhtunkhwa. Live at https://zehnisakoon.vercel.app/
 
