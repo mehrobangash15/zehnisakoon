@@ -8,6 +8,7 @@ import OfflineStatus from '@/components/OfflineStatus';
 import ReminderWatcher from '@/components/ReminderWatcher';
 import BottomNav from '@/components/BottomNav';
 import SkipLink from '@/components/SkipLink';
+import FancyCursor from '@/components/FancyCursor';
 
 // Runs before the first paint. Pages are prerendered in Urdu, so when the saved language is
 // Pashto or English the page stays hidden until React has switched it (see LanguageContext).
@@ -85,6 +86,7 @@ export default function RootLayout({
           </div>
           <OfflineStatus />
           <ReminderWatcher />
+          <FancyCursor />
         </LanguageProvider>
       </body>
     </html>

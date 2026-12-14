@@ -456,3 +456,19 @@ html.js .reveal.is-visible { transform: none; }
   .shine::after { display: none; }
   .logo-ring { display: none; }
 }
+
+/* ===== Animated cursor (computers with a mouse only; see components/FancyCursor.tsx) ===== */
+.zs-cursor-dot, .zs-cursor-ring { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: 0; will-change: transform; }
+.zs-cursor-dot::before, .zs-cursor-ring::before { content: ''; position: absolute; border-radius: 50%; transform: translate(-50%, -50%); }
+.zs-cursor-dot::before { width: 8px; height: 8px; background: #0a7f45; box-shadow: 0 0 0 2px rgba(255,255,255,.85); transition: transform .2s var(--zs-ease); }
+.zs-cursor-ring::before { width: 34px; height: 34px; border: 2px solid rgba(10,127,69,.55); background: rgba(36,160,69,.06);
+  transition: width .3s var(--zs-ease), height .3s var(--zs-ease), background-color .3s, border-color .3s; animation: cursor-pulse 2.6s ease-in-out infinite; }
+.zs-cursor-ring.is-hover::before { width: 56px; height: 56px; background: rgba(124,196,146,.22); border-color: #24a045; box-shadow: 0 0 0 1px rgba(255,255,255,.7); animation: none; }
+.zs-cursor-ring.is-down::before { width: 24px; height: 24px; background: rgba(36,160,69,.25); }
+@keyframes cursor-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(36,160,69,.25); } 50% { box-shadow: 0 0 0 6px rgba(36,160,69,0); } }
+html.zs-cursor-on.zs-cursor-visible .zs-cursor-dot, html.zs-cursor-on.zs-cursor-visible .zs-cursor-ring { opacity: 1; transition: opacity .25s; }
+/* Hide the system arrow only while ours is showing; text boxes keep the normal text cursor */
+html.zs-cursor-on.zs-cursor-visible, html.zs-cursor-on.zs-cursor-visible * { cursor: none !important; }
+html.zs-cursor-on.zs-cursor-text, html.zs-cursor-on.zs-cursor-text * { cursor: text !important; }
+html.zs-cursor-on.zs-cursor-text .zs-cursor-dot, html.zs-cursor-on.zs-cursor-text .zs-cursor-ring { opacity: 0 !important; }
+@media print { .zs-cursor-dot, .zs-cursor-ring { display: none !important; } }
