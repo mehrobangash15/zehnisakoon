@@ -99,6 +99,11 @@ export default function LettersPage() {
         ur: 'لکھنا سکون دے سکتا ہے، لیکن یہ غم کے لیے پیشہ ورانہ مدد کا متبادل نہیں۔',
         en: 'Writing can bring comfort, but it does not replace professional grief support.',
       })}</p>
+      <p className="text-xs text-gray-500 mt-2 leading-relaxed" data-testid="letters-privacy">{tr({
+        ps: 'لیکونه یوازې په همدې ټیلیفون کې ساتل کیږي او چېرته نه لېږل کیږي، خو په PIN نه دي کوډ شوي. که ټیلیفون له نورو سره شریک وي، په PIN قلف شوې شخصي ډایري کې ولیکئ.',
+        ur: 'خط صرف اسی فون پر محفوظ ہوتے ہیں اور کہیں نہیں بھیجے جاتے، لیکن PIN سے انکرپٹ نہیں ہوتے۔ اگر فون دوسروں کے ساتھ شیئر ہے تو PIN لاک والے ذاتی جرنل میں لکھیں۔',
+        en: 'Letters stay only on this phone and are never sent anywhere, but they are not PIN-encrypted. If you share your phone, write in the private journal with its PIN lock instead.',
+      })}</p>
     </div>
   );
 }

@@ -11,7 +11,7 @@ import { logActivity } from '@/lib/activity';
 const SOUNDS: { id: SoundKind; icon: string; name: L }[] = [
   { id: 'rain', icon: '🌧️', name: { ps: 'باران', ur: 'بارش', en: 'Rain' } },
   { id: 'river', icon: '🏞️', name: { ps: 'سیند', ur: 'دریا', en: 'River' } },
-  { id: 'wind', icon: '🍃', name: { ps: 'نرم باد', ur: 'ہلکی ہوا', en: 'Gentle wind' } },
+  { id: 'wind', icon: '🌬️', name: { ps: 'نرم باد', ur: 'ہلکی ہوا', en: 'Gentle wind' } },
   { id: 'birds', icon: '🐦', name: { ps: 'مرغان', ur: 'پرندے', en: 'Birds' } },
 ];
 

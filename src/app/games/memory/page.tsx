@@ -13,7 +13,7 @@ import { logActivity } from '@/lib/activity';
 const THEMES: Record<string, { label: L; items: string[] }> = {
   flowers: { label: { ps: 'ګلونه', ur: 'پھول', en: 'Flowers' }, items: ['🌷', '🌹', '🌻', '🌼', '🌸', '💐', '🪻', '🌺', '🏵️', '🪷', '🥀', '🌾'] },
   animals: { label: { ps: 'څاروي', ur: 'جانور', en: 'Animals' }, items: ['🐐', '🐑', '🐄', '🐎', '🐓', '🦅', '🦜', '🐈', '🐇', '🦋', '🐟', '🐢'] },
-  nature: { label: { ps: 'طبیعت', ur: 'فطرت', en: 'Nature' }, items: ['🌲', '🌳', '🍂', '🌙', '⭐', '☀️', '🌈', '❄️', '🌧️', '🍃', '🍄', '🪨'] },
+  nature: { label: { ps: 'طبیعت', ur: 'فطرت', en: 'Nature' }, items: ['🌲', '🌳', '🌾', '🌙', '⭐', '☀️', '🌈', '❄️', '🌧️', '💧', '🍄', '🪨'] },
   landscapes: { label: { ps: 'منظرې', ur: 'مناظر', en: 'Landscapes' }, items: ['🏔️', '⛰️', '🏞️', '🌄', '🌅', '🏕️', '🌋', '🏜️', '🌊', '🌌', '🌇', '🛤️'] },
   culture: { label: { ps: 'کلتور', ur: 'ثقافت', en: 'Culture' }, items: ['🫖', '🏺', '🧣', '🪕', '🥘', '🫓', '🍇', '🍑', '🧶', '🪁', '🚚', '🪡'] },
 };
@@ -76,7 +76,7 @@ export default function MemoryMatch() {
               { value: 'medium', label: tr({ ps: 'منځنۍ', ur: 'درمیانہ', en: 'Medium' }) },
               { value: 'hard', label: tr({ ps: 'ګرانه', ur: 'مشکل', en: 'Harder' }) },
             ]} />
-          <button onClick={newGame} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}</button>
+          <button data-testid="memory-start" onClick={newGame} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}</button>
         </div>
       ) : (
         <>
@@ -86,6 +86,9 @@ export default function MemoryMatch() {
               return (
                 <button
                   key={c.id}
+                  data-testid="memory-card"
+                  data-face={c.face}
+                  data-matched={c.matched}
                   onClick={() => flip(i)}
                   aria-label={shown ? c.face : tr({ ps: 'پټ کارت', ur: 'چھپا کارڈ', en: 'Hidden card' })}
                   className={`aspect-square rounded-2xl text-3xl sm:text-4xl flex items-center justify-center border transition-colors ${
@@ -99,7 +102,7 @@ export default function MemoryMatch() {
           </div>
           <p className="text-sm text-gray-500 mt-3">{tr({ ps: `هڅې: ${moves}`, ur: `باریاں: ${moves}`, en: `Turns: ${moves}` })}</p>
           {won && (
-            <div className="glass-card rounded-3xl p-5 mt-4 text-center" role="status">
+            <div className="glass-card rounded-3xl p-5 mt-4 text-center pop-in" role="status" data-testid="memory-won">
               <p className="text-xl font-bold text-ocean-700 mb-1">{tr({ ps: 'ټولې جوړې مو وموندلې!', ur: 'آپ نے تمام جوڑے ڈھونڈ لیے!', en: 'You found every pair!' })}</p>
               <p className="text-gray-600 mb-3">{tr({ ps: 'ستاسو باغ ته یو څاڅکی اوبه ورزیاتې شوې.', ur: 'آپ کے باغ کے لیے پانی کا ایک قطرہ مل گیا۔', en: 'Your garden earned a water drop.' })}</p>
               <button onClick={newGame} className="bg-calm-600 text-white rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Play again' })}</button>

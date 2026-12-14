@@ -57,17 +57,20 @@ export default function PeacefulPuzzle() {
               { value: 4, label: tr({ ps: 'منځنۍ (۱۶)', ur: 'درمیانہ (۱۶)', en: 'Medium (16)' }) },
               { value: 5, label: tr({ ps: 'ګرانه (۲۵)', ur: 'مشکل (۲۵)', en: 'Harder (25)' }) },
             ]} />
-          <button onClick={start} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}</button>
+          <button data-testid="puzzle-start" onClick={start} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}</button>
         </div>
       ) : (
         <>
           <div className="relative mx-auto w-full max-w-[420px] aspect-square">
-            <div className="grid w-full h-full gap-[2px] bg-[#dcebe2] rounded-2xl overflow-hidden" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
+            {/* The picture always reads left to right, even in Urdu and Pashto, so pieces must too */}
+            <div dir="ltr" data-testid="puzzle-grid" className="grid w-full h-full gap-[2px] bg-[#dcebe2] rounded-2xl overflow-hidden" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
               {order.map((piece, i) => {
                 const r = Math.floor(piece / size), c = piece % size;
                 return (
                   <button
                     key={i}
+                    data-testid="puzzle-piece"
+                    data-piece={piece}
                     onClick={() => tap(i)}
                     disabled={solved}
                     aria-label={`${tr({ ps: 'ټوټه', ur: 'ٹکڑا', en: 'Piece' })} ${i + 1}`}
@@ -89,10 +92,11 @@ export default function PeacefulPuzzle() {
               className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-4 py-2 font-semibold">
               {tr({ ps: 'بشپړ انځور وګورئ', ur: 'پوری تصویر دیکھیں', en: 'Peek at the picture' })}
             </button>
+            <button data-testid="puzzle-shuffle" onClick={start} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-4 py-2 font-semibold">{tr({ ps: 'بیا ګډوډ کړئ', ur: 'دوبارہ ملائیں', en: 'Shuffle again' })}</button>
             <button onClick={() => setOrder([])} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-4 py-2 font-semibold">{tr({ ps: 'بل انځور', ur: 'دوسری تصویر', en: 'Another picture' })}</button>
           </div>
           {solved && (
-            <div className="glass-card rounded-3xl p-5 mt-4 text-center" role="status">
+            <div className="glass-card rounded-3xl p-5 mt-4 text-center pop-in" role="status" data-testid="puzzle-solved">
               <p className="text-xl font-bold text-ocean-700 mb-1">{tr({ ps: 'ښکلی! انځور بشپړ شو.', ur: 'خوبصورت! تصویر مکمل ہو گئی۔', en: 'Beautiful! The picture is complete.' })}</p>
               <p className="text-gray-600">{tr(scene.name)} · {tr({ ps: 'ستاسو باغ ته یو څاڅکی اوبه.', ur: 'آپ کے باغ کے لیے ایک قطرہ۔', en: 'A water drop for your garden.' })}</p>
             </div>

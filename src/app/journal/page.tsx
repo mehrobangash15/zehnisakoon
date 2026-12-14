@@ -70,6 +70,16 @@ export default function JournalPage() {
     setNewPin(''); setShowLock(false);
   }
 
+  /** Forget the key and the decrypted entries; the PIN is needed again. */
+  function lockNow() {
+    setK(null); setEntries([]); setShowLock(false); setView('locked');
+  }
+
+  /** Changing the PIN: decrypt with the old one (already unlocked), then encrypt with a new one. */
+  function changePin() {
+    disableLock(entries); setK(null); setNewPin('');
+  }
+
   function turnOffLock() {
     disableLock(entries); setK(null); setShowLock(false);
   }
@@ -117,7 +127,11 @@ export default function JournalPage() {
               {k ? (
                 <>
                   <p className="text-gray-700 mb-2">{tr({ ps: 'ستاسو ډایري په PIN کوډ شوې ده.', ur: 'آپ کا جرنل PIN سے انکرپٹ ہے۔', en: 'Your journal is encrypted with your PIN.' })}</p>
-                  <button onClick={turnOffLock} className="text-red-600 font-semibold underline">{tr({ ps: 'قلف لرې کړئ', ur: 'لاک ہٹائیں', en: 'Remove lock' })}</button>
+                  <div className="flex flex-wrap gap-x-5 gap-y-1">
+                    <button onClick={lockNow} data-testid="lock-now" className="text-ocean-700 font-semibold underline">{tr({ ps: 'همدا اوس قلف کړئ', ur: 'ابھی لاک کریں', en: 'Lock now' })}</button>
+                    <button onClick={changePin} className="text-ocean-700 font-semibold underline">{tr({ ps: 'PIN بدل کړئ', ur: 'PIN تبدیل کریں', en: 'Change PIN' })}</button>
+                    <button onClick={turnOffLock} className="text-red-600 font-semibold underline">{tr({ ps: 'قلف لرې کړئ', ur: 'لاک ہٹائیں', en: 'Remove lock' })}</button>
+                  </div>
                 </>
               ) : (
                 <>
@@ -193,6 +207,11 @@ export default function JournalPage() {
           ps: 'ستاسو لیکنې هېڅکله زموږ سرور یا کوم AI خدمت ته نه لېږل کیږي. که ټیلیفون له نورو سره شریک وي، د PIN قلف وکاروئ.',
           ur: 'آپ کی تحریریں کبھی ہمارے سرور یا کسی AI سروس کو نہیں بھیجی جاتیں۔ اگر فون دوسروں کے ساتھ شیئر ہے تو PIN لاک استعمال کریں۔',
           en: 'Your writing is never sent to our server or to any AI service. If you share your phone, use the PIN lock.',
+        })}{' '}
+        {tr({
+          ps: 'د PIN قلف ستاسو لیکنې په AES-GCM کوډ کوي، خو لنډ PIN د هغه چا لخوا اټکل کېدای شي چې ستاسو ټیلیفون او تخنیکي مهارت ولري. اوږد PIN ډېر خوندي دی. کله چې ډایري خلاصه وي، څوک چې ټیلیفون لري هغه یې لوستلی شي، نو وروسته «همدا اوس قلف کړئ» ووهئ.',
+          ur: 'PIN لاک آپ کی تحریروں کو AES-GCM سے انکرپٹ کرتا ہے، لیکن مختصر PIN کوئی تکنیکی مہارت رکھنے والا شخص آپ کے فون سے اندازہ لگا سکتا ہے۔ لمبا PIN زیادہ محفوظ ہے۔ جب جرنل کھلا ہو تو فون رکھنے والا اسے پڑھ سکتا ہے، اس لیے بعد میں «ابھی لاک کریں» دبائیں۔',
+          en: 'The PIN lock encrypts your entries with AES-GCM, but a short PIN could be guessed by someone with your phone and technical skill. A longer PIN is safer. While the journal is open, anyone holding the phone can read it, so tap “Lock now” when you finish.',
         })}
       </p>
     </div>

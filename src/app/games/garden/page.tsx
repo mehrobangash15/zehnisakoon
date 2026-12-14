@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useLanguage, L } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 import GameNote from '@/components/games/GameNote';
-import { loadGarden, waterGarden, GardenState, DROPS_PER_DAY } from '@/lib/activity';
+import { loadGarden, resetGarden, waterGarden, GardenState, DROPS_PER_DAY } from '@/lib/activity';
 
 // Grow Your Garden: every helpful activity earns a water drop. Watering grows
 // the garden and unlocks new plants. Nothing is ever lost, there are no streaks,
@@ -65,6 +65,7 @@ export default function GardenPage() {
   const { tr, dir } = useLanguage();
   const [g, setG] = useState<GardenState>({ drops: 0, watered: 0, earned: {} });
   const [splash, setSplash] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => setG(loadGarden()), []);
 
@@ -86,10 +87,10 @@ export default function GardenPage() {
       <GardenScene w={g.watered} />
 
       <div className="flex items-center gap-3 mt-4">
-        <button onClick={water} disabled={g.drops < 1} className={`rounded-2xl px-6 py-3 font-bold text-white ${g.drops < 1 ? 'bg-gray-300' : 'bg-ocean-600 hover:bg-ocean-700'}`}>
+        <button data-testid="garden-water" onClick={water} disabled={g.drops < 1} className={`rounded-2xl px-6 py-3 font-bold text-white ${g.drops < 1 ? 'bg-gray-300' : 'bg-ocean-600 hover:bg-ocean-700'}`}>
           💧 {tr({ ps: 'اوبه ورکړئ', ur: 'پانی دیں', en: 'Water' })}
         </button>
-        <p className="text-gray-700">{tr({ ps: `${g.drops} څاڅکي لرئ`, ur: `آپ کے پاس ${g.drops} قطرے ہیں`, en: `You have ${g.drops} drops` })}</p>
+        <p className="text-gray-700" data-testid="garden-drops" data-drops={g.drops} data-watered={g.watered}>{tr({ ps: `${g.drops} څاڅکي لرئ`, ur: `آپ کے پاس ${g.drops} قطرے ہیں`, en: `You have ${g.drops} drops` })}</p>
       </div>
       <p className="h-6 mt-2 text-calm-700 font-semibold" aria-live="polite">{splash}</p>
 
@@ -127,6 +128,23 @@ export default function GardenPage() {
           ))}
         </ul>
       </section>
+      <div className="mt-6">
+        {!confirmReset ? (
+          <button type="button" data-testid="garden-reset" onClick={() => setConfirmReset(true)} className="text-sm text-gray-500 underline underline-offset-4">
+            {tr({ ps: 'باغ له سره پیل کړئ', ur: 'باغ دوبارہ شروع کریں', en: 'Start the garden again' })}
+          </button>
+        ) : (
+          <div role="alertdialog" aria-labelledby="garden-reset-q" className="dialog-in rounded-2xl bg-red-50 border border-red-100 p-4">
+            <p id="garden-reset-q" className="text-red-700 text-sm mb-3">
+              {tr({ ps: 'ستاسو ټول بوټي او څاڅکي به پاک شي. دا بېرته نه راګرځي. ډاډه یاست؟', ur: 'آپ کے تمام پودے اور قطرے مٹ جائیں گے۔ یہ واپس نہیں ہو سکتا۔ کیا آپ کو یقین ہے؟', en: 'All your plants and drops will be cleared. This cannot be undone. Are you sure?' })}
+            </p>
+            <div className="flex gap-2">
+              <button type="button" data-testid="garden-reset-yes" onClick={() => { setG(resetGarden()); setConfirmReset(false); }} className="btn bg-red-500 text-white">{tr({ ps: 'هو، له سره', ur: 'ہاں، دوبارہ شروع کریں', en: 'Yes, start again' })}</button>
+              <button type="button" onClick={() => setConfirmReset(false)} className="btn btn-soft">{tr({ ps: 'نه', ur: 'نہیں', en: 'No' })}</button>
+            </div>
+          </div>
+        )}
+      </div>
       <GameNote />
     </div>
   );

@@ -27,6 +27,23 @@ const SAFETY_Q: L = {
 
 type Stage = 'intro' | 'questions' | 'safety' | 'result';
 
+function ExperimentalNote() {
+  const { tr } = useLanguage();
+  return (
+    <div className="rounded-2xl bg-sunset-50 border border-sunset-200 px-4 py-3 mb-4 flex gap-2 text-sm text-gray-700" data-testid="experimental-note">
+      <Icon name="alert" className="w-5 h-5 flex-shrink-0 text-[#7a5a1e]" />
+      <p>
+        <strong>{tr({ ps: 'ازمېښتي د ځان د ارزونې وسیله.', ur: 'تجرباتی خود جائزہ ٹول۔', en: 'Experimental self-reflection tool.' })}</strong>{' '}
+        {tr({
+          ps: 'دا تشخیص نه دی او لا تر اوسه د کلینیکي ماهر له خوا نه دی کتل شوی. د پایلې ډلې کلینیکي حدونه نه دي.',
+          ur: 'یہ تشخیص نہیں ہے اور ابھی کسی کلینیکل ماہر نے اس کا جائزہ نہیں لیا۔ نتیجے کے گروپ کلینیکل حدیں نہیں ہیں۔',
+          en: 'It is not a diagnosis and has not yet been reviewed by a clinician. The result groups are not clinical cut-offs.',
+        })}
+      </p>
+    </div>
+  );
+}
+
 export default function ScreeningPage() {
   const { t, tr, dir } = useLanguage();
   const [stage, setStage] = useState<Stage>('intro');
@@ -59,6 +76,7 @@ export default function ScreeningPage() {
     return (
       <div className="max-w-2xl mx-auto px-5 py-6" dir={dir}>
         <PageHeader titleKey="menuCheckYourself" backHref="/support" />
+        <ExperimentalNote />
         <div className="glass-card rounded-3xl p-6">
           <p className="text-gray-700 leading-relaxed mb-4">{t('screeningIntro')}</p>
           <ul className="space-y-2 text-sm text-gray-600 mb-5">
@@ -66,7 +84,7 @@ export default function ScreeningPage() {
             <li className="flex gap-2"><Icon name="lock" className="w-5 h-5 text-calm-600 flex-shrink-0" />{tr({ ps: 'ستاسو ځوابونه چېرته نه خوندي کیږي او نه لېږل کیږي', ur: 'آپ کے جوابات کہیں محفوظ یا بھیجے نہیں جاتے', en: 'Your answers are not saved or sent anywhere' })}</li>
             <li className="flex gap-2"><Icon name="alert" className="w-5 h-5 text-calm-600 flex-shrink-0" />{tr({ ps: 'دا تشخیص نه دی. یوازې ډاکټر یا رواني ماهر تشخیص کولی شي.', ur: 'یہ تشخیص نہیں ہے۔ تشخیص صرف ڈاکٹر یا ماہرِ نفسیات کر سکتا ہے۔', en: 'This is not a diagnosis. Only a doctor or psychologist can diagnose.' })}</li>
           </ul>
-          <button onClick={() => setStage('questions')} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">
+          <button data-testid="screening-start" onClick={() => setStage('questions')} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">
             {t('start')}
           </button>
         </div>
@@ -90,8 +108,8 @@ export default function ScreeningPage() {
           <p className="text-xl leading-relaxed text-gray-800 font-medium">{tr(SAFETY_Q)}</p>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <button onClick={() => { setSafetyFlag(true); setStage('result'); }} className="glass-card rounded-2xl py-4 text-lg font-semibold text-gray-700">{t('yes')}</button>
-          <button onClick={() => { setSafetyFlag(false); setStage('result'); }} className="glass-card rounded-2xl py-4 text-lg font-semibold text-gray-700">{t('no')}</button>
+          <button data-testid="safety-yes" onClick={() => { setSafetyFlag(true); setStage('result'); }} className="glass-card rounded-2xl py-4 text-lg font-semibold text-gray-700">{t('yes')}</button>
+          <button data-testid="safety-no" onClick={() => { setSafetyFlag(false); setStage('result'); }} className="glass-card rounded-2xl py-4 text-lg font-semibold text-gray-700">{t('no')}</button>
         </div>
         <button onClick={() => { setCurrent(total - 1); setStage('questions'); }} className="mt-4 text-calm-600 font-medium">{t('back')}</button>
       </div>
@@ -127,7 +145,8 @@ export default function ScreeningPage() {
           </div>
         )}
 
-        <div className="glass-card rounded-3xl p-6 text-center">
+        <ExperimentalNote />
+        <div className="glass-card rounded-3xl p-6 text-center" data-testid="screening-result" data-level={level}>
           <h2 className="text-2xl font-bold mb-3 text-ocean-700">{t(level)}</h2>
           <p className="text-gray-600 leading-relaxed">{t(`${level}Desc`)}</p>
           <p className="text-xs text-gray-500 mt-4">
@@ -147,7 +166,7 @@ export default function ScreeningPage() {
           <Link href="/library" className="glass-card rounded-2xl px-5 py-3 font-semibold text-ocean-700">{tr({ ps: 'نور زده کړئ', ur: 'مزید جانیں', en: 'Learn more' })}</Link>
         </div>
 
-        <button onClick={restart} className="w-full mt-5 bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">{t('tryAgain')}</button>
+        <button data-testid="screening-restart" onClick={restart} className="w-full mt-5 bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">{t('tryAgain')}</button>
       </div>
     );
   }
@@ -164,18 +183,23 @@ export default function ScreeningPage() {
         </div>
       </div>
 
-      <div className="glass-card rounded-3xl p-6 mb-5" key={current}>
+      <div className="glass-card rounded-3xl p-6 mb-5 dialog-in" key={current} data-testid="question">
         <p className="text-xl leading-relaxed text-gray-800 font-medium">{t(questionKeys[current])}</p>
       </div>
 
       <div className="space-y-3">
-        {answerKeys.map((key, i) => (
-          <button key={key} onClick={() => selectAnswer(i)} className="w-full text-start glass-card rounded-2xl px-5 py-4 text-lg hover:border-calm-300">
+        {answerKeys.map((key, i) => {
+          const prev = answers[current];
+          const chosen = prev !== undefined && (REVERSED.has(current) ? 3 - prev : prev) === i;
+          return (
+          <button key={key} onClick={() => selectAnswer(i)} aria-pressed={chosen} data-testid={`answer-${i}`}
+            className={`w-full text-start glass-card rounded-2xl px-5 py-4 text-lg hover:border-calm-300 ${chosen ? 'border-calm-500 ring-2 ring-calm-200' : ''}`}>
             <span className="text-gray-700 font-medium">{t(key)}</span>
           </button>
-        ))}
+          );
+        })}
       </div>
-      <button onClick={goBack} className="mt-4 text-calm-600 font-medium">{t('back')}</button>
+      <button data-testid="screening-back" onClick={goBack} className="mt-4 text-calm-600 font-medium">{t('back')}</button>
     </div>
   );
 }

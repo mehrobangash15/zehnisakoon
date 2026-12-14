@@ -95,6 +95,15 @@ export default function BreathingBubbles() {
   function pause() { clear(); silence(); setStatus('paused'); }
   function resume() { setStatus('running'); tone(phase, phaseLeft); clear(); timer.current = setInterval(tick, 1000); }
   function stop() { clear(); silence(); setStatus('setup'); }
+  function toggleSound() {
+    if (sound) silence();
+    setSound(!sound);
+  }
+  // When sound is switched on mid-session, start the tone for the current phase
+  useEffect(() => {
+    if (sound && status === 'running') tone(clock.current.phase, clock.current.phaseLeft);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sound]);
 
   useEffect(() => {
     if (status === 'running' && left <= 0) {
@@ -135,7 +144,7 @@ export default function BreathingBubbles() {
             <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} className="w-5 h-5 accent-[#0a7f45]" />
             <span className="text-gray-700">{tr({ ps: 'نرم غږ', ur: 'ہلکی آواز', en: 'Gentle sound' })}</span>
           </label>
-          <button onClick={start} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">
+          <button data-testid="breath-start" onClick={start} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">
             {tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}
           </button>
         </div>
@@ -143,7 +152,7 @@ export default function BreathingBubbles() {
 
       {(status === 'running' || status === 'paused') && (
         <div className="flex flex-col items-center">
-          <p className="text-gray-500 mb-2" dir="ltr" aria-label={tr({ ps: 'پاتې وخت', ur: 'باقی وقت', en: 'Time left' })}>{mm}:{ss}</p>
+          <p data-testid="breath-time" className="text-gray-500 mb-2" dir="ltr" aria-label={tr({ ps: 'پاتې وخت', ur: 'باقی وقت', en: 'Time left' })}>{mm}:{ss}</p>
           <div className="h-72 w-72 flex items-center justify-center">
             <div
               className="bubble rounded-full flex items-center justify-center text-center"
@@ -164,10 +173,14 @@ export default function BreathingBubbles() {
           </p>
           <div className="flex gap-3 mt-6">
             {status === 'running'
-              ? <button onClick={pause} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'ودروئ', ur: 'وقفہ', en: 'Pause' })}</button>
-              : <button onClick={resume} className="bg-calm-600 text-white rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'دوام', ur: 'جاری رکھیں', en: 'Resume' })}</button>}
-            <button onClick={stop} className="bg-white border border-red-200 text-red-600 rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'بس', ur: 'بند کریں', en: 'Stop' })}</button>
+              ? <button data-testid="breath-pause" onClick={pause} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'ودروئ', ur: 'وقفہ', en: 'Pause' })}</button>
+              : <button data-testid="breath-resume" onClick={resume} className="bg-calm-600 text-white rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'دوام', ur: 'جاری رکھیں', en: 'Resume' })}</button>}
+            <button data-testid="breath-stop" onClick={stop} className="bg-white border border-red-200 text-red-600 rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'بس', ur: 'بند کریں', en: 'Stop' })}</button>
           </div>
+          <button type="button" data-testid="breath-sound" aria-pressed={sound} onClick={toggleSound}
+            className="mt-3 text-sm font-bold text-ocean-700 underline underline-offset-4">
+            {sound ? tr({ ps: 'غږ بند کړئ', ur: 'آواز بند کریں', en: 'Mute sound' }) : tr({ ps: 'نرم غږ چالان کړئ', ur: 'ہلکی آواز چلائیں', en: 'Turn on gentle sound' })}
+          </button>
           <p className="text-sm text-gray-500 mt-5 text-center max-w-xs">
             {tr({ ps: 'که سر مو ګرځي یا ناارامه یاست، ودرېږئ او عادي ساه واخلئ.', ur: 'اگر چکر آئے یا بے آرامی ہو تو رک جائیں اور عام سانس لیں۔', en: 'If you feel dizzy or uncomfortable, stop and breathe normally.' })}
           </p>
