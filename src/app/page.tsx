@@ -55,7 +55,7 @@ export default function Home() {
         <div className="hero-rise mt-2">
           <p className="eyebrow justify-center"><Icon name="heart" className="w-4 h-4" />{tr({ ps: 'وړیا، خصوصي، ستاسو په ژبه', ur: 'مفت، نجی، آپ کی زبان میں', en: 'Free, private, in your language' })}</p>
           <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold text-ocean-700 leading-tight text-shimmer">
-            {tr({ ps: 'ستاسو سکون مهم دی. تاسو یوازې نه یاست.', ur: 'آپ کا سکون اہم ہے۔ آپ اکیلے نہیں ہیں۔', en: 'Your peace matters. You are not alone.' })}
+            {tr({ ps: 'ستاسو سکون مهم دی. موږ ستاسو سره یو.', ur: 'آپ کا سکون اہم ہے۔ ہم آپ کے ساتھ ہیں۔', en: 'Your peace matters. We are with you.' })}
           </h1>
           <p className="mt-3 text-gray-500 leading-relaxed max-w-xl mx-auto">
             {tr({
