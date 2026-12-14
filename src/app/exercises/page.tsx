@@ -37,7 +37,18 @@ const BrainIcon = () => (
 
 export default function ExercisesPage() {
   const { t, dir } = useLanguage();
-  const [active, setActive] = useState<Exercise | null>(null);
+  const [active, setActiveState] = useState<Exercise | null>(null);
+
+  // Allow links such as /exercises#breathing
+  useEffect(() => {
+    const h = window.location.hash.replace('#', '');
+    if (['breathing', 'grounding', 'muscle', 'thinking'].includes(h)) setActiveState(h as Exercise);
+  }, []);
+  function setActive(e: Exercise | null) {
+    setActiveState(e);
+    history.replaceState(null, '', e ? `#${e}` : '/exercises');
+    window.scrollTo(0, 0);
+  }
 
   const exercises: { key: Exercise; icon: React.ReactNode; titleKey: string; descKey: string; gradient: string }[] = [
     { key: 'breathing', icon: <BreathIcon />, titleKey: 'exBreathing', descKey: 'exBreathingDesc', gradient: 'from-ocean-400 to-ocean-600' },
@@ -66,8 +77,8 @@ export default function ExercisesPage() {
               {ex.icon}
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-bold text-gray-800">{t(ex.titleKey as any)}</h3>
-              <p className="text-sm text-gray-500 mt-0.5">{t(ex.descKey as any)}</p>
+              <h3 className="text-lg font-bold text-gray-800">{t(ex.titleKey)}</h3>
+              <p className="text-sm text-gray-500 mt-0.5">{t(ex.descKey)}</p>
             </div>
             <svg className={`w-5 h-5 text-gray-500 flex-shrink-0 ${dir === 'rtl' ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -81,17 +92,17 @@ export default function ExercisesPage() {
 
 /* ===== BREATHING EXERCISE ===== */
 function BreathingExercise({ onBack }: { onBack: () => void }) {
-  const { t, dir } = useLanguage();
+  const { t, tr, dir } = useLanguage();
   const [phase, setPhase] = useState<'idle' | 'inhale' | 'hold' | 'exhale'>('idle');
   const [count, setCount] = useState(0);
   const [rounds, setRounds] = useState(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const phaseLabels = {
-    idle: t('exBreathing' as any),
-    inhale: t('breatheIn' as any) || 'سانس اندر لیں',
-    hold: t('holdBreath' as any) || 'روکیں',
-    exhale: t('breatheOut' as any) || 'سانس باہر نکالیں',
+    idle: t('exBreathing'),
+    inhale: t('breatheIn') || 'سانس اندر لیں',
+    hold: t('holdBreath') || 'روکیں',
+    exhale: t('breatheOut') || 'سانس باہر نکالیں',
   };
 
   function start() {
@@ -192,7 +203,7 @@ function BreathingExercise({ onBack }: { onBack: () => void }) {
 
         {rounds > 0 && (
           <p className="text-sm text-gray-400 mt-2">
-            {rounds} {t('rounds' as any) || 'مرتبہ'}
+            {rounds} {t('rounds') || 'مرتبہ'}
           </p>
         )}
 
@@ -202,20 +213,28 @@ function BreathingExercise({ onBack }: { onBack: () => void }) {
               onClick={start}
               className="bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95"
             >
-              {t('start' as any) || 'شروع کریں'}
+              {t('start') || 'شروع کریں'}
             </button>
           ) : (
             <button
               onClick={stop}
               className="bg-red-500 hover:bg-red-600 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300"
             >
-              {t('stop' as any) || 'رکیں'}
+              {t('stop') || 'رکیں'}
             </button>
           )}
         </div>
 
+        <p className="mt-6 text-sm text-gray-500 text-center max-w-xs">
+          {tr({
+            ps: 'که سر مو وګرځي یا ناارامه شئ، ودرېږئ او عادي ساه واخلئ. د ساه ساتلو برخه پرېښودل هم سمه ده.',
+            ur: 'اگر چکر آئے یا بے چینی ہو تو رک جائیں اور عام طریقے سے سانس لیں۔ سانس روکنے والا حصہ چھوڑ دینا بھی ٹھیک ہے۔',
+            en: 'If you feel dizzy or uncomfortable, stop and breathe normally. It is fine to skip the hold.',
+          })}
+        </p>
+
         <button onClick={onBack} className="mt-8 text-calm-600 text-base font-medium hover:text-calm-800 transition-colors">
-          ← {t('back' as any) || 'واپس'}
+          ← {t('back') || 'واپس'}
         </button>
       </div>
     </div>
@@ -305,7 +324,7 @@ function GroundingExercise({ onBack }: { onBack: () => void }) {
 
       <div className="text-center mt-8">
         <button onClick={onBack} className="text-calm-600 text-base font-medium hover:text-calm-800 transition-colors">
-          ← {t('back' as any) || 'واپس'}
+          ← {t('back') || 'واپس'}
         </button>
       </div>
     </div>
@@ -389,7 +408,7 @@ function MuscleExercise({ onBack }: { onBack: () => void }) {
 
       <div className="text-center mt-8">
         <button onClick={onBack} className="text-calm-600 text-base font-medium hover:text-calm-800 transition-colors">
-          ← {t('back' as any) || 'واپس'}
+          ← {t('back') || 'واپس'}
         </button>
       </div>
     </div>
@@ -486,7 +505,7 @@ function ThinkingExercise({ onBack }: { onBack: () => void }) {
 
       <div className="text-center mt-8">
         <button onClick={onBack} className="text-calm-600 text-base font-medium hover:text-calm-800 transition-colors">
-          ← {t('back' as any) || 'واپس'}
+          ← {t('back') || 'واپس'}
         </button>
       </div>
     </div>

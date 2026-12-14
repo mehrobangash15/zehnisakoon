@@ -73,7 +73,7 @@ export default function MoodPage() {
                 className="flex flex-col items-center gap-1.5 py-3 px-1 rounded-2xl bg-white border border-[#dcebe2] mood-bounce transition-colors duration-200 hover:border-calm-300"
               >
                 <MoodFace score={m.score} className="w-11 h-11" />
-                <span className="text-[11px] font-semibold text-ocean-700 leading-tight text-center">{t(m.key as any)}</span>
+                <span className="text-[11px] font-semibold text-ocean-700 leading-tight text-center">{t(m.key)}</span>
               </button>
             ))}
           </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLanguage } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 
@@ -51,6 +51,17 @@ const topicGradients: Record<Topic, string> = {
 export default function LibraryPage() {
   const { t, dir, lang } = useLanguage();
   const [activeTopic, setActiveTopic] = useState<Topic | null>(null);
+
+  // Open a topic straight from a link such as /library#sleep
+  useEffect(() => {
+    const open = () => {
+      const h = window.location.hash.replace('#', '') as Topic;
+      setActiveTopic(h && h in topicIcons ? h : null);
+    };
+    open();
+    window.addEventListener('hashchange', open);
+    return () => window.removeEventListener('hashchange', open);
+  }, []);
 
   const topics: { key: Topic; titleKey: string }[] = [
     { key: 'depression', titleKey: 'libDepression' },
@@ -243,7 +254,7 @@ export default function LibraryPage() {
           </div>
 
           <button
-            onClick={() => setActiveTopic(null)}
+            onClick={() => { setActiveTopic(null); history.replaceState(null, '', '/library'); }}
             className="flex items-center justify-center gap-2 w-full mt-5 glass-card text-calm-600 py-4 rounded-2xl text-lg font-medium transition-all"
           >
             <svg className={`w-5 h-5 ${dir === 'rtl' ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -268,7 +279,7 @@ export default function LibraryPage() {
         {topics.map((topic) => (
           <button
             key={topic.key}
-            onClick={() => setActiveTopic(topic.key)}
+            onClick={() => { setActiveTopic(topic.key); history.replaceState(null, '', `#${topic.key}`); window.scrollTo(0, 0); }}
             className="w-full text-start glass-card rounded-2xl p-5 flex items-center gap-4 active:scale-[0.98] transition-all duration-200 group"
           >
             <div className={`flex-shrink-0 w-12 h-12 rounded-2xl bg-lavender-100 flex items-center justify-center text-ocean-700 transition-shadow`}>
@@ -292,7 +303,7 @@ export default function LibraryPage() {
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
-        {t('menuResearch' as any)}
+        {t('menuResearch')}
       </a>
     </div>
   );

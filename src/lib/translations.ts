@@ -99,24 +99,24 @@ export const translations = {
     en: 'If you or someone needs help right now — call from here',
   },
   menuProfessional: {
-    ps: 'د ماهر سره خبرې وکړئ',
-    ur: 'ماہر سے بات کریں',
-    en: 'Talk to an expert',
+    ps: 'مسلکي مرسته',
+    ur: 'پیشہ ورانہ مدد',
+    en: 'Professional help',
   },
   menuProfessionalDesc: {
-    ps: 'د ذهني ناروغیو ډاکټر سره آنلاین ملاقات',
-    ur: 'ذہنی صحت کے ڈاکٹر سے آنلائن ملاقات',
-    en: 'Online appointment with a mental health doctor',
+    ps: 'له ماهر سره اړیکه (جوړېږي)',
+    ur: 'ماہر سے رابطہ (زیرِ تیاری)',
+    en: 'Connecting with experts (in development)',
   },
   menuResearch: {
-    ps: 'تحقیقات او کامیاب قصې',
-    ur: 'تحقیقات اور کامیاب کہانیاں',
-    en: 'Research & recovery stories',
+    ps: 'څېړنه',
+    ur: 'تحقیق',
+    en: 'Research',
   },
   menuResearchDesc: {
-    ps: 'د هغو خلکو قصې چې روغ شوي — او نړیوالې تحقیقات',
-    ur: 'ان لوگوں کی کہانیاں جو ٹھیک ہوئے — اور دنیا بھر کی تحقیقات',
-    en: 'Stories of people who got better — and research from around the world',
+    ps: 'هغه څېړنې چې دا ایپ پرې ولاړ دی',
+    ur: 'وہ تحقیق جس پر یہ ایپ بنی ہے',
+    en: 'The research this app is built on',
   },
 
   // ========== LANGUAGE SELECTOR ==========
@@ -232,19 +232,19 @@ export const translations = {
     en: 'You are okay. But if things change, come back and check again.',
   },
   resultMild: {
-    ps: 'لږ پریشانی ده — خو فکر مه کوئ',
-    ur: 'تھوڑی پریشانی ہے — لیکن فکر نہ کریں',
-    en: 'A little worry — but do not be scared',
+    ps: 'لږ ستونزې ښکاري',
+    ur: 'کچھ مشکلات نظر آ رہی ہیں',
+    en: 'Some things seem hard right now',
   },
   resultMildDesc: {
-    ps: 'تاسو لږ ستومانه ښکارئ. زموږ مشقې وکړئ — ډیری مرسته کوی. که حال بد شی، ډاکټر ته ضرور ورشئ.',
-    ur: 'آپ تھوڑا تھکا ہوا محسوس کر رہے ہیں۔ ہماری مشقیں کریں — بہت مدد کرتی ہیں۔ اگر حال خراب ہو، ڈاکٹر کو ضرور دکھائیں۔',
-    en: 'You seem a bit tired. Try our exercises — they really help. If things get worse, please see a doctor.',
+    ps: 'تاسو لږ ستومانه ښکارئ. زموږ تمرینونه وکړئ، کېدای شي مرسته وکړي. که حال بد شی، ډاکټر ته ضرور ورشئ.',
+    ur: 'آپ تھوڑا تھکا ہوا محسوس کر رہے ہیں۔ ہماری مشقیں آزمائیں، مدد مل سکتی ہے۔ اگر حال خراب ہو، ڈاکٹر کو ضرور دکھائیں۔',
+    en: 'You seem a bit tired. Our exercises may help. If things get worse, please see a doctor.',
   },
   resultModerate: {
-    ps: 'تاسو سره مرسته پکار ده',
-    ur: 'آپ کو مدد کی ضرورت ہے',
-    en: 'You need some help',
+    ps: 'ښه به وي چې له چا سره خبرې وکړئ',
+    ur: 'کسی سے بات کرنا اچھا رہے گا',
+    en: 'Talking to someone could help',
   },
   resultModerateDesc: {
     ps: 'تاسو پریشانه یاست — دا نورمال ده چې مرسته وغواړئ. یو ډاکټر سره خبرې وکړئ. شرم مه کوئ — دا تاسو د طاقت نښه ده.',
@@ -572,6 +572,10 @@ export const translations = {
   },
 } as const;
 
-export function t(key: keyof typeof translations, lang: Language): string {
-  return translations[key]?.[lang] ?? translations[key]?.['en'] ?? key;
+export type TranslationKey = keyof typeof translations;
+
+/** Look up a key; unknown keys fall back to the key itself so a typo is visible, not blank. */
+export function t(key: TranslationKey | string, lang: Language): string {
+  const entry = (translations as Record<string, Record<Language, string>>)[key];
+  return entry?.[lang] ?? entry?.en ?? key;
 }

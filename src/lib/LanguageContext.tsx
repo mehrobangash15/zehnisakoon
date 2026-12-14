@@ -1,12 +1,17 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import { Language, t as translate, translations } from './translations';
+import { Language, t as translate, TranslationKey } from './translations';
+
+/** A piece of text in all three languages. */
+export type L = { ps: string; ur: string; en: string };
 
 interface LanguageContextType {
   lang: Language;
   setLang: (lang: Language) => void;
-  t: (key: keyof typeof translations) => string;
+  t: (key: TranslationKey | string) => string;
+  /** Pick the current language from an inline {ps, ur, en} object */
+  tr: (text: L) => string;
   dir: 'rtl' | 'ltr';
   isReady: boolean;
 }
@@ -15,42 +20,46 @@ const LanguageContext = createContext<LanguageContextType>({
   lang: 'ur',
   setLang: () => {},
   t: (key) => translate(key, 'ur'),
+  tr: (text) => text.ur,
   dir: 'rtl',
   isReady: false,
 });
+
+function applyHtmlAttrs(lang: Language) {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+}
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Language>('ur');
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem('zs-lang') as Language | null;
-    if (saved && ['ps', 'ur', 'en'].includes(saved)) {
-      setLangState(saved);
+    try {
+      const saved = localStorage.getItem('zs-lang') as Language | null;
+      if (saved && ['ps', 'ur', 'en'].includes(saved)) {
+        setLangState(saved);
+      }
+    } catch {
+      /* storage blocked: keep default */
     }
     setIsReady(true);
   }, []);
 
   const setLang = useCallback((newLang: Language) => {
     setLangState(newLang);
-    localStorage.setItem('zs-lang', newLang);
-    // Update html attributes for RTL/LTR
-    document.documentElement.lang = newLang === 'ps' ? 'ps' : newLang === 'ur' ? 'ur' : 'en';
-    document.documentElement.dir = newLang === 'en' ? 'ltr' : 'rtl';
+    try { localStorage.setItem('zs-lang', newLang); } catch { /* ignore */ }
+    applyHtmlAttrs(newLang);
   }, []);
 
-  // Set initial html attributes
-  useEffect(() => {
-    document.documentElement.lang = lang === 'ps' ? 'ps' : lang === 'ur' ? 'ur' : 'en';
-    document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
-  }, [lang]);
+  useEffect(() => { applyHtmlAttrs(lang); }, [lang]);
 
   const dir = lang === 'en' ? 'ltr' : 'rtl';
-
-  const t = useCallback((key: keyof typeof translations) => translate(key, lang), [lang]);
+  const t = useCallback((key: TranslationKey | string) => translate(key, lang), [lang]);
+  const tr = useCallback((text: L) => text[lang] || text.en, [lang]);
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang, t, dir, isReady }}>
+    <LanguageContext.Provider value={{ lang, setLang, t, tr, dir, isReady }}>
       {children}
     </LanguageContext.Provider>
   );

@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ZehniSakoon (ذہنی سکون)
 
-## Getting Started
+**Your Mind Matters. You Are Not Alone.**
 
-First, run the development server:
+A free, trilingual (Pashto, Urdu, English) mental-wellbeing web app (PWA) for the people of Khyber Pakhtunkhwa. Live at https://zehnisakoon.vercel.app/
+
+> ZehniSakoon is not yet ready for public mental-health use. Before launch it still needs clinical review of the screening and content, re-verification of crisis numbers, a security review, and native-speaker review of the Pashto and Urdu text.
+
+## Stack
+
+- Next.js 16 static export (`output: 'export'`), React 19, Tailwind CSS 4
+- No backend yet. Everything personal (moods, journal, letters, progress) stays in the browser's `localStorage`, under keys starting with `zs-`
+- A hand-written service worker (`public/sw.js`) makes the app work offline. `scripts/gen-precache.mjs` runs after `next build` and lists every page and asset to cache
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev      # development
+npm run build    # production build into out/ (also writes out/precache.json)
+npx eslint src   # lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Deploy: Vercel picks up `out/` from the static export automatically.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things live
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| What | File |
+|---|---|
+| Helpline numbers (with source and date checked) | `src/data/helplines.ts` |
+| Research summaries (with links) | `src/data/research.ts` |
+| The home sections and what is inside each | `src/data/sections.ts` |
+| Short UI translations | `src/lib/translations.ts` |
+| Inline trilingual text | `tr({ ps, ur, en })` from `useLanguage()` |
+| Local storage helpers and "delete all data" | `src/lib/storage.ts` |
 
-## Learn More
+### Updating a helpline
 
-To learn more about Next.js, take a look at the following resources:
+Only add or change a number after confirming it with the organisation itself or a trusted directory. Update `source` and `lastChecked`. If opening hours are not published, keep the "Hours not published" text: never assume 24/7.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Safety rules for contributors
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- No fake statistics, professionals, testimonials, fees or helpline numbers.
+- Games and exercises are never offered as the answer to a crisis.
+- Screening results are never presented as a diagnosis.
+- Private writing is never sent to a server or to an AI service.

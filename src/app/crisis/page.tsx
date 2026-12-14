@@ -1,102 +1,163 @@
 'use client';
 
-import Link from 'next/link';
-import { useLanguage } from '@/lib/LanguageContext';
+import { useState } from 'react';
+import { useLanguage, L } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
+import HelplineCard from '@/components/HelplineCard';
+import Icon from '@/components/Icon';
+import { HELPLINES, Helpline } from '@/data/helplines';
+
+type Guide = { id: string; icon: string; title: L; body: L };
+
+const GUIDES: Guide[] = [
+  {
+    id: 'suicidal', icon: 'heart',
+    title: { ps: 'که د ځان وژنې یا ځان ته د زیان فکرونه لرئ', ur: 'اگر آپ کو خودکشی یا خود کو نقصان پہنچانے کے خیالات آ رہے ہیں', en: 'If you are having thoughts of suicide or self-harm' },
+    body: {
+      ps: '• همدا اوس یو باوري کس ته ووایاست او ترې وغواړئ چې له تاسو سره پاتې شي.\n• له هغو شیانو لرې شئ چې ځان ته پرې زیان رسولی شئ.\n• ۱۱۲۲ ته زنګ ووهئ یا د نږدې روغتون بیړنۍ څانګې ته لاړ شئ.\n• د روزن مشورې لاین ته زنګ ووهئ.\n• دا احساسات کمېدای شي. مرسته اغېز لري، او تاسو د مرستې مستحق یاست.\nدا ایپ، لوبې یا د ساه تمرینونه د بیړنۍ مرستې ځای نه نیسي.',
+      ur: '• ابھی کسی قابلِ اعتماد شخص کو بتائیں اور ان سے کہیں کہ آپ کے ساتھ رہیں۔\n• ان چیزوں سے دور ہو جائیں جن سے آپ خود کو نقصان پہنچا سکتے ہیں۔\n• ۱۱۲۲ پر کال کریں یا قریبی ہسپتال کی ایمرجنسی میں جائیں۔\n• روزن ہیلپ لائن پر کال کریں۔\n• یہ احساسات کم ہو سکتے ہیں۔ مدد کارآمد ہوتی ہے، اور آپ مدد کے حقدار ہیں۔\nیہ ایپ، گیمز یا سانس کی مشقیں ہنگامی مدد کا متبادل نہیں ہیں۔',
+      en: '• Tell someone you trust right now, and ask them to stay with you.\n• Move away from anything you could use to hurt yourself.\n• Call 1122 or go to the emergency department of the nearest hospital.\n• Call the Rozan Counseling Helpline.\n• These feelings can ease. Help works, and you deserve help.\nThis app, its games and breathing exercises are not a replacement for urgent help.',
+    },
+  },
+  {
+    id: 'someone', icon: 'support',
+    title: { ps: 'که د بل چا په اړه اندېښمن یاست', ur: 'اگر آپ کسی اور کے بارے میں فکرمند ہیں', en: 'If you are worried about someone else' },
+    body: {
+      ps: '• په آرامۍ ترې وپوښتئ: "ته څنګه یې؟ ایا د ځان د زیان فکر کوې؟" پوښتنه کول خطر نه زیاتوي.\n• پرته له قضاوت څخه یې واورئ.\n• که په خطر کې وي، یوازې یې مه پرېږدئ او ۱۱۲۲ ته زنګ ووهئ.\n• له خطرناکو شیانو یې لرې کړئ.\n• مرسته یې وکړئ چې له ډاکټر یا مرستې لاین سره اړیکه ونیسي.\n• د ځان پام هم وساتئ.',
+      ur: '• نرمی سے پوچھیں: "آپ کیسے ہیں؟ کیا آپ خود کو نقصان پہنچانے کا سوچ رہے ہیں؟" پوچھنے سے خطرہ نہیں بڑھتا۔\n• بغیر فیصلہ کیے سنیں۔\n• اگر وہ خطرے میں ہوں تو اکیلا نہ چھوڑیں اور ۱۱۲۲ پر کال کریں۔\n• خطرناک چیزیں ان سے دور کریں۔\n• ڈاکٹر یا ہیلپ لائن سے رابطہ کرنے میں مدد کریں۔\n• اپنا بھی خیال رکھیں۔',
+      en: '• Ask gently: "How are you? Are you thinking of hurting yourself?" Asking does not increase the risk.\n• Listen without judging.\n• If they are in danger, do not leave them alone, and call 1122.\n• Remove dangerous items if you safely can.\n• Help them contact a doctor or helpline.\n• Look after yourself too.',
+    },
+  },
+  {
+    id: 'hospital', icon: 'map',
+    title: { ps: 'روغتون ته تلل', ur: 'ہسپتال جانا', en: 'Going to a hospital' },
+    body: {
+      ps: 'د هرې ولسوالۍ مرکزي روغتون (DHQ) او لوی تدریسي روغتونونه بیړنۍ څانګې لري. هلته ووایاست چې "زه په ذهني لحاظ په خطر کې یم" یا "زما د ځان د زیان فکرونه دي". که کولی شئ، یو باوري کس له ځان سره بوځئ.',
+      ur: 'ہر ضلع کے ڈی ایچ کیو ہسپتال اور بڑے تدریسی ہسپتالوں میں ایمرجنسی ہوتی ہے۔ وہاں بتائیں کہ "میں ذہنی طور پر خطرے میں ہوں" یا "مجھے خود کو نقصان پہنچانے کے خیالات آ رہے ہیں"۔ ہو سکے تو کسی قابلِ اعتماد شخص کو ساتھ لے جائیں۔',
+      en: 'District headquarters (DHQ) hospitals and large teaching hospitals have emergency departments. Tell them "I am not safe" or "I am having thoughts of hurting myself". If you can, take someone you trust with you.',
+    },
+  },
+  {
+    id: 'young', icon: 'shield',
+    title: { ps: 'که له ۱۸ کالو کم عمر لرئ', ur: 'اگر آپ کی عمر ۱۸ سال سے کم ہے', en: 'If you are under 18' },
+    body: {
+      ps: 'مور، پلار، ښوونکي یا بل باوري لوی ته ووایاست. که څوک تاسو ته زیان رسوي، ۱۱۲۱ ته زنګ ووهئ. په بیړني حالت کې ۱۱۲۲ ته زنګ ووهئ.',
+      ur: 'والدین، استاد یا کسی قابلِ اعتماد بڑے کو بتائیں۔ اگر کوئی آپ کو نقصان پہنچا رہا ہے تو ۱۱۲۱ پر کال کریں۔ ہنگامی حالت میں ۱۱۲۲ پر کال کریں۔',
+      en: 'Tell a parent, teacher or another adult you trust. If someone is hurting you, call 1121. In an emergency, call 1122.',
+    },
+  },
+  {
+    id: 'privacy', icon: 'lock',
+    title: { ps: 'د محرمیت په اړه', ur: 'رازداری کے بارے میں', en: 'About confidentiality' },
+    body: {
+      ps: 'مرستې لاینونه عموماً ستاسو خبرې پټې ساتي، خو که ستاسو یا د بل چا ژوند په خطر کې وي، کېدای شي بیړني خدمتونه خبر کړي. ذهني سکون ستاسو زنګونه نه ثبتوي.',
+      ur: 'ہیلپ لائنز عموماً آپ کی بات راز میں رکھتی ہیں، لیکن اگر آپ کی یا کسی اور کی جان خطرے میں ہو تو وہ ہنگامی سروسز کو شامل کر سکتی ہیں۔ ذہنی سکون آپ کی کالز ریکارڈ نہیں کرتا۔',
+      en: 'Helplines usually keep what you say private, but if your life or someone else’s is in danger they may involve emergency services. ZehniSakoon does not record your calls.',
+    },
+  },
+];
+
+const GROUP_TITLES: Record<Helpline['group'], L> = {
+  emergency: { ps: 'همدا اوس په خطر کې یاست؟', ur: 'کیا آپ ابھی خطرے میں ہیں؟', en: 'In danger right now?' },
+  talk: { ps: 'له چا سره خبرې وکړئ', ur: 'کسی سے بات کریں', en: 'Talk to someone' },
+  women: { ps: 'د ښځو لپاره', ur: 'خواتین کے لیے', en: 'For women' },
+  children: { ps: 'د ماشومانو لپاره', ur: 'بچوں کے لیے', en: 'For children' },
+  info: { ps: 'د روغتیا معلومات', ur: 'صحت کی معلومات', en: 'Health information' },
+};
+
+const TRUSTED_MESSAGE: L = {
+  ps: 'زه ښه نه یم او یوازې نه غواړم پاتې شم. کولی شې اوس راسره خبرې وکړې؟',
+  ur: 'میں ٹھیک محسوس نہیں کر رہا/رہی اور اکیلا نہیں رہنا چاہتا/چاہتی۔ کیا آپ ابھی مجھ سے بات کر سکتے ہیں؟',
+  en: 'I am not feeling okay and I do not want to be alone. Can you talk with me now?',
+};
 
 export default function CrisisPage() {
-  const { t, dir, lang } = useLanguage();
+  const { tr, dir } = useLanguage();
+  const [copied, setCopied] = useState(false);
+  const groups: Helpline['group'][] = ['emergency', 'talk', 'women', 'children', 'info'];
 
-  const helplines = [
-    {
-      name: 'Humraaz Helpline',
-      number: '1166',
-      desc: lang === 'ps' ? 'د ذهني روغتیا مرستې لاین' : lang === 'ur' ? 'ذہنی صحت مدد لائن' : 'Mental health helpline',
-      icon: (
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-        </svg>
-      ),
-    },
-    {
-      name: 'Emergency',
-      number: '1122',
-      desc: lang === 'ps' ? 'بیړنۍ مرسته (Rescue 1122)' : lang === 'ur' ? 'ایمرجنسی امداد (Rescue 1122)' : 'Emergency rescue (1122)',
-      icon: (
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-        </svg>
-      ),
-    },
-    {
-      name: 'Rozan Helpline',
-      number: '0800-22444',
-      desc: lang === 'ps' ? 'د مشاورت مرستې لاین' : lang === 'ur' ? 'مشاورت مدد لائن' : 'Counseling helpline',
-      icon: (
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-        </svg>
-      ),
-    },
-  ];
+  async function copyMessage() {
+    try {
+      await navigator.clipboard.writeText(tr(TRUSTED_MESSAGE));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    } catch { /* clipboard blocked; the SMS button still works */ }
+  }
 
   return (
-    <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
+    <div className="max-w-3xl mx-auto px-5 py-6" dir={dir}>
       <PageHeader titleKey="menuCrisis" />
 
-      {/* Calming message */}
-      <div className="glass-card rounded-3xl p-6 mb-6 text-center animate-fade-in border border-red-100/60">
-        <div className="inline-flex w-16 h-16 rounded-2xl bg-red-50 items-center justify-center text-red-500 mb-4">
-          <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-          </svg>
-        </div>
-        <h2 className="text-xl font-bold text-gray-800 mb-2">
-          {lang === 'ps' ? 'تاسو یوازې نه یاست' : lang === 'ur' ? 'آپ اکیلے نہیں ہیں' : 'You are not alone'}
+      <div className="rounded-3xl bg-red-50 border border-red-100 p-5 mb-6">
+        <h2 className="text-xl font-bold text-red-600 mb-1">
+          {tr({ ps: 'تاسو یوازې نه یاست', ur: 'آپ اکیلے نہیں ہیں', en: 'You are not alone' })}
         </h2>
-        <p className="text-gray-500 leading-relaxed">
-          {lang === 'ps' ? 'مرسته شتون لري. لاندې نمبرونو ته زنګ ووهئ' : lang === 'ur' ? 'مدد دستیاب ہے۔ نیچے دیے گئے نمبروں پر کال کریں' : 'Help is available. Call the numbers below'}
+        <p className="text-red-700 leading-relaxed">
+          {tr({
+            ps: 'که ستاسو یا د بل چا ژوند همدا اوس په خطر کې وي، ۱۱۲۲ ته زنګ ووهئ یا نږدې روغتون ته لاړ شئ.',
+            ur: 'اگر آپ کی یا کسی اور کی جان ابھی خطرے میں ہے تو ۱۱۲۲ پر کال کریں یا قریبی ہسپتال جائیں۔',
+            en: 'If your life or someone else’s is in danger right now, call 1122 or go to the nearest hospital.',
+          })}
         </p>
+        <a href="tel:1122" className="mt-3 inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white rounded-2xl px-6 py-3 text-lg font-bold">
+          <Icon name="phone" className="w-5 h-5" />
+          {tr({ ps: '۱۱۲۲ ته زنګ', ur: '۱۱۲۲ پر کال', en: 'Call 1122' })}
+        </a>
       </div>
 
-      {/* Helplines */}
-      <div className="space-y-3 stagger-children">
-        {helplines.map((h) => (
-          <a
-            key={h.number}
-            href={`tel:${h.number}`}
-            className="flex items-center gap-4 glass-card rounded-2xl p-5 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
-          >
-            <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center text-red-500">
-              {h.icon}
-            </div>
-            <div className="flex-1">
-              <h3 className="font-bold text-gray-800">{h.name}</h3>
-              <p className="text-xs text-gray-400 mt-0.5">{h.desc}</p>
-            </div>
-            <div className="flex-shrink-0 text-2xl font-bold text-red-500 tracking-wide" dir="ltr">
-              {h.number}
-            </div>
+      {groups.map((g) => (
+        <section key={g} className="mb-6">
+          <h2 className="text-lg font-bold text-ocean-700 mb-2">{tr(GROUP_TITLES[g])}</h2>
+          <div className="space-y-2">
+            {HELPLINES.filter((h) => h.group === g).map((h) => <HelplineCard key={h.id} h={h} />)}
+          </div>
+        </section>
+      ))}
+
+      {/* Reach a trusted person */}
+      <section className="glass-card rounded-3xl p-5 mb-6">
+        <h2 className="text-lg font-bold text-ocean-700 mb-1">
+          {tr({ ps: 'یو باوري کس ته پیغام ولېږئ', ur: 'کسی قابلِ اعتماد شخص کو پیغام بھیجیں', en: 'Message someone you trust' })}
+        </h2>
+        <p className="text-sm text-gray-600 mb-3">
+          {tr({ ps: 'که خبرې کول ګران وي، دا پیغام ولېږئ:', ur: 'اگر بات کرنا مشکل ہو تو یہ پیغام بھیجیں:', en: 'If it is hard to say, send this message:' })}
+        </p>
+        <blockquote className="rounded-2xl bg-lavender-50 border border-[#dcebe2] p-4 text-gray-700 mb-3">{tr(TRUSTED_MESSAGE)}</blockquote>
+        <div className="flex flex-wrap gap-2">
+          <a href={`sms:?body=${encodeURIComponent(tr(TRUSTED_MESSAGE))}`} className="inline-flex items-center gap-2 bg-ocean-700 hover:bg-ocean-800 text-white rounded-2xl px-5 py-2.5 font-bold">
+            <Icon name="mail" className="w-5 h-5" />
+            {tr({ ps: 'SMS ولېږئ', ur: 'SMS بھیجیں', en: 'Send as SMS' })}
           </a>
-        ))}
-      </div>
+          <a href={`https://wa.me/?text=${encodeURIComponent(tr(TRUSTED_MESSAGE))}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-5 py-2.5 font-bold">
+            WhatsApp
+          </a>
+          <button onClick={copyMessage} className="inline-flex items-center gap-2 bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-5 py-2.5 font-bold">
+            {copied ? tr({ ps: 'کاپي شو', ur: 'کاپی ہو گیا', en: 'Copied' }) : tr({ ps: 'کاپي', ur: 'کاپی', en: 'Copy' })}
+          </button>
+        </div>
+      </section>
 
-      {/* Quick exercise link */}
-      <div className="mt-8 text-center animate-fade-in">
-        <p className="text-gray-400 text-sm mb-3">
-          {lang === 'ps' ? 'د آرامۍ مشقې وکړئ' : lang === 'ur' ? 'آرام کی مشقیں کریں' : 'Try a calming exercise'}
-        </p>
-        <Link
-          href="/exercises"
-          className="inline-flex items-center gap-2 bg-ocean-700 hover:bg-ocean-800 text-white px-8 py-3.5 rounded-2xl font-bold transition-all duration-300 hover:scale-105 active:scale-95"
-        >
-          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M8 12s1-3 4-3 4 3 4 3-1 3-4 3-4-3-4-3z"/>
-          </svg>
-          {lang === 'ps' ? 'سانس واخلئ' : lang === 'ur' ? 'سانس لیں' : 'Breathe'}
-        </Link>
-      </div>
+      {/* Guidance */}
+      <section className="space-y-2 mb-6">
+        {GUIDES.map((g, i) => (
+          <details key={g.id} className="glass-card rounded-2xl p-4 group" open={i === 0}>
+            <summary className="cursor-pointer list-none flex items-center gap-3 font-bold text-ocean-700 min-h-[44px]">
+              <Icon name={g.icon} className="w-5 h-5 flex-shrink-0 text-calm-600" />
+              <span className="flex-1">{tr(g.title)}</span>
+              <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
+            </summary>
+            <p className="mt-3 text-gray-700 leading-relaxed whitespace-pre-line">{tr(g.body)}</p>
+          </details>
+        ))}
+      </section>
+
+      <p className="text-xs text-gray-500 leading-relaxed">
+        {tr({
+          ps: 'موږ هره شمېره له عامه سرچینو سره چک کړې. وختونه او شتون بدلېدای شي. که یوه شمېره کار نه کوي، ۱۱۲۲ ته زنګ ووهئ.',
+          ur: 'ہم نے ہر نمبر عوامی ذرائع سے چیک کیا ہے۔ اوقات اور دستیابی بدل سکتی ہے۔ اگر کوئی نمبر کام نہ کرے تو ۱۱۲۲ پر کال کریں۔',
+          en: 'We checked every number against a public source. Hours and availability can change. If a number does not work, call 1122.',
+        })}
+      </p>
     </div>
   );
 }

@@ -1,0 +1,41 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useLanguage } from '@/lib/LanguageContext';
+import Icon from './Icon';
+
+/** Registers the service worker and shows a small bar while the phone is offline. */
+export default function OfflineStatus() {
+  const { tr, dir } = useLanguage();
+  const [online, setOnline] = useState(true);
+
+  useEffect(() => {
+    setOnline(navigator.onLine);
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+
+    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+      navigator.serviceWorker.register('/sw.js').catch(() => { /* offline mode simply stays off */ });
+    }
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
+
+  if (online) return null;
+  return (
+    <div dir={dir} role="status" className="fixed bottom-3 inset-x-3 z-50 mx-auto max-w-md rounded-2xl bg-ocean-800 text-white px-4 py-3 text-sm flex items-center gap-3 shadow-lg">
+      <Icon name="wifiOff" className="w-5 h-5 flex-shrink-0" />
+      <span>
+        {tr({
+          ps: 'تاسو آفلاین یاست. خوندي شوې برخې او ستاسو یادښتونه کار کوي.',
+          ur: 'آپ آف لائن ہیں۔ محفوظ شدہ حصے اور آپ کے نوٹس کام کرتے رہیں گے۔',
+          en: 'You are offline. Saved sections and your notes still work.',
+        })}
+      </span>
+    </div>
+  );
+}
