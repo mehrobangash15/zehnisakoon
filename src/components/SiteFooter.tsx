@@ -43,8 +43,8 @@ export default function SiteFooter() {
   return (
     <footer dir={dir} className="mt-14 bg-ocean-800 text-ocean-50">
       <div className="max-w-5xl mx-auto px-5 pt-10 pb-8">
-        <div className="grid gap-8 md:grid-cols-4">
-          <div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
+          <div className="col-span-2 md:col-span-1">
             <div className="flex items-center gap-2 mb-3">
               <BrandMark className="w-10 h-10" />
               <span className="flex flex-col leading-none">
@@ -56,8 +56,8 @@ export default function SiteFooter() {
               {tr({ ps: 'ستاسو ذهن مهم دی. تاسو یوازې نه یاست.', ur: 'آپ کا ذہن اہم ہے۔ آپ اکیلے نہیں ہیں۔', en: 'Your mind matters. You are not alone.' })}
             </p>
           </div>
-          {COLS.map((c) => (
-            <nav key={c.title.en} aria-label={tr(c.title)}>
+          {COLS.map((c, i) => (
+            <nav key={c.title.en} aria-label={tr(c.title)} className={i === 2 ? 'col-span-2 md:col-span-1' : ''}>
               <h2 className="text-sm font-extrabold text-white mb-2">{tr(c.title)}</h2>
               <ul className="space-y-0.5">
                 {c.links.map((l) => (

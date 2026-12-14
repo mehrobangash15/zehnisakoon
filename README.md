@@ -44,3 +44,16 @@ Only add or change a number after confirming it with the organisation itself or 
 - Games and exercises are never offered as the answer to a crisis.
 - Screening results are never presented as a diagnosis.
 - Private writing is never sent to a server or to an AI service.
+
+## Tests
+
+```bash
+npm ci
+npx playwright install chromium   # once (or set PW_CHROME_PATH to an installed Chrome)
+npm run build
+npm test                           # every page and feature in Urdu, Pashto and English
+```
+
+The suite (in `tests/e2e/`) runs against the static build with the same
+security headers Vercel sends. Projects: Urdu, Pashto and English on a 360px
+phone, plus Urdu and English on desktop. See `docs/V2-REPORT.md` for results.
