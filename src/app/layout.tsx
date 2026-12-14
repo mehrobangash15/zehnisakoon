@@ -65,6 +65,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: LANG_BOOT }} />
       </head>
       <body className="min-h-screen antialiased">
+        {/* Soft drifting colour behind every page */}
+        <div className="zs-sky" aria-hidden="true"><span className="b1" /><span className="b2" /><span className="b3" /></div>
         <LanguageProvider>
           <div id="zs-app">
             <SkipLink />

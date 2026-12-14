@@ -74,9 +74,9 @@
 }
 
 :root {
-  --zs-bg: #f7f6f1;          /* soft warm off-white */
+  --zs-bg: #f4f9f6;          /* original soft mint-white */
   --zs-surface: #ffffff;
-  --zs-line: #e3ebe5;
+  --zs-line: #dcebe2;
   --zs-ink: #17322d;
   --zs-teal: #005852;
   --zs-green: #0a7f45;
@@ -246,7 +246,7 @@ a.glass-card:hover, button.glass-card:hover { box-shadow: var(--zs-shadow-md); }
     transition-duration: 0.01ms !important;
   }
   .stagger-children > *, .reveal, .page-enter { opacity: 1 !important; transform: none !important; }
-  .scene-anim, .scene-anim * { animation: none !important; }
+  .zs-sky, .zs-sky * { animation: none !important; }
 }
 
 /* ===== v2 additions ===== */
@@ -343,17 +343,8 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
 .group:hover .nudge { transform: translateX(3px); }
 [dir="rtl"] .group:hover .nudge { transform: translateX(-3px); }
 
-/* Hero scene: slow, soft movement only (transform/opacity) */
-@keyframes drift { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
-@keyframes sun-glow { 0%,100% { opacity: .55; transform: scale(1); } 50% { opacity: .85; transform: scale(1.08); } }
-@keyframes river-flow { from { transform: translateX(0); } to { transform: translateX(-300px); } }
-@keyframes bird { 0%,100% { transform: translate(0,0); } 50% { transform: translate(6px,-4px); } }
+/* Hero: soft rise for the text under the logo */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.scene-cloud { animation: drift 28s ease-in-out infinite alternate; transform-box: fill-box; }
-.scene-cloud.slow { animation-duration: 40s; animation-direction: alternate-reverse; }
-.scene-sun-glow { animation: sun-glow 7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.scene-river { animation: river-flow 22s linear infinite; }
-.scene-bird { animation: bird 6s ease-in-out infinite; transform-box: fill-box; }
 .hero-rise > * { animation: rise .7s var(--zs-ease) both; }
 .hero-rise > *:nth-child(2) { animation-delay: .08s; }
 .hero-rise > *:nth-child(3) { animation-delay: .16s; }
@@ -397,3 +388,63 @@ html.zs-lang-pending #zs-app { visibility: hidden; }
 
 /* Soft section heading accent */
 .eyebrow { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 800; letter-spacing: .02em; color: #0a7f45; }
+
+/* ===== v2.1: original logo look, with visible but calm motion ===== */
+
+/* Soft colour clouds that drift slowly behind every page (no leaves, no images) */
+.zs-sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.zs-sky span { position: absolute; border-radius: 50%; opacity: .55; will-change: transform; }
+.zs-sky .b1 { width: 42vmax; height: 42vmax; top: -14vmax; inset-inline-end: -12vmax; background: radial-gradient(circle, #c3e5cd 0%, rgba(195,229,205,0) 70%); animation: sky-a 26s ease-in-out infinite alternate; }
+.zs-sky .b2 { width: 38vmax; height: 38vmax; bottom: -16vmax; inset-inline-start: -14vmax; background: radial-gradient(circle, #b5ddd5 0%, rgba(181,221,213,0) 70%); animation: sky-b 32s ease-in-out infinite alternate; }
+.zs-sky .b3 { width: 24vmax; height: 24vmax; top: 38%; inset-inline-start: 55%; background: radial-gradient(circle, #e6f3eb 0%, rgba(230,243,235,0) 70%); animation: sky-a 22s ease-in-out infinite alternate-reverse; opacity: .8; }
+@keyframes sky-a { from { transform: translate(0, 0) scale(1); } to { transform: translate(-6vmax, 5vmax) scale(1.12); } }
+@keyframes sky-b { from { transform: translate(0, 0) scale(1.05); } to { transform: translate(7vmax, -4vmax) scale(.95); } }
+
+/* Logo mark in the header and footer breathes very gently */
+@keyframes brand-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.brand-breathe { animation: brand-breathe 5s ease-in-out infinite; }
+
+/* Home logo: arrives softly, then floats, with a breathing glow and two calm ripples behind it */
+@keyframes logo-in { from { opacity: 0; transform: translateY(18px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes logo-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.logo-float { animation: logo-in .9s var(--zs-ease) both, logo-float 6s ease-in-out .9s infinite; }
+.logo-halo { position: absolute; left: 50%; top: 32%; width: 78%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(36,160,69,.22) 0%, rgba(0,88,82,.08) 45%, rgba(0,88,82,0) 70%); animation: halo 5s ease-in-out infinite; }
+@keyframes halo { 0%, 100% { transform: translate(-50%, -50%) scale(.9); opacity: .7; } 50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; } }
+.logo-ring { position: absolute; left: 50%; top: 32%; width: 62%; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(36,160,69,.35);
+  transform: translate(-50%, -50%) scale(.7); opacity: 0; animation: ripple 6s ease-out infinite; }
+.logo-ring-2 { animation-delay: 3s; }
+@keyframes ripple { 0% { transform: translate(-50%, -50%) scale(.7); opacity: .6; } 100% { transform: translate(-50%, -50%) scale(1.35); opacity: 0; } }
+
+/* Headline with a slow light passing over it */
+.text-shimmer { background: linear-gradient(100deg, #005852 0%, #005852 40%, #24a045 50%, #005852 60%, #005852 100%); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 7s ease-in-out infinite; }
+@keyframes shimmer { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
+
+/* Main button glows softly so it is easy to find */
+.btn-glow { animation: btn-glow 3.2s ease-in-out infinite; }
+@keyframes btn-glow { 0%, 100% { box-shadow: 0 6px 18px -6px rgba(0,88,82,.55), 0 0 0 0 rgba(36,160,69,.35); } 50% { box-shadow: 0 6px 18px -6px rgba(0,88,82,.55), 0 0 0 8px rgba(36,160,69,0); } }
+
+/* Original menu cards: white, rounded, lift on hover, icon tile bounces */
+.menu-card { box-shadow: 0 1px 2px rgba(0,88,82,.04), 0 6px 20px rgba(0,88,82,.05); transition: transform .35s var(--zs-ease), box-shadow .35s var(--zs-ease), border-color .35s; }
+@media (hover: hover) { .menu-card:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(0,88,82,.05), 0 14px 30px rgba(0,88,82,.12); border-color: #b4d6c0; } }
+.menu-card:active { transform: scale(.985); }
+@keyframes chip-bounce { 0%, 100% { transform: none; } 30% { transform: translateY(-4px) rotate(-6deg); } 60% { transform: translateY(0) rotate(3deg); } }
+.group:hover .chip { animation: chip-bounce .7s var(--zs-ease); }
+.reveal.is-visible .menu-card .chip { animation: chip-bounce .8s var(--zs-ease) .25s; }
+
+/* Light sweep across the dark breathing card */
+.shine::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.14) 50%, transparent 70%);
+  transform: translateX(-120%); animation: shine 6s ease-in-out 1.5s infinite; pointer-events: none; }
+@keyframes shine { 0% { transform: translateX(-120%); } 35%, 100% { transform: translateX(120%); } }
+
+/* Reveal: slightly more noticeable rise and scale */
+html.js .reveal { transform: translateY(24px) scale(.98); }
+html.js .reveal.is-visible { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-float, .logo-halo, .brand-breathe, .btn-glow, .chip, .menu-card .chip { animation: none !important; }
+  .text-shimmer { animation: none; background: none; color: #005852; }
+  .shine::after { display: none; }
+  .logo-ring { display: none; }
+}

@@ -27,10 +27,10 @@ export default function SiteHeader() {
   const langLabel = tr({ ps: 'ژبه', ur: 'زبان', en: 'Language' });
 
   return (
-    <header dir={dir} className="sticky top-0 z-40 bg-[#f7f6f1]/90 backdrop-blur-md border-b border-[#e3ebe5]">
+    <header dir={dir} className="sticky top-0 z-40 bg-[#f4f9f6]/90 backdrop-blur-md border-b border-[#dcebe2]">
       <div className="max-w-5xl mx-auto px-4 h-16 flex items-center gap-2">
         <Link href="/" className="flex items-center gap-2 min-w-0 me-auto group">
-          <BrandMark className="w-9 h-9 flex-shrink-0 transition-transform duration-500 group-hover:rotate-[-6deg]" />
+          <BrandMark className="w-11 h-11 flex-shrink-0 transition-transform duration-500 group-hover:scale-110" />
           <span className="flex flex-col leading-none min-w-0">
             <span lang="ur" className="brand-urdu text-ocean-700 text-[15px]">ذہنی سکون</span>
             <span lang="en" className="brand-latin text-calm-600 text-[12px] font-extrabold tracking-wide">ZehniSakoon</span>

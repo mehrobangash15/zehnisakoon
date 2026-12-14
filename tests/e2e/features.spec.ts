@@ -356,8 +356,11 @@ test('delete all my data removes everything except the language', async ({ page 
 test('reduced motion turns animations off', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const cloud = await page.locator('.scene-cloud').first().evaluate((e) => getComputedStyle(e).animationName);
-  expect(cloud).toBe('none');
+  // The floating logo, the drifting background colour and the logo mark all stop
+  for (const sel of ['.logo-float', '.zs-sky .b1', '.brand-breathe', '.logo-halo']) {
+    const anim = await page.locator(sel).first().evaluate((e) => getComputedStyle(e).animationName);
+    expect(anim, sel).toBe('none');
+  }
   const reveal = page.locator('.reveal').last();
   await expect(reveal).toHaveCSS('opacity', '1');
 });

@@ -6,7 +6,6 @@ import { useLanguage, L } from '@/lib/LanguageContext';
 import MoodCheckIn from '@/components/MoodCheckIn';
 import Icon from '@/components/Icon';
 import Reveal from '@/components/Reveal';
-import HeroScene from '@/components/home/HeroScene';
 import { dailyFor, DAILY } from '@/data/daily';
 import { articleById, CATEGORY_NAMES } from '@/data/articles';
 
@@ -37,44 +36,53 @@ export default function Home() {
 
   return (
     <div dir={dir}>
-      {/* ===== Hero ===== */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-5 pt-5 sm:pt-8">
-        <div className="relative overflow-hidden rounded-[2rem] bg-white border border-[#e3ebe5] shadow-[var(--zs-shadow-sm)] grid md:grid-cols-2">
-          <div className="relative h-44 sm:h-56 md:h-auto md:order-2">
-            <HeroScene className="absolute inset-0 w-full h-full" />
+      {/* ===== Hero: the original logo, centred on the soft mint background ===== */}
+      <section className="relative max-w-3xl mx-auto px-4 sm:px-5 pt-6 sm:pt-10 text-center">
+        <div className="logo-stage relative mx-auto w-[240px] sm:w-[300px]">
+          <span className="logo-halo" aria-hidden="true" />
+          <span className="logo-ring" aria-hidden="true" />
+          <span className="logo-ring logo-ring-2" aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo-clear.png"
+            alt="ZehniSakoon, ذہنی سکون, Mental Peace"
+            width={600}
+            height={501}
+            fetchPriority="high"
+            className="logo-float relative w-full h-auto"
+          />
+        </div>
+        <div className="hero-rise mt-2">
+          <p className="eyebrow justify-center"><Icon name="heart" className="w-4 h-4" />{tr({ ps: 'وړیا، خصوصي، ستاسو په ژبه', ur: 'مفت، نجی، آپ کی زبان میں', en: 'Free, private, in your language' })}</p>
+          <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold text-ocean-700 leading-tight text-shimmer">
+            {tr({ ps: 'ستاسو ذهن مهم دی. تاسو یوازې نه یاست.', ur: 'آپ کا ذہن اہم ہے۔ آپ اکیلے نہیں ہیں۔', en: 'Your mind matters. You are not alone.' })}
+          </h1>
+          <p className="mt-3 text-gray-500 leading-relaxed max-w-xl mx-auto">
+            {tr({
+              ps: 'ذهني سکون د خیبر پښتونخوا د خلکو لپاره وړیا ځای دی: خپل احساسات وپېژنئ، ورځنۍ اندېښنه کمه کړئ او د اړتیا پر وخت مرسته ومومئ. نوم لیکنې ته اړتیا نشته.',
+              ur: 'ذہنی سکون خیبر پختونخوا کے لوگوں کے لیے ایک مفت جگہ ہے: اپنے احساسات سمجھیں، روزمرہ کا دباؤ کم کریں اور ضرورت پڑنے پر مدد تلاش کریں۔ رجسٹریشن کی ضرورت نہیں۔',
+              en: 'ZehniSakoon is a free space for the people of Khyber Pakhtunkhwa to understand their feelings, ease everyday stress and find help when it is needed. No sign-up needed.',
+            })}
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <a href="#checkin" className="btn btn-primary btn-glow"><Icon name="smile" className="w-5 h-5" />{tr({ ps: 'نن څنګه یاست؟', ur: 'آج کیسا محسوس ہو رہا ہے؟', en: 'How are you today?' })}</a>
+            <Link href="/games/breathing" className="btn btn-soft"><Icon name="wind" className="w-5 h-5" />{tr({ ps: 'دوه دقیقې ساه', ur: 'دو منٹ سانس', en: 'Breathe for 2 minutes' })}</Link>
           </div>
-          <div className="p-6 sm:p-8 md:py-12 hero-rise">
-            <p className="eyebrow"><Icon name="heart" className="w-4 h-4" />{tr({ ps: 'وړیا، خصوصي، ستاسو په ژبه', ur: 'مفت، نجی، آپ کی زبان میں', en: 'Free, private, in your language' })}</p>
-            <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold text-ocean-700 leading-tight">
-              {tr({ ps: 'ستاسو ذهن مهم دی. تاسو یوازې نه یاست.', ur: 'آپ کا ذہن اہم ہے۔ آپ اکیلے نہیں ہیں۔', en: 'Your mind matters. You are not alone.' })}
-            </h1>
-            <p className="mt-3 text-gray-600 leading-relaxed">
-              {tr({
-                ps: 'ذهني سکون د خیبر پښتونخوا د خلکو لپاره وړیا ځای دی: خپل احساسات وپېژنئ، ورځنۍ اندېښنه کمه کړئ او د اړتیا پر وخت مرسته ومومئ. نوم لیکنې ته اړتیا نشته.',
-                ur: 'ذہنی سکون خیبر پختونخوا کے لوگوں کے لیے ایک مفت جگہ ہے: اپنے احساسات سمجھیں، روزمرہ کا دباؤ کم کریں اور ضرورت پڑنے پر مدد تلاش کریں۔ رجسٹریشن کی ضرورت نہیں۔',
-                en: 'ZehniSakoon is a free space for the people of Khyber Pakhtunkhwa to understand their feelings, ease everyday stress and find help when it is needed. No sign-up needed.',
-              })}
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <a href="#checkin" className="btn btn-primary"><Icon name="smile" className="w-5 h-5" />{tr({ ps: 'نن څنګه یاست؟', ur: 'آج کیسا محسوس ہو رہا ہے؟', en: 'How are you today?' })}</a>
-              <Link href="/games/breathing" className="btn btn-soft"><Icon name="wind" className="w-5 h-5" />{tr({ ps: 'دوه دقیقې ساه', ur: 'دو منٹ سانس', en: 'Breathe for 2 minutes' })}</Link>
-            </div>
-            <ul className="mt-5 flex flex-wrap gap-2 text-xs font-bold text-ocean-700">
-              {[
-                { icon: 'heart', t: { ps: 'تل وړیا', ur: 'ہمیشہ مفت', en: 'Always free' } },
-                { icon: 'lock', t: { ps: 'معلومات ستاسو په ټیلیفون کې', ur: 'معلومات آپ کے فون پر', en: 'Data stays on your phone' } },
-                { icon: 'wifiOff', t: { ps: 'له لومړي ځل وروسته آفلاین', ur: 'پہلی بار کے بعد آف لائن', en: 'Works offline after first visit' } },
-              ].map((c) => (
-                <li key={c.icon} className="inline-flex items-center gap-1.5 rounded-full bg-ocean-50 px-3 py-1.5"><Icon name={c.icon} className="w-3.5 h-3.5" />{tr(c.t)}</li>
-              ))}
-            </ul>
-          </div>
+          <ul className="mt-5 flex flex-wrap justify-center gap-2 text-xs font-bold text-ocean-700">
+            {[
+              { icon: 'heart', t: { ps: 'تل وړیا', ur: 'ہمیشہ مفت', en: 'Always free' } },
+              { icon: 'lock', t: { ps: 'معلومات ستاسو په ټیلیفون کې', ur: 'معلومات آپ کے فون پر', en: 'Data stays on your phone' } },
+              { icon: 'wifiOff', t: { ps: 'له لومړي ځل وروسته آفلاین', ur: 'پہلی بار کے بعد آف لائن', en: 'Works offline after first visit' } },
+            ].map((c) => (
+              <li key={c.icon} className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#dcebe2] px-3 py-1.5"><Icon name={c.icon} className="w-3.5 h-3.5" />{tr(c.t)}</li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-5">
+      <div className="max-w-3xl mx-auto px-4 sm:px-5">
         {/* ===== Check-in + today ===== */}
-        <div className="grid md:grid-cols-5 gap-4 mt-5">
+        <div className="grid md:grid-cols-5 gap-4 mt-10">
           <Reveal className="md:col-span-3 scroll-mt-24" id="checkin"><MoodCheckIn /></Reveal>
           <Reveal className="md:col-span-2" delay={80}>
             <Link href="/daily" className="group lift block h-full rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-calm-50 to-[#f5ecd9] border border-calm-100">
@@ -91,7 +99,7 @@ export default function Home() {
 
         {/* ===== Featured breathing ===== */}
         <Reveal className="mt-4">
-          <Link href="/games/breathing" className="group lift flex items-center gap-5 rounded-3xl p-5 sm:p-6 bg-ocean-700 text-white overflow-hidden relative">
+          <Link href="/games/breathing" className="group lift flex items-center gap-5 rounded-3xl p-5 sm:p-6 bg-ocean-700 text-white overflow-hidden relative shine">
             <span className="relative flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center" aria-hidden="true">
               <span className="absolute inset-0 rounded-full bg-white/10" />
               <span className="mini-breathe absolute inset-2 rounded-full bg-gradient-to-br from-ocean-200 to-calm-300 opacity-90" />
@@ -111,17 +119,25 @@ export default function Home() {
             <p className="eyebrow"><Icon name="sparkle" className="w-4 h-4" />{tr({ ps: 'هر څه په یوه آرام ځای کې', ur: 'سب کچھ ایک پرسکون جگہ پر', en: 'Everything in one calm place' })}</p>
             <h2 id="features-title" className="text-2xl font-extrabold text-ocean-700 mt-1 mb-5">{tr({ ps: 'تاسو څه ته اړتیا لرئ؟', ur: 'آپ کو کیا چاہیے؟', en: 'What would help you today?' })}</h2>
           </Reveal>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {FEATURES.map((f, i) => (
-              <Reveal key={f.href} delay={(i % 4) * 60}>
-                <Link href={f.href} className={`group lift block h-full rounded-3xl border p-4 ${f.accent === 'accent-clay' ? 'bg-red-50 border-red-100' : 'bg-white border-[#e3ebe5]'}`}>
-                  <span className={`chip w-11 h-11 ${f.accent}`}><Icon name={f.icon} className="w-[22px] h-[22px]" /></span>
-                  <h3 className={`mt-3 font-extrabold ${f.accent === 'accent-clay' ? 'text-red-600' : 'text-ocean-700'}`}>{tr(f.title)}</h3>
-                  <p className="text-sm text-gray-600 leading-snug mt-0.5">{tr(f.desc)}</p>
-                  {f.badge && <span className="mt-2 inline-block rounded-full bg-sunset-100 text-[11px] px-2 py-0.5 text-gray-600 font-bold">{tr(f.badge)}</span>}
-                </Link>
-              </Reveal>
-            ))}
+          <div className="grid md:grid-cols-2 gap-3">
+            {FEATURES.map((f, i) => {
+              const urgent = f.accent === 'accent-clay';
+              return (
+                <Reveal key={f.href} delay={(i % 2) * 70 + Math.floor(i / 2) * 40}>
+                  <Link href={f.href} className={`menu-card group block h-full p-4 rounded-3xl border ${urgent ? 'bg-red-50 border-red-100' : 'bg-white border-[#dcebe2]'}`}>
+                    <div className="flex items-center gap-4">
+                      <span className={`chip flex-shrink-0 w-14 h-14 ${urgent ? 'bg-white text-red-500' : 'bg-lavender-100 text-ocean-700'}`}><Icon name={f.icon} className="w-7 h-7" /></span>
+                      <div className="flex-1 min-w-0">
+                        <h3 className={`text-lg font-bold ${urgent ? 'text-red-500' : 'text-ocean-700'}`}>{tr(f.title)}</h3>
+                        <span className={`block text-sm leading-relaxed ${urgent ? 'text-red-600' : 'text-gray-500'}`}>{tr(f.desc)}</span>
+                        {f.badge && <span className="mt-1 inline-block rounded-full bg-sunset-100 text-[11px] px-2 py-0.5 text-gray-600 font-bold">{tr(f.badge)}</span>}
+                      </div>
+                      <Arrow className={urgent ? 'text-red-400' : 'text-calm-400'} />
+                    </div>
+                  </Link>
+                </Reveal>
+              );
+            })}
           </div>
         </section>
 

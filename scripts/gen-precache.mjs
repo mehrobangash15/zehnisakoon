@@ -5,7 +5,7 @@ import { join, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const OUT = 'out';
-const SKIP = [/^404/, /^_not-found/, /^precache\.json$/, /^sw\.js$/, /\.map$/, /^(next|vercel|window|globe|file)\.svg$/, /^logo(-clear)?\.png$/];
+const SKIP = [/^404/, /^_not-found/, /^precache\.json$/, /^sw\.js$/, /\.map$/, /^(next|vercel|window|globe|file)\.svg$/, /^logo\.png$/];
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
