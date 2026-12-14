@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useLanguage, L } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 import Icon from '@/components/Icon';
+import ProfessionalList from '@/components/ProfessionalList';
+import { PROFESSIONALS } from '@/data/professionals';
 
 const PLANNED: { icon: string; title: L; desc: L }[] = [
   {
@@ -35,6 +37,8 @@ export default function ProfessionalPage() {
     <div className="max-w-3xl mx-auto px-5 py-6" dir={dir}>
       <PageHeader titleKey="menuProfessional" backHref="/support" />
 
+      <ProfessionalList />
+      {PROFESSIONALS.length === 0 && (
       <div className="rounded-3xl bg-sunset-50 border border-sunset-200 p-5 mb-6">
         <h2 className="text-lg font-bold text-ocean-700 mb-1">
           {tr({ ps: 'دا خدمت لا جوړېږي', ur: 'یہ سروس ابھی تیار ہو رہی ہے', en: 'This service is still being developed' })}
@@ -47,6 +51,7 @@ export default function ProfessionalPage() {
           })}
         </p>
       </div>
+      )}
 
       <h2 className="text-lg font-bold text-ocean-700 mb-3">
         {tr({ ps: 'دا به څه وړاندې کړي', ur: 'یہ کیا پیش کرے گی', en: 'What it will offer' })}
@@ -74,9 +79,17 @@ export default function ProfessionalPage() {
           <li>{tr({ ps: 'لوی تدریسي روغتونونه د رواني ناروغیو څانګې لري (OPD).', ur: 'بڑے تدریسی ہسپتالوں میں نفسیات کا شعبہ (او پی ڈی) ہوتا ہے۔', en: 'Large teaching hospitals have psychiatry outpatient departments (OPD).' })}</li>
           <li>{tr({ ps: 'د روزن مشورې لاین ته زنګ ووهئ.', ur: 'روزن کاؤنسلنگ ہیلپ لائن پر کال کریں۔', en: 'Call the Rozan Counseling Helpline.' })}</li>
         </ul>
-        <Link href="/crisis" className="mt-3 inline-flex items-center gap-2 text-calm-600 font-bold underline underline-offset-4">
-          {tr({ ps: 'ټولې شمېرې وګورئ', ur: 'تمام نمبر دیکھیں', en: 'See all numbers' })}
-        </Link>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+          <Link href="/directory" className="inline-flex items-center gap-2 text-calm-600 font-bold underline underline-offset-4">
+            {tr({ ps: 'په خپله ولسوالۍ کې روغتونونه', ur: 'اپنے ضلع کے ہسپتال', en: 'Hospitals in your district' })}
+          </Link>
+          <Link href="/prepare" className="inline-flex items-center gap-2 text-calm-600 font-bold underline underline-offset-4">
+            {tr({ ps: 'د ډاکټر لیدنې ته چمتووالی', ur: 'ڈاکٹر سے ملاقات کی تیاری', en: 'Prepare for a doctor’s visit' })}
+          </Link>
+          <Link href="/crisis" className="inline-flex items-center gap-2 text-calm-600 font-bold underline underline-offset-4">
+            {tr({ ps: 'ټولې شمېرې وګورئ', ur: 'تمام نمبر دیکھیں', en: 'See all numbers' })}
+          </Link>
+        </div>
       </section>
 
       <section className="glass-card rounded-3xl p-5">
