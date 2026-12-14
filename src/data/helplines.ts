@@ -54,6 +54,20 @@ export const HELPLINES: Helpline[] = [
     source: 'https://findahelpline.com/countries/pk', lastChecked: '2026-12-14',
   },
   {
+    id: 'bedari', group: 'women', number: '0300-5251717', dial: '03005251717',
+    name: { ps: 'بیداري هیلپ لاین', ur: 'بیداری ہیلپ لائن', en: 'Bedari Helpline' },
+    desc: { ps: 'د تاوتریخوالي سره مخ ښځو او نجونو لپاره مشوره او لارښوونه', ur: 'تشدد کا سامنا کرنے والی خواتین اور لڑکیوں کے لیے مشاورت اور رہنمائی', en: 'Counselling and guidance for women and girls facing violence' },
+    hours: { ps: 'دوشنبه تر جمعې، ۹ تر ۵ (د خپاره شوي معلوماتو له مخې)', ur: 'پیر تا جمعہ، ۹ سے ۵ (شائع شدہ معلومات کے مطابق)', en: 'Mon–Fri, 9am–5pm (as published)' },
+    source: 'https://findahelpline.com/countries/pk', lastChecked: '2026-12-14',
+  },
+  {
+    id: 'drf', group: 'women', number: '0800-39393', dial: '080039393',
+    name: { ps: 'د سایبر ځورونې هیلپ لاین (DRF)', ur: 'سائبر ہراسانی ہیلپ لائن (DRF)', en: 'Cyber Harassment Helpline (DRF)' },
+    desc: { ps: 'که څوک تاسو آنلاین ځوروي، بلیک میل کوي یا ستاسو انځورونه خپروي', ur: 'اگر کوئی آن لائن ہراساں کرے، بلیک میل کرے یا آپ کی تصاویر پھیلائے', en: 'If someone harasses, blackmails or shares your pictures online' },
+    hours: HOURS_UNKNOWN,
+    source: 'https://findahelpline.com/countries/pk', lastChecked: '2026-12-14',
+  },
+  {
     id: 'child', group: 'children', number: '1121', dial: '1121',
     name: { ps: 'د ماشومانو ساتنې لاین', ur: 'چائلڈ پروٹیکشن ہیلپ لائن', en: 'KP Child Protection Helpline' },
     desc: { ps: 'که یو ماشوم په خطر کې وي یا ورسره ناوړه چلند کیږي', ur: 'اگر کوئی بچہ خطرے میں ہو یا اس کے ساتھ زیادتی ہو رہی ہو', en: 'If a child is in danger or being abused' },

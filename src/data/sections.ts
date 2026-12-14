@@ -49,6 +49,26 @@ export const HUBS: Record<string, TileItem[]> = {
       desc: { ps: 'لنډې پوښتنې. دا تشخیص نه دی.', ur: 'چند سوالات۔ یہ تشخیص نہیں ہے۔', en: 'A few questions. This is not a diagnosis.' },
     },
     {
+      href: '/women', icon: 'flower',
+      title: { ps: 'د ښځو ښه والی', ur: 'خواتین کی فلاح', en: 'Women’s Wellbeing' },
+      desc: { ps: 'باوري مرسته او د ژر وتلو تڼۍ', ur: 'قابلِ اعتماد مدد اور فوری باہر نکلنے کا بٹن', en: 'Trusted help, with a quick-exit button' },
+    },
+    {
+      href: '/youth', icon: 'sparkle',
+      title: { ps: 'د ځوانانو ښه والی', ur: 'نوجوانوں کی فلاح', en: 'Youth Wellbeing' },
+      desc: { ps: 'ازموینې، مسلک، ټولنیزې رسنۍ', ur: 'امتحانات، کیریئر، سوشل میڈیا', en: 'Exams, careers, social media' },
+    },
+    {
+      href: '/kp', icon: 'mountain',
+      title: { ps: 'د خیبر پښتونخوا ملاتړ', ur: 'خیبر پختونخوا کے لیے مدد', en: 'Support for KP' },
+      desc: { ps: 'کلی، سېلاب، بې ځایه کېدل، له لاسه ورکول', ur: 'دیہات، سیلاب، نقل مکانی، نقصان', en: 'Rural life, floods, displacement, loss' },
+    },
+    {
+      href: '/directory', icon: 'map',
+      title: { ps: 'د ولسوالۍ خدمتونه', ur: 'ضلعی سروسز', en: 'Services by district' },
+      desc: { ps: 'یوازې تصدیق شوي روغتونونه', ur: 'صرف تصدیق شدہ ہسپتال', en: 'Verified hospitals only' },
+    },
+    {
       href: '/professional', icon: 'user',
       title: { ps: 'مسلکي مرسته', ur: 'پیشہ ورانہ مدد', en: 'Professional help' },
       desc: { ps: 'له ماهر سره اړیکه (جوړېږي)', ur: 'ماہر سے رابطہ (زیرِ تیاری)', en: 'Connecting with experts (in development)' },
@@ -82,6 +102,11 @@ export const HUBS: Record<string, TileItem[]> = {
     },
   ],
   learn: [
+    {
+      href: '/learn/topics', icon: 'book',
+      title: { ps: 'ټول موضوعات', ur: 'تمام موضوعات', en: 'All topics' },
+      desc: { ps: 'فشار، کورنۍ، ماشومان، نشه، ټکان او نور، د اورېدو امکان سره', ur: 'دباؤ، خاندان، بچے، نشہ، صدمہ اور مزید، سننے کی سہولت کے ساتھ', en: 'Stress, family, parenting, substances, trauma and more, with listen-aloud' },
+    },
     {
       href: '/library', icon: 'book',
       title: { ps: 'کتابتون', ur: 'لائبریری', en: 'Library' },
