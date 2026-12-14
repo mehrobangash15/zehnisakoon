@@ -48,7 +48,7 @@ export default function SiteFooter() {
         <BrandMark className="w-14 h-14 mx-auto" />
         <p className="mt-2 text-gray-500 text-sm">{t('madeFor')}</p>
         <p className="mt-1 text-gray-500 text-sm">
-          {tr({ ps: 'ستاسو سکون مهم دی. تاسو یوازې نه یاست.', ur: 'آپ کا سکون اہم ہے۔ آپ اکیلے نہیں ہیں۔', en: 'Your peace matters. You are not alone.' })}
+          {tr({ ps: 'ستاسو سکون مهم دی. موږ ستاسو سره یو.', ur: 'آپ کا سکون اہم ہے۔ ہم آپ کے ساتھ ہیں۔', en: 'Your peace matters. We are with you.' })}
         </p>
         <nav aria-label={tr({ ps: 'نورې پاڼې', ur: 'مزید صفحات', en: 'More pages' })} className="mt-5">
           <ul className="flex flex-wrap justify-center gap-x-1 gap-y-0">

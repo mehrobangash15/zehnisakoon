@@ -41,7 +41,7 @@ const naskh = Noto_Naskh_Arabic({
 
 export const metadata: Metadata = {
   title: 'ZehniSakoon — ذہنی سکون',
-  description: 'Your Peace Matters. You Are Not Alone. Free mental wellbeing support in Pashto, Urdu and English for Khyber Pakhtunkhwa.',
+  description: 'Your Peace Matters. We Are With You. Free mental wellbeing support in Pashto, Urdu and English for Khyber Pakhtunkhwa.',
   appleWebApp: { capable: true, title: 'ZehniSakoon', statusBarStyle: 'default' },
   manifest: '/manifest.json',
   icons: {
