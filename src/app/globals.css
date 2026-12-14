@@ -394,6 +394,14 @@ details[open] > :not(summary) { animation: page-in .35s var(--zs-ease) both; }
 
 /* Language is being applied before first paint: hide content for a moment to avoid a flash of the wrong language */
 html.zs-lang-pending #zs-app { visibility: hidden; }
+/* Small loading ring while the chosen language is applied (can take a few seconds on slow connections) */
+html.zs-lang-pending body::after {
+  content: ''; position: fixed; top: 50%; left: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px;
+  border: 3px solid #d6e6e0; border-top-color: #005852; border-radius: 50%;
+  animation: zs-lang-spin .9s linear infinite;
+}
+@keyframes zs-lang-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { html.zs-lang-pending body::after { animation-duration: 3s; } }
 
 /* Soft section heading accent */
 .eyebrow { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 800; letter-spacing: .02em; color: #0a7f45; }

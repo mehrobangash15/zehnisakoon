@@ -71,3 +71,37 @@ test('Urdu and Pashto use their own fonts and RTL arrows point the right way', a
   const rotated = await back.locator('svg').evaluate((s) => getComputedStyle(s).rotate !== 'none' || getComputedStyle(s).transform !== 'none');
   expect(rotated).toBe(true);
 });
+
+test('on a slow connection the page never shows Urdu text when another language was chosen', async ({ page, lang }) => {
+  test.skip(lang === 'ur');
+  // Hold back every script for 7 s, like a slow mobile connection, so React starts late
+  await page.route('**/_next/static/chunks/**', async (route) => {
+    await new Promise((r) => setTimeout(r, 7000));
+    await route.continue();
+  });
+  await page.goto('/games', { waitUntil: 'commit' });
+  const seen: string[] = [];
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
+    const s = await page.evaluate(() => {
+      const pending = document.documentElement.classList.contains('zs-lang-pending');
+      const h1 = document.querySelector('main h1');
+      return { pending, h1: h1 ? (h1 as HTMLElement).innerText : '' };
+    }).catch(() => null);
+    if (s && !s.pending && s.h1) {
+      seen.push(s.h1);
+      const right = lang === 'en' ? /[A-Za-z]/.test(s.h1) : /[ټښګځڅډړږژېۍ]/.test(s.h1) || s.h1 !== 'ذہنی کھیل';
+      expect(right, `visible heading "${s.h1}" is not in ${lang}`).toBe(true);
+      if (seen.length > 3) break;
+    }
+    await page.waitForTimeout(200);
+  }
+  expect(seen.length, 'page became visible').toBeGreaterThan(0);
+  await expect(page.locator('html')).toHaveAttribute('lang', lang);
+});
+
+test('browser auto-translate is turned off so the chosen language is not changed', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('translate', 'no');
+  await expect(page.locator('meta[name="google"]')).toHaveAttribute('content', 'notranslate');
+});
