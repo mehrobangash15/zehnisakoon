@@ -73,6 +73,18 @@
   --color-rose-600: #8f332d;
 }
 
+:root {
+  --zs-bg: #f7f6f1;          /* soft warm off-white */
+  --zs-surface: #ffffff;
+  --zs-line: #e3ebe5;
+  --zs-ink: #17322d;
+  --zs-teal: #005852;
+  --zs-green: #0a7f45;
+  --zs-ease: cubic-bezier(.22,.8,.32,1);
+  --zs-shadow-sm: 0 1px 2px rgba(0, 72, 66, .05), 0 2px 8px rgba(0, 72, 66, .04);
+  --zs-shadow-md: 0 2px 4px rgba(0, 72, 66, .04), 0 12px 32px -8px rgba(0, 72, 66, .14);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -83,7 +95,7 @@ body {
   font-family: var(--font-nunito), 'Nunito', system-ui, sans-serif;
   color: #17322d;
   -webkit-font-smoothing: antialiased;
-  background: #f4f9f6;
+  background: var(--zs-bg);
   min-height: 100vh;
 }
 
@@ -178,10 +190,12 @@ button, a {
 
 /* Clean card (kept the old class name so every page picks it up) */
 .glass-card {
-  background: #ffffff;
-  border: 1px solid #dcebe2;
-  box-shadow: 0 1px 2px rgba(0, 88, 82, 0.04), 0 6px 20px rgba(0, 88, 82, 0.05);
+  background: var(--zs-surface);
+  border: 1px solid var(--zs-line);
+  box-shadow: var(--zs-shadow-sm);
+  transition: transform .35s var(--zs-ease), box-shadow .35s var(--zs-ease), border-color .35s;
 }
+a.glass-card:hover, button.glass-card:hover { box-shadow: var(--zs-shadow-md); }
 
 /* Nature-inspired decorative background dots */
 .bg-dots {
@@ -231,7 +245,8 @@ button, a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .stagger-children > * { opacity: 1; }
+  .stagger-children > *, .reveal, .page-enter { opacity: 1 !important; transform: none !important; }
+  .scene-anim, .scene-anim * { animation: none !important; }
 }
 
 /* ===== v2 additions ===== */
@@ -287,3 +302,98 @@ select { font-family: inherit; }
   header, footer, .skip-link, [role='status'] { display: none !important; }
   body { background: #fff !important; }
 }
+
+/* ===== v2.0 design system: motion, surfaces, navigation ===== */
+
+/* Page transition: every route fades and rises a little on arrival (see app/template.tsx) */
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page-enter { animation: page-in .45s var(--zs-ease) backwards; }
+
+/* Reveal on scroll (components/Reveal.tsx adds .is-visible) */
+/* Only hidden when JavaScript is running (the head script adds .js), so content never disappears without JS */
+html.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s var(--zs-ease), transform .6s var(--zs-ease); }
+html.js .reveal.is-visible { opacity: 1; transform: none; }
+
+/* Cards that lift gently on hover and press in on tap */
+.lift { transition: transform .35s var(--zs-ease), box-shadow .35s var(--zs-ease), border-color .35s; }
+@media (hover: hover) { .lift:hover { transform: translateY(-3px); box-shadow: var(--zs-shadow-md); } }
+.lift:active { transform: scale(.985); }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .7rem 1.35rem; font-weight: 700; transition: transform .2s var(--zs-ease), background-color .2s, box-shadow .2s; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--zs-teal); color: #fff; box-shadow: 0 6px 18px -6px rgba(0, 88, 82, .55); }
+.btn-primary:hover { background: #004842; }
+.btn-soft { background: #fff; color: var(--zs-teal); border: 1px solid var(--zs-line); }
+.btn-soft:hover { background: #eff7f5; }
+
+/* Icon chips with a distinct accent per feature */
+.chip { display: flex; align-items: center; justify-content: center; border-radius: 1rem; transition: transform .35s var(--zs-ease); }
+.group:hover .chip { transform: rotate(-4deg) scale(1.06); }
+.accent-teal   { background: #dcefea; color: #005852; }
+.accent-green  { background: #e2f2e7; color: #0a6b42; }
+.accent-sand   { background: #f5ecd9; color: #7a5a1e; }
+.accent-sky    { background: #e1eef6; color: #1f5f86; }
+.accent-plum   { background: #efe6f1; color: #6b3f73; }
+.accent-clay   { background: #fbeae5; color: #a63e37; }
+.accent-stone  { background: #ecefee; color: #3e544f; }
+
+/* Arrow that nudges forward on hover (direction-aware) */
+.nudge { transition: transform .3s var(--zs-ease); }
+.group:hover .nudge { transform: translateX(3px); }
+[dir="rtl"] .group:hover .nudge { transform: translateX(-3px); }
+
+/* Hero scene: slow, soft movement only (transform/opacity) */
+@keyframes drift { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+@keyframes sun-glow { 0%,100% { opacity: .55; transform: scale(1); } 50% { opacity: .85; transform: scale(1.08); } }
+@keyframes river-flow { from { transform: translateX(0); } to { transform: translateX(-300px); } }
+@keyframes bird { 0%,100% { transform: translate(0,0); } 50% { transform: translate(6px,-4px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.scene-cloud { animation: drift 28s ease-in-out infinite alternate; transform-box: fill-box; }
+.scene-cloud.slow { animation-duration: 40s; animation-direction: alternate-reverse; }
+.scene-sun-glow { animation: sun-glow 7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.scene-river { animation: river-flow 22s linear infinite; }
+.scene-bird { animation: bird 6s ease-in-out infinite; transform-box: fill-box; }
+.hero-rise > * { animation: rise .7s var(--zs-ease) both; }
+.hero-rise > *:nth-child(2) { animation-delay: .08s; }
+.hero-rise > *:nth-child(3) { animation-delay: .16s; }
+.hero-rise > *:nth-child(4) { animation-delay: .24s; }
+.hero-rise > *:nth-child(5) { animation-delay: .32s; }
+
+/* Mood choices: selected one grows a little, with a soft ring */
+.mood-choice { transition: transform .25s var(--zs-ease), background-color .25s, border-color .25s, box-shadow .25s; }
+@media (hover: hover) { .mood-choice:hover { transform: translateY(-3px); } }
+.mood-choice[aria-pressed="true"] { transform: scale(1.06); border-color: #0a7f45; box-shadow: 0 0 0 3px rgba(10,127,69,.18); background: #fff; }
+
+/* Success tick that pops in once */
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+.pop-in { animation: pop .45s var(--zs-ease) both; }
+
+/* Loading skeleton */
+@keyframes skeleton { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.skeleton { border-radius: 1rem; background: linear-gradient(90deg, #ecf1ee 25%, #f6f9f7 50%, #ecf1ee 75%); background-size: 200% 100%; animation: skeleton 1.4s ease-in-out infinite; }
+
+/* Mini breathing bubble on the home page */
+@keyframes mini-breathe { 0%,100% { transform: scale(.72); } 45%,55% { transform: scale(1); } }
+.mini-breathe { animation: mini-breathe 10s ease-in-out infinite; }
+
+/* Expandable content (<details>) opens smoothly */
+details > summary { cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] > :not(summary) { animation: page-in .35s var(--zs-ease) both; }
+
+/* Modal / dialog entrance */
+@keyframes dialog-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+.dialog-in { animation: dialog-in .3s var(--zs-ease) both; }
+
+/* Bottom navigation on phones: keep page content clear of it */
+@media (max-width: 767px) { body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); } }
+.bottom-nav a[aria-current="page"] { color: var(--zs-teal); }
+.bottom-nav a[aria-current="page"] .bn-dot { opacity: 1; transform: scale(1); }
+.bn-dot { opacity: 0; transform: scale(.4); transition: transform .3s var(--zs-ease), opacity .3s; }
+
+/* Language is being applied before first paint: hide content for a moment to avoid a flash of the wrong language */
+html.zs-lang-pending #zs-app { visibility: hidden; }
+
+/* Soft section heading accent */
+.eyebrow { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 800; letter-spacing: .02em; color: #0a7f45; }

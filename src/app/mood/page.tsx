@@ -171,12 +171,12 @@ export default function MoodPage() {
       <div className="grid sm:grid-cols-2 gap-3 mb-6">
         <section className="glass-card rounded-2xl p-4">
           <h3 className="font-bold text-ocean-700 mb-2">{tr({ ps: 'مزاج', ur: 'موڈ', en: 'Mood' })}</h3>
-          <BarChart days={days} values={moodVals} max={5} color="#3f9e8f" label="mood" />
+          <BarChart days={days} values={moodVals} max={5} color="#3f9e8f" label={tr({ ps: 'د مزاج ګراف', ur: 'موڈ کا گراف', en: 'Mood chart' })} />
           <p className="text-xs text-gray-500 mt-1">{tr({ ps: 'لوړ = ښه مزاج', ur: 'اونچا = بہتر موڈ', en: 'Higher = better mood' })}</p>
         </section>
         <section className="glass-card rounded-2xl p-4">
           <h3 className="font-bold text-ocean-700 mb-2">{tr({ ps: 'خوب', ur: 'نیند', en: 'Sleep' })}</h3>
-          <BarChart days={days} values={sleepVals} max={5} color="#7aa7e0" label="sleep" />
+          <BarChart days={days} values={sleepVals} max={5} color="#7aa7e0" label={tr({ ps: 'د خوب ګراف', ur: 'نیند کا گراف', en: 'Sleep chart' })} />
           <p className="text-xs text-gray-500 mt-1">{tr({ ps: 'لوړ = ښه خوب', ur: 'اونچا = بہتر نیند', en: 'Higher = slept better' })}</p>
         </section>
       </div>

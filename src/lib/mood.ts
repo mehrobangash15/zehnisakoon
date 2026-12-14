@@ -44,3 +44,18 @@ export function addMood(partial: Omit<MoodEntry, 'date' | 'time' | 'ts' | 'day'>
   logActivity('mood');
   return updated;
 }
+
+/** Change the mood of one saved entry (found by its timestamp). Returns true if it was saved. */
+export function updateMoodAt(ts: string, mood: number): boolean {
+  const list = loadMoods();
+  const i = list.findIndex((e) => e.ts === ts);
+  if (i < 0) return false;
+  list[i] = { ...list[i], mood };
+  saveMoods(list);
+  return loadMoods()[i]?.mood === mood;
+}
+
+/** True if an entry with this timestamp is really in storage (so we never claim a save that failed). */
+export function isMoodStored(ts?: string): boolean {
+  return !!ts && loadMoods().some((e) => e.ts === ts);
+}

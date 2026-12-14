@@ -143,7 +143,7 @@ export default function BreathingBubbles() {
 
       {(status === 'running' || status === 'paused') && (
         <div className="flex flex-col items-center">
-          <p className="text-gray-500 mb-2" dir="ltr" aria-label="time left">{mm}:{ss}</p>
+          <p className="text-gray-500 mb-2" dir="ltr" aria-label={tr({ ps: 'پاتې وخت', ur: 'باقی وقت', en: 'Time left' })}>{mm}:{ss}</p>
           <div className="h-72 w-72 flex items-center justify-center">
             <div
               className="bubble rounded-full flex items-center justify-center text-center"

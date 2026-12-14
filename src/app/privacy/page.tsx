@@ -59,7 +59,7 @@ export default function PrivacyPage() {
         <p className="text-gray-600 mb-3">{tr({ ps: 'دا تڼۍ هر هغه څه پاکوي چې ذهني سکون په دې وسیله کې ساتلي.', ur: 'یہ بٹن وہ سب کچھ حذف کر دیتا ہے جو ذہنی سکون نے اس ڈیوائس پر محفوظ کیا ہے۔', en: 'This button removes everything ZehniSakoon has saved on this device.' })}</p>
         <DeleteDataButton />
       </section>
-      <p className="text-xs text-gray-500 mt-4" dir="ltr">Last updated 14 December 2026</p>
+      <p className="text-xs text-gray-500 mt-4">{tr({ ps: 'وروستی تازه کول:', ur: 'آخری تجدید:', en: 'Last updated:' })} <span dir="ltr">2026-12-14</span></p>
     </div>
   );
 }

@@ -129,7 +129,7 @@ export default function CrisisPage() {
             {tr({ ps: 'SMS ولېږئ', ur: 'SMS بھیجیں', en: 'Send as SMS' })}
           </a>
           <a href={`https://wa.me/?text=${encodeURIComponent(tr(TRUSTED_MESSAGE))}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-5 py-2.5 font-bold">
-            WhatsApp
+            {tr({ ps: 'په واټساپ ولېږئ', ur: 'واٹس ایپ پر بھیجیں', en: 'Send on WhatsApp' })}
           </a>
           <button onClick={copyMessage} className="inline-flex items-center gap-2 bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-5 py-2.5 font-bold">
             {copied ? tr({ ps: 'کاپي شو', ur: 'کاپی ہو گیا', en: 'Copied' }) : tr({ ps: 'کاپي', ur: 'کاپی', en: 'Copy' })}

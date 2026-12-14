@@ -6,6 +6,10 @@ import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import OfflineStatus from '@/components/OfflineStatus';
 import ReminderWatcher from '@/components/ReminderWatcher';
+import BottomNav from '@/components/BottomNav';
+import SkipLink from '@/components/SkipLink';
+
+const LANG_BOOT = `(function(){var d=document.documentElement;d.classList.add('js');try{var l=localStorage.getItem('zs-lang');if(l==='ps'||l==='en'){d.lang=l;d.dir=l==='en'?'ltr':'rtl';d.classList.add('zs-lang-pending');setTimeout(function(){d.classList.remove('zs-lang-pending')},2000);}}catch(e){}})();`;
 
 // English: Nunito, rounded like the letters in the logo
 const nunito = Nunito({
@@ -46,6 +50,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: '#005852',
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
@@ -54,15 +59,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ur" dir="rtl" className={`${nunito.variable} ${nastaliq.variable} ${naskh.variable}`}>
+    <html lang="ur" dir="rtl" className={`${nunito.variable} ${nastaliq.variable} ${naskh.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Apply the saved language before the first paint, so pages never flash in the wrong language */}
+        <script dangerouslySetInnerHTML={{ __html: LANG_BOOT }} />
+      </head>
       <body className="min-h-screen antialiased">
         <LanguageProvider>
-          <a href="#main" className="skip-link">Skip to content</a>
-          <SiteHeader />
-          <main id="main">
-            {children}
-          </main>
-          <SiteFooter />
+          <div id="zs-app">
+            <SkipLink />
+            <SiteHeader />
+            <main id="main">
+              {children}
+            </main>
+            <SiteFooter />
+            <BottomNav />
+          </div>
           <OfflineStatus />
           <ReminderWatcher />
         </LanguageProvider>

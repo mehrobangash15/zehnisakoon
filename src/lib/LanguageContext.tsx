@@ -52,7 +52,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     applyHtmlAttrs(newLang);
   }, []);
 
-  useEffect(() => { applyHtmlAttrs(lang); }, [lang]);
+  useEffect(() => {
+    applyHtmlAttrs(lang);
+    // The head script hid the page while the saved language loads; show it now that it is applied
+    if (isReady) document.documentElement.classList.remove('zs-lang-pending');
+  }, [lang, isReady]);
 
   const dir = lang === 'en' ? 'ltr' : 'rtl';
   const t = useCallback((key: TranslationKey | string) => translate(key, lang), [lang]);

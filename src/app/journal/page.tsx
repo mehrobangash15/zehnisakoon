@@ -90,7 +90,7 @@ export default function JournalPage() {
           <Icon name="lock" className="w-8 h-8 text-ocean-700 mb-2" />
           <p className="text-gray-700 mb-3">{tr({ ps: 'ستاسو ډایري قلف ده. خپل PIN ولیکئ.', ur: 'آپ کا جرنل لاک ہے۔ اپنا PIN درج کریں۔', en: 'Your journal is locked. Enter your PIN.' })}</p>
           <input type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && tryUnlock()} dir="ltr"
-            aria-label="PIN" className="w-full rounded-2xl border border-[#dcebe2] px-4 py-3 text-lg tracking-widest mb-2" />
+            aria-label={tr({ ps: 'PIN کوډ', ur: 'PIN کوڈ', en: 'PIN' })} className="w-full rounded-2xl border border-[#dcebe2] px-4 py-3 text-lg tracking-widest mb-2" />
           {pinErr && <p role="alert" className="text-red-600 text-sm mb-2">{tr({ ps: 'PIN سم نه دی.', ur: 'PIN درست نہیں۔', en: 'That PIN is not right.' })}</p>}
           <button onClick={tryUnlock} className="w-full bg-calm-600 text-white rounded-2xl py-3 font-bold">{tr({ ps: 'پرانیزئ', ur: 'کھولیں', en: 'Unlock' })}</button>
           {!forgot ? (
@@ -123,7 +123,7 @@ export default function JournalPage() {
                 <>
                   <p className="text-gray-700 mb-2">{tr({ ps: 'لږ تر لږه ۴ عددي PIN وټاکئ. ډایري به کوډ شي. که PIN هېر شي، لیکنې نه شي لوستل کېدای.', ur: 'کم از کم ۴ ہندسوں کا PIN چنیں۔ جرنل انکرپٹ ہو جائے گا۔ PIN بھولنے پر اندراجات پڑھے نہیں جا سکیں گے۔', en: 'Choose a PIN of at least 4 digits. Your journal will be encrypted. If you forget the PIN, the entries cannot be read.' })}</p>
                   <div className="flex gap-2">
-                    <input type="password" inputMode="numeric" autoComplete="new-password" value={newPin} onChange={(e) => setNewPin(e.target.value)} dir="ltr" aria-label="PIN" className="flex-1 rounded-xl border border-[#dcebe2] px-3 py-2" />
+                    <input type="password" inputMode="numeric" autoComplete="new-password" value={newPin} onChange={(e) => setNewPin(e.target.value)} dir="ltr" aria-label={tr({ ps: 'PIN کوډ', ur: 'PIN کوڈ', en: 'PIN' })} className="flex-1 rounded-xl border border-[#dcebe2] px-3 py-2" />
                     <button onClick={turnOnLock} disabled={newPin.length < 4} className={`rounded-xl px-4 py-2 font-bold text-white ${newPin.length < 4 ? 'bg-gray-300' : 'bg-calm-600'}`}>{tr({ ps: 'فعال کړئ', ur: 'آن کریں', en: 'Turn on' })}</button>
                   </div>
                 </>

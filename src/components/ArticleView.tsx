@@ -47,7 +47,7 @@ export default function ArticleView({ id }: { id: string }) {
       {a.refs && a.refs.length > 0 && (
         <div className="mb-6">
           <h2 className="font-bold text-ocean-700 mb-2">{tr({ ps: 'سرچینې', ur: 'حوالہ جات', en: 'Sources' })}</h2>
-          <ul className="text-sm space-y-1" dir="ltr">
+          <ul className="text-sm space-y-1" dir="ltr" lang="en">
             {a.refs.map((r) => (
               <li key={r.url}><a className="underline text-ocean-700" href={r.url} target="_blank" rel="noopener noreferrer">{r.label}</a></li>
             ))}

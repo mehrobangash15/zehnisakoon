@@ -3,6 +3,7 @@
 import { useLanguage } from '@/lib/LanguageContext';
 import { Helpline } from '@/data/helplines';
 import Icon from './Icon';
+import CheckedLine from './CheckedLine';
 
 export default function HelplineCard({ h }: { h: Helpline }) {
   const { tr } = useLanguage();
@@ -24,9 +25,7 @@ export default function HelplineCard({ h }: { h: Helpline }) {
           <span dir="ltr">{h.number}</span>
         </a>
       </div>
-      <p className="text-[11px] text-gray-500 mt-2" dir="ltr">
-        Checked {h.lastChecked} · {h.source.startsWith('http') ? <a className="underline" href={h.source} target="_blank" rel="noopener noreferrer">{new URL(h.source).hostname}</a> : h.source}
-      </p>
+      <CheckedLine date={h.lastChecked} source={typeof h.source === 'string' ? h.source : tr(h.source)} />
     </div>
   );
 }
