@@ -4,7 +4,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { Language } from '@/lib/translations';
 
 export default function LanguageSelector() {
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, tr } = useLanguage();
 
   // Each name is shown in its own script and font
   const languages: { code: Language; label: string; font: string }[] = [
@@ -14,7 +14,7 @@ export default function LanguageSelector() {
   ];
 
   return (
-    <div className="flex gap-2 justify-center" role="group" aria-label="Language">
+    <div className="flex gap-2 justify-center" role="group" aria-label={tr({ ps: 'ژبه', ur: 'زبان', en: 'Language' })}>
       {languages.map((l) => (
         <button
           key={l.code}

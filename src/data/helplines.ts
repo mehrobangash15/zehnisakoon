@@ -14,7 +14,8 @@ export type Helpline = {
   group: 'emergency' | 'talk' | 'women' | 'children' | 'info';
   desc: L;
   hours: L;
-  source: string;
+  /** A URL, or a short description in all three languages */
+  source: string | L;
   lastChecked: string;
 };
 
@@ -37,7 +38,7 @@ export const HELPLINES: Helpline[] = [
     name: { ps: 'پولیس', ur: 'پولیس', en: 'Police' },
     desc: { ps: 'که څوک تاسو ته زیان رسوي یا ګواښ کوي', ur: 'اگر کوئی آپ کو نقصان پہنچا رہا ہو یا دھمکی دے رہا ہو', en: 'If someone is hurting or threatening you' },
     hours: { ps: 'بیړني خدمت', ur: 'ہنگامی سروس', en: 'Emergency service' },
-    source: 'Pakistan police emergency number', lastChecked: '2026-12-14',
+    source: { ps: 'د پاکستان د پولیسو بیړنۍ شمېره', ur: 'پاکستان پولیس کا ہنگامی نمبر', en: 'Pakistan police emergency number' }, lastChecked: '2026-12-14',
   },
   {
     id: 'rozan', group: 'talk', number: '0304-111-1741', dial: '03041111741',

@@ -31,6 +31,22 @@ const SECTIONS: ProseSection[] = [
     },
   },
   {
+    heading: { ps: 'د PIN قلف او کوډ کول', ur: 'PIN لاک اور انکرپشن', en: 'PIN lock and encryption' },
+    body: {
+      ps: 'یوازې شخصي ډایري د PIN سره کوډ کېدای شي (AES-GCM، کیلي له PIN څخه جوړېږي او PIN هېڅ چېرې نه ساتل کیږي). د مزاج یادښتونه، لیکونه او نور شیان کوډ شوي نه دي. لنډ PIN د هغه چا لخوا اټکل کېدای شي چې ستاسو ټیلیفون ولري. که PIN هېر شي، ډایري بېرته نه شي راګرځېدای.',
+      ur: 'صرف ذاتی جرنل PIN سے انکرپٹ ہو سکتا ہے (AES-GCM، چابی PIN سے بنتی ہے اور PIN کہیں محفوظ نہیں ہوتا)۔ موڈ کے اندراجات، خطوط اور باقی چیزیں انکرپٹ نہیں ہیں۔ مختصر PIN کا اندازہ وہ شخص لگا سکتا ہے جس کے پاس آپ کا فون ہو۔ PIN بھولنے پر جرنل واپس نہیں آ سکتا۔',
+      en: 'Only the private journal can be encrypted with a PIN (AES-GCM; the key is made from your PIN and the PIN itself is never stored). Mood entries, letters and other items are not encrypted. A short PIN could be guessed by someone who has your phone. If you forget the PIN, the journal cannot be recovered.',
+    },
+  },
+  {
+    heading: { ps: 'کوربه توب', ur: 'ہوسٹنگ', en: 'Hosting' },
+    body: {
+      ps: 'دا ویب پاڼه په Vercel کوربه ده. لکه د هرې ویب پاڼې په څېر، کوربه د پاڼو د راوړلو لپاره عادي تخنیکي معلومات (لکه IP پته) لنډ وخت لپاره ویني. ستاسو لیکنې، مزاج یا ډایري هېڅکله هلته نه لېږل کیږي. فونټونه هم له همدې ویب پاڼې راځي، نه له بل خدمت څخه.',
+      ur: 'یہ ویب سائٹ Vercel پر ہوسٹ ہے۔ ہر ویب سائٹ کی طرح، ہوسٹ صفحات پہنچانے کے لیے عام تکنیکی معلومات (جیسے IP ایڈریس) تھوڑی دیر کے لیے دیکھتا ہے۔ آپ کی تحریریں، موڈ یا جرنل کبھی وہاں نہیں بھیجے جاتے۔ فونٹس بھی اسی ویب سائٹ سے آتے ہیں، کسی اور سروس سے نہیں۔',
+      en: 'This website is hosted on Vercel. As with any website, the host briefly sees ordinary technical details (such as your IP address) to deliver pages. Your writing, moods or journal are never sent there. Fonts are served from this site too, not from another service.',
+    },
+  },
+  {
     heading: { ps: 'هغه څه چې موږ یې نه کوو', ur: 'ہم کیا نہیں کرتے', en: 'What we do not do' },
     body: {
       ps: '• ستاسو شخصي لیکنې مصنوعي ذهانت (AI) خدماتو ته نه لېږو.\n• ستاسو معلومات له کورنۍ، کارګمارونکي یا بل چا سره نه شریکوو.\n• اعلانونه یا تعقیبونکي نه کاروو.',
@@ -59,7 +75,7 @@ export default function PrivacyPage() {
         <p className="text-gray-600 mb-3">{tr({ ps: 'دا تڼۍ هر هغه څه پاکوي چې ذهني سکون په دې وسیله کې ساتلي.', ur: 'یہ بٹن وہ سب کچھ حذف کر دیتا ہے جو ذہنی سکون نے اس ڈیوائس پر محفوظ کیا ہے۔', en: 'This button removes everything ZehniSakoon has saved on this device.' })}</p>
         <DeleteDataButton />
       </section>
-      <p className="text-xs text-gray-500 mt-4" dir="ltr">Last updated 14 December 2026</p>
+      <p className="text-xs text-gray-500 mt-4">{tr({ ps: 'وروستی تازه کول:', ur: 'آخری تجدید:', en: 'Last updated:' })} <span dir="ltr">2026-12-14</span></p>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/lib/LanguageContext';
 import { loadReminder, saveReminder } from '@/lib/reminders';
@@ -10,6 +10,11 @@ import { readJSON, todayKey, STORAGE_KEYS } from '@/lib/storage';
 export default function ReminderWatcher() {
   const { tr, dir } = useLanguage();
   const [show, setShow] = useState(false);
+
+  // The notification text follows the chosen language (read inside the timer, so it is always current)
+  const body = tr({ ps: 'یوه نرمه یادونه', ur: 'ایک ہلکی یاد دہانی', en: 'A gentle reminder' });
+  const bodyRef = useRef(body);
+  useEffect(() => { bodyRef.current = body; }, [body]);
 
   useEffect(() => {
     function check() {
@@ -25,7 +30,7 @@ export default function ReminderWatcher() {
       saveReminder({ ...p, lastShown: day });
       setShow(true);
       if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-        navigator.serviceWorker?.ready.then((reg) => reg.showNotification('ZehniSakoon', { body: 'A gentle reminder', icon: '/icons/icon-192.png', tag: 'zs-daily' })).catch(() => {});
+        navigator.serviceWorker?.ready.then((reg) => reg.showNotification('ZehniSakoon', { body: bodyRef.current, icon: '/icons/icon-192.png', tag: 'zs-daily' })).catch(() => {});
       }
     }
     check();

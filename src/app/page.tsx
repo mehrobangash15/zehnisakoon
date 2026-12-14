@@ -1,120 +1,217 @@
 'use client';
 
 import Link from 'next/link';
-import { useLanguage, L } from '@/lib/LanguageContext';
-import BrandMark from '@/components/BrandMark';
-import MoodCheckIn from '@/components/MoodCheckIn';
-import SectionTile from '@/components/SectionTile';
-import Icon from '@/components/Icon';
-import { SECTIONS } from '@/data/sections';
-import { FEATURED_TOPICS } from '@/data/featured';
-import { dailyFor, DAILY } from '@/data/daily';
 import { useEffect, useState } from 'react';
+import { useLanguage, L } from '@/lib/LanguageContext';
+import MoodCheckIn from '@/components/MoodCheckIn';
+import Icon from '@/components/Icon';
+import Reveal from '@/components/Reveal';
+import HeroScene from '@/components/home/HeroScene';
+import { dailyFor, DAILY } from '@/data/daily';
+import { articleById, CATEGORY_NAMES } from '@/data/articles';
 
-const TAGLINES: L = {
-  en: 'Your Mind Matters. You Are Not Alone.',
-  ur: 'آپ اہم ہیں۔ آپ کے احساسات اہم ہیں۔',
-  ps: 'ستاسو احساسات مهم دي. تاسو یوازې نه یاست.',
-};
+type Feature = { href: string; icon: string; accent: string; title: L; desc: L; badge?: L };
 
-function dayOfYear() {
-  const now = new Date();
-  return Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
-}
+const FEATURES: Feature[] = [
+  { href: '/mood', icon: 'chart', accent: 'accent-teal', title: { ps: 'د مزاج تعقیب', ur: 'موڈ ٹریکر', en: 'Mood tracking' }, desc: { ps: 'ورځنی حال او ساده ګراف', ur: 'روزانہ حال اور آسان گراف', en: 'Daily check-ins and a simple chart' } },
+  { href: '/screening', icon: 'clipboard', accent: 'accent-sky', title: { ps: 'خپل حال وګورئ', ur: 'اپنا حال جانیں', en: 'Self-reflection check' }, desc: { ps: 'لنډې پوښتنې. تشخیص نه دی.', ur: 'چند سوالات۔ تشخیص نہیں۔', en: 'A few questions. Not a diagnosis.' } },
+  { href: '/games/breathing', icon: 'wind', accent: 'accent-teal', title: { ps: 'ساه ورکول', ur: 'سانس کی مشق', en: 'Breathing' }, desc: { ps: 'له پوکاڼي سره آرامه ساه', ur: 'بلبلے کے ساتھ آرام سے سانس', en: 'Breathe gently with the bubble' } },
+  { href: '/games', icon: 'puzzle', accent: 'accent-green', title: { ps: 'ذهني لوبې', ur: 'ذہنی کھیل', en: 'Mind games' }, desc: { ps: 'آرامې لوبې، هېڅ فشار نشته', ur: 'پرسکون کھیل، کوئی دباؤ نہیں', en: 'Calm games, no pressure' } },
+  { href: '/learn', icon: 'book', accent: 'accent-sand', title: { ps: 'د ذهني روغتیا کتابتون', ur: 'ذہنی صحت لائبریری', en: 'Mental health library' }, desc: { ps: '۴۲ ساده لیکنې، د اورېدو امکان', ur: '۴۲ آسان مضامین، سننے کی سہولت', en: '42 plain-language articles, listen aloud' } },
+  { href: '/healing', icon: 'path', accent: 'accent-plum', title: { ps: 'د رغېدو سفر', ur: 'شفا کا سفر', en: 'Healing journey' }, desc: { ps: 'غم، ډایري او نالېږل شوي لیکونه', ur: 'غم، جرنل اور نہ بھیجے گئے خط', en: 'Grief, journal and unsent letters' } },
+  { href: '/women', icon: 'flower', accent: 'accent-plum', title: { ps: 'د ښځو ښه والی', ur: 'خواتین کی فلاح', en: 'Women’s wellbeing' }, desc: { ps: 'باوري مرسته، د ژر وتلو تڼۍ', ur: 'قابلِ اعتماد مدد، فوری باہر نکلنے کا بٹن', en: 'Trusted help, with a quick-exit button' } },
+  { href: '/youth', icon: 'sparkle', accent: 'accent-sky', title: { ps: 'د ځوانانو ښه والی', ur: 'نوجوانوں کی فلاح', en: 'Youth wellbeing' }, desc: { ps: 'ازموینې، مسلک، ټولنیزې رسنۍ', ur: 'امتحانات، کیریئر، سوشل میڈیا', en: 'Exams, careers, social media' } },
+  { href: '/kp', icon: 'mountain', accent: 'accent-green', title: { ps: 'د خیبر پښتونخوا ملاتړ', ur: 'خیبر پختونخوا کے لیے مدد', en: 'Support for KP' }, desc: { ps: 'کلی، سېلاب، بې ځایه کېدل، غم', ur: 'دیہات، سیلاب، نقل مکانی، غم', en: 'Rural life, floods, displacement, loss' } },
+  { href: '/directory', icon: 'map', accent: 'accent-stone', title: { ps: 'د ولسوالۍ خدمتونه', ur: 'ضلعی سروسز', en: 'Local KP services' }, desc: { ps: 'یوازې تصدیق شوي روغتونونه', ur: 'صرف تصدیق شدہ ہسپتال', en: 'Verified hospitals only' } },
+  { href: '/professional', icon: 'user', accent: 'accent-stone', title: { ps: 'مسلکي مرسته', ur: 'پیشہ ورانہ مدد', en: 'Professional help' }, desc: { ps: 'لا جوړېږي. نور لارې دلته دي.', ur: 'ابھی زیرِ تیاری۔ دیگر راستے یہاں۔', en: 'Still in development. Other routes here.' }, badge: { ps: 'جوړېږي', ur: 'زیرِ تیاری', en: 'In development' } },
+  { href: '/crisis', icon: 'phone', accent: 'accent-clay', title: { ps: 'بیړنۍ مرسته', ur: 'ہنگامی مدد', en: 'Emergency help' }, desc: { ps: 'تصدیق شوې شمېرې، همدا اوس', ur: 'تصدیق شدہ نمبر، ابھی', en: 'Checked numbers, right now' } },
+];
+
+const READS = ['everyday-stress', 'healthy-sleep', 'understanding-grief'];
 
 export default function Home() {
-  const { tr, dir, lang } = useLanguage();
-  // Pick the featured topic after mount so the static HTML and the phone agree
-  const [day, setDay] = useState(0);
-  useEffect(() => setDay(dayOfYear()), []);
-  const featured = FEATURED_TOPICS[day % FEATURED_TOPICS.length];
+  const { tr, dir } = useLanguage();
   const [todayAct, setTodayAct] = useState(DAILY[0]);
   useEffect(() => setTodayAct(dailyFor()), []);
+  const reads = READS.map(articleById).filter(Boolean);
 
   return (
-    <div className="max-w-3xl mx-auto px-5 py-6" dir={dir}>
-      {/* Welcome */}
-      <section className="rounded-3xl bg-white border border-[#dcebe2] p-6 mb-5 animate-fade-in">
-        <div className="flex items-center gap-4 mb-4">
-          <BrandMark className="w-16 h-16 flex-shrink-0" />
-          <div>
-            <p lang="ur" className="brand-urdu text-3xl text-ocean-700">ذہنی سکون</p>
-            <p lang="en" className="brand-latin text-xl font-extrabold text-calm-600">ZehniSakoon</p>
+    <div dir={dir}>
+      {/* ===== Hero ===== */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-5 pt-5 sm:pt-8">
+        <div className="relative overflow-hidden rounded-[2rem] bg-white border border-[#e3ebe5] shadow-[var(--zs-shadow-sm)] grid md:grid-cols-2">
+          <div className="relative h-44 sm:h-56 md:h-auto md:order-2">
+            <HeroScene className="absolute inset-0 w-full h-full" />
+          </div>
+          <div className="p-6 sm:p-8 md:py-12 hero-rise">
+            <p className="eyebrow"><Icon name="heart" className="w-4 h-4" />{tr({ ps: 'وړیا، خصوصي، ستاسو په ژبه', ur: 'مفت، نجی، آپ کی زبان میں', en: 'Free, private, in your language' })}</p>
+            <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold text-ocean-700 leading-tight">
+              {tr({ ps: 'ستاسو ذهن مهم دی. تاسو یوازې نه یاست.', ur: 'آپ کا ذہن اہم ہے۔ آپ اکیلے نہیں ہیں۔', en: 'Your mind matters. You are not alone.' })}
+            </h1>
+            <p className="mt-3 text-gray-600 leading-relaxed">
+              {tr({
+                ps: 'ذهني سکون د خیبر پښتونخوا د خلکو لپاره وړیا ځای دی: خپل احساسات وپېژنئ، ورځنۍ اندېښنه کمه کړئ او د اړتیا پر وخت مرسته ومومئ. نوم لیکنې ته اړتیا نشته.',
+                ur: 'ذہنی سکون خیبر پختونخوا کے لوگوں کے لیے ایک مفت جگہ ہے: اپنے احساسات سمجھیں، روزمرہ کا دباؤ کم کریں اور ضرورت پڑنے پر مدد تلاش کریں۔ رجسٹریشن کی ضرورت نہیں۔',
+                en: 'ZehniSakoon is a free space for the people of Khyber Pakhtunkhwa to understand their feelings, ease everyday stress and find help when it is needed. No sign-up needed.',
+              })}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href="#checkin" className="btn btn-primary"><Icon name="smile" className="w-5 h-5" />{tr({ ps: 'نن څنګه یاست؟', ur: 'آج کیسا محسوس ہو رہا ہے؟', en: 'How are you today?' })}</a>
+              <Link href="/games/breathing" className="btn btn-soft"><Icon name="wind" className="w-5 h-5" />{tr({ ps: 'دوه دقیقې ساه', ur: 'دو منٹ سانس', en: 'Breathe for 2 minutes' })}</Link>
+            </div>
+            <ul className="mt-5 flex flex-wrap gap-2 text-xs font-bold text-ocean-700">
+              {[
+                { icon: 'heart', t: { ps: 'تل وړیا', ur: 'ہمیشہ مفت', en: 'Always free' } },
+                { icon: 'lock', t: { ps: 'معلومات ستاسو په ټیلیفون کې', ur: 'معلومات آپ کے فون پر', en: 'Data stays on your phone' } },
+                { icon: 'wifiOff', t: { ps: 'له لومړي ځل وروسته آفلاین', ur: 'پہلی بار کے بعد آف لائن', en: 'Works offline after first visit' } },
+              ].map((c) => (
+                <li key={c.icon} className="inline-flex items-center gap-1.5 rounded-full bg-ocean-50 px-3 py-1.5"><Icon name={c.icon} className="w-3.5 h-3.5" />{tr(c.t)}</li>
+              ))}
+            </ul>
           </div>
         </div>
-        <h1 className="text-2xl font-bold text-ocean-700 mb-2">{tr(TAGLINES)}</h1>
-        {lang !== 'en' && <p lang="en" dir="ltr" className="text-sm text-gray-500 mb-2">{TAGLINES.en}</p>}
-        <p className="text-gray-600 leading-relaxed">
-          {tr({
-            ps: 'ښه راغلاست. ذهني سکون د خیبر پښتونخوا د خلکو لپاره وړیا ځای دی، چې خپل احساسات وپېژنئ، ورځنۍ اندېښنې کمې کړئ او اړینه مرسته ومومئ. په پښتو، اردو او انګرېزي. نوم لیکنې ته اړتیا نشته.',
-            ur: 'خوش آمدید۔ ذہنی سکون خیبر پختونخوا کے لوگوں کے لیے ایک مفت جگہ ہے جہاں آپ اپنے احساسات سمجھ سکتے ہیں، روزمرہ کا دباؤ کم کر سکتے ہیں اور ضرورت پڑنے پر مدد تلاش کر سکتے ہیں۔ پشتو، اردو اور انگریزی میں۔ رجسٹریشن کی ضرورت نہیں۔',
-            en: 'Welcome. ZehniSakoon is a free space for the people of Khyber Pakhtunkhwa to understand their feelings, ease everyday stress and find help when it is needed. In Pashto, Urdu and English. No sign-up needed.',
-          })}
-        </p>
       </section>
 
-      {/* Mood check-in */}
-      <div className="mb-5"><MoodCheckIn /></div>
-
-      {/* Today's activity */}
-      <Link href="/daily" className="block rounded-3xl bg-calm-50 border border-calm-200 p-5 mb-5 hover:border-calm-300">
-        <div className="flex items-center gap-2 text-calm-700 text-sm font-bold mb-1">
-          <Icon name="sun" className="w-5 h-5" />
-          {tr({ ps: 'نن پنځه دقیقې د ځان لپاره', ur: 'آج کے پانچ منٹ اپنے لیے', en: 'Five minutes for yourself today' })}
+      <div className="max-w-5xl mx-auto px-4 sm:px-5">
+        {/* ===== Check-in + today ===== */}
+        <div className="grid md:grid-cols-5 gap-4 mt-5">
+          <Reveal className="md:col-span-3 scroll-mt-24" id="checkin"><MoodCheckIn /></Reveal>
+          <Reveal className="md:col-span-2" delay={80}>
+            <Link href="/daily" className="group lift block h-full rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-calm-50 to-[#f5ecd9] border border-calm-100">
+              <span className="eyebrow"><Icon name="sun" className="w-4 h-4" />{tr({ ps: 'نن پنځه دقیقې د ځان لپاره', ur: 'آج کے پانچ منٹ اپنے لیے', en: 'Five minutes for yourself' })}</span>
+              <p className="mt-2 font-extrabold text-ocean-700 text-xl">{tr(todayAct.title)}</p>
+              <p className="mt-1 text-sm text-gray-600 line-clamp-3">{tr(todayAct.how)}</p>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-calm-700">
+                {tr({ ps: 'پیل کړئ', ur: 'شروع کریں', en: 'Start' })}
+                <Arrow />
+              </span>
+            </Link>
+          </Reveal>
         </div>
-        <p className="font-bold text-ocean-700 text-lg">{tr(todayAct.title)}</p>
-        <p className="text-sm text-gray-600 line-clamp-2">{tr(todayAct.how)}</p>
-      </Link>
 
-      {/* Six sections */}
-      <h2 className="text-lg font-bold text-ocean-700 mb-3">
-        {tr({ ps: 'تاسو څه ته اړتیا لرئ؟', ur: 'آپ کو کیا چاہیے؟', en: 'What would help you today?' })}
-      </h2>
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        {SECTIONS.map((s) => <SectionTile key={s.id} item={s} compact />)}
-      </div>
-
-      {/* Calming recommendation + featured learning */}
-      <div className="grid sm:grid-cols-2 gap-3 mb-6">
-        <Link href="/games/breathing" className="glass-card rounded-3xl p-5 block hover:border-calm-300">
-          <div className="flex items-center gap-2 text-calm-600 text-sm font-bold mb-1">
-            <Icon name="wind" className="w-5 h-5" />
-            {tr({ ps: 'اوس د آرامۍ لپاره', ur: 'ابھی سکون کے لیے', en: 'Calm down now' })}
-          </div>
-          <p className="font-bold text-ocean-700 mb-1">{tr({ ps: 'دوه دقیقې ارامه ساه', ur: 'دو منٹ آرام سے سانس', en: 'Two minutes of easy breathing' })}</p>
-          <p className="text-sm text-gray-500">{tr({ ps: 'د پوکاڼي سره ساه واخلئ او پرېږدئ. هر وخت درېدلی شئ.', ur: 'بلبلے کے ساتھ سانس لیں اور چھوڑیں۔ جب چاہیں رک سکتے ہیں۔', en: 'Breathe with the bubble. Stop any time.' })}</p>
-        </Link>
-        <Link href={`/library#${featured.id}`} className="glass-card rounded-3xl p-5 block hover:border-calm-300">
-          <div className="flex items-center gap-2 text-calm-600 text-sm font-bold mb-1">
-            <Icon name="book" className="w-5 h-5" />
-            {tr({ ps: 'د نن ورځې لوست', ur: 'آج کا مضمون', en: 'Today’s read' })}
-          </div>
-          <p className="font-bold text-ocean-700 mb-1">{tr(featured.title)}</p>
-          <p className="text-sm text-gray-500">{tr(featured.desc)}</p>
-        </Link>
-      </div>
-
-      {/* Local support + emergency */}
-      <section className="rounded-3xl bg-red-50 border border-red-100 p-5">
-        <h2 className="font-bold text-red-500 text-lg mb-1">
-          {tr({ ps: 'که همدا اوس په خطر کې یاست', ur: 'اگر آپ ابھی خطرے میں ہیں', en: 'If you are in danger right now' })}
-        </h2>
-        <p className="text-red-700 text-sm leading-relaxed mb-3">
-          {tr({
-            ps: 'ریسکیو ۱۱۲۲ ته زنګ ووهئ یا نږدې روغتون ته لاړ شئ. له یو باوري کس ته ووایاست چې له تاسو سره پاتې شي.',
-            ur: 'ریسکیو ۱۱۲۲ پر کال کریں یا قریبی ہسپتال جائیں۔ کسی قابلِ اعتماد شخص کو بتائیں کہ آپ کے ساتھ رہے۔',
-            en: 'Call Rescue 1122 or go to the nearest hospital. Ask someone you trust to stay with you.',
-          })}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <a href="tel:1122" className="inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white rounded-2xl px-5 py-2.5 font-bold">
-            <Icon name="phone" className="w-5 h-5" /> <span dir="ltr">1122</span>
-          </a>
-          <Link href="/crisis" className="inline-flex items-center gap-2 bg-white border border-red-200 text-red-600 rounded-2xl px-5 py-2.5 font-bold">
-            {tr({ ps: 'نور شمېرې او لارښوونه', ur: 'مزید نمبر اور رہنمائی', en: 'More numbers and guidance' })}
+        {/* ===== Featured breathing ===== */}
+        <Reveal className="mt-4">
+          <Link href="/games/breathing" className="group lift flex items-center gap-5 rounded-3xl p-5 sm:p-6 bg-ocean-700 text-white overflow-hidden relative">
+            <span className="relative flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center" aria-hidden="true">
+              <span className="absolute inset-0 rounded-full bg-white/10" />
+              <span className="mini-breathe absolute inset-2 rounded-full bg-gradient-to-br from-ocean-200 to-calm-300 opacity-90" />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="text-xs font-extrabold text-calm-200">{tr({ ps: 'اوس د آرامۍ لپاره', ur: 'ابھی سکون کے لیے', en: 'Calm down now' })}</span>
+              <span className="block text-xl font-extrabold mt-0.5">{tr({ ps: 'له پوکاڼي سره ساه واخلئ', ur: 'بلبلے کے ساتھ سانس لیں', en: 'Breathe with the bubble' })}</span>
+              <span className="block text-sm text-ocean-100 mt-1">{tr({ ps: 'ساه په زور مه نیسئ. هر وخت درېدلی شئ.', ur: 'سانس زبردستی نہ روکیں۔ جب چاہیں رک سکتے ہیں۔', en: 'Never force or hold your breath. Stop any time.' })}</span>
+            </span>
+            <Arrow className="text-white/80" />
           </Link>
-        </div>
-      </section>
+        </Reveal>
+
+        {/* ===== All features ===== */}
+        <section className="mt-12" aria-labelledby="features-title">
+          <Reveal>
+            <p className="eyebrow"><Icon name="sparkle" className="w-4 h-4" />{tr({ ps: 'هر څه په یوه آرام ځای کې', ur: 'سب کچھ ایک پرسکون جگہ پر', en: 'Everything in one calm place' })}</p>
+            <h2 id="features-title" className="text-2xl font-extrabold text-ocean-700 mt-1 mb-5">{tr({ ps: 'تاسو څه ته اړتیا لرئ؟', ur: 'آپ کو کیا چاہیے؟', en: 'What would help you today?' })}</h2>
+          </Reveal>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {FEATURES.map((f, i) => (
+              <Reveal key={f.href} delay={(i % 4) * 60}>
+                <Link href={f.href} className={`group lift block h-full rounded-3xl border p-4 ${f.accent === 'accent-clay' ? 'bg-red-50 border-red-100' : 'bg-white border-[#e3ebe5]'}`}>
+                  <span className={`chip w-11 h-11 ${f.accent}`}><Icon name={f.icon} className="w-[22px] h-[22px]" /></span>
+                  <h3 className={`mt-3 font-extrabold ${f.accent === 'accent-clay' ? 'text-red-600' : 'text-ocean-700'}`}>{tr(f.title)}</h3>
+                  <p className="text-sm text-gray-600 leading-snug mt-0.5">{tr(f.desc)}</p>
+                  {f.badge && <span className="mt-2 inline-block rounded-full bg-sunset-100 text-[11px] px-2 py-0.5 text-gray-600 font-bold">{tr(f.badge)}</span>}
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* ===== Learning ===== */}
+        <section className="mt-12" aria-labelledby="learn-title">
+          <Reveal className="flex items-end justify-between gap-3 mb-5">
+            <div>
+              <p className="eyebrow"><Icon name="book" className="w-4 h-4" />{tr({ ps: 'زده کړه', ur: 'سیکھیں', en: 'Learn' })}</p>
+              <h2 id="learn-title" className="text-2xl font-extrabold text-ocean-700 mt-1">{tr({ ps: 'په ساده ژبه ذهني روغتیا', ur: 'آسان زبان میں ذہنی صحت', en: 'Mental health, explained simply' })}</h2>
+            </div>
+            <Link href="/learn/topics" className="text-sm font-bold text-calm-700 underline underline-offset-4 inline-flex items-center flex-shrink-0">{tr({ ps: 'ټول موضوعات', ur: 'تمام موضوعات', en: 'All topics' })}</Link>
+          </Reveal>
+          <div className="grid sm:grid-cols-3 gap-3">
+            {reads.map((a, i) => (
+              <Reveal key={a!.id} delay={i * 80}>
+                <Link href={`/learn/${a!.id}`} className="group lift glass-card block h-full rounded-3xl p-5">
+                  <span className="text-xs font-extrabold text-calm-700">{tr(CATEGORY_NAMES[a!.cat])}</span>
+                  <h3 className="mt-1 font-extrabold text-ocean-700 text-lg">{tr(a!.title)}</h3>
+                  <p className="mt-1 text-sm text-gray-600 line-clamp-3">{tr(a!.summary)}</p>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* ===== Privacy + free ===== */}
+        <section className="mt-12 grid md:grid-cols-2 gap-3">
+          <Reveal>
+            <div className="h-full rounded-3xl p-6 bg-white border border-[#e3ebe5]">
+              <span className="chip w-11 h-11 accent-teal"><Icon name="shield" className="w-[22px] h-[22px]" /></span>
+              <h2 className="mt-3 text-xl font-extrabold text-ocean-700">{tr({ ps: 'ستاسو معلومات ستاسو دي', ur: 'آپ کی معلومات آپ کی ہیں', en: 'Your information stays yours' })}</h2>
+              <p className="mt-2 text-sm text-gray-600 leading-relaxed">
+                {tr({
+                  ps: 'ستاسو مزاج، ډایري او لیکونه یوازې په همدې براوزر کې ساتل کیږي. هېڅ سرور، اعلان یا تعقیب نشته. ډایري د PIN سره کوډ کېدای شي. که ټیلیفون له نورو سره شریک وي، هغوی یې لیدلی شي.',
+                  ur: 'آپ کا موڈ، جرنل اور خطوط صرف اسی براؤزر میں رہتے ہیں۔ کوئی سرور، اشتہار یا ٹریکنگ نہیں۔ جرنل PIN سے انکرپٹ ہو سکتا ہے۔ اگر فون دوسروں کے ساتھ شیئر ہے تو وہ اسے دیکھ سکتے ہیں۔',
+                  en: 'Your mood, journal and letters stay in this browser only. No server, no ads, no tracking. The journal can be encrypted with a PIN. If others share this phone, they may be able to see it.',
+                })}
+              </p>
+              <Link href="/privacy" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-calm-700 underline underline-offset-4">{tr({ ps: 'د محرمیت پالیسي', ur: 'رازداری کی پالیسی', en: 'Privacy policy' })}</Link>
+            </div>
+          </Reveal>
+          <Reveal delay={80}>
+            <div className="h-full rounded-3xl p-6 bg-white border border-[#e3ebe5]">
+              <span className="chip w-11 h-11 accent-green"><Icon name="heart" className="w-[22px] h-[22px]" /></span>
+              <h2 className="mt-3 text-xl font-extrabold text-ocean-700">{tr({ ps: 'د ټولو لپاره وړیا', ur: 'سب کے لیے مفت', en: 'Free for everyone' })}</h2>
+              <p className="mt-2 text-sm text-gray-600 leading-relaxed">
+                {tr({
+                  ps: 'هېڅ فیس، ګډون یا پټ لګښت نشته. په پښتو، اردو او انګرېزي. په ارزانه ټیلیفونونو او کمزوري انټرنیټ کې هم کار کوي.',
+                  ur: 'کوئی فیس، سبسکرپشن یا چھپا خرچ نہیں۔ پشتو، اردو اور انگریزی میں۔ سستے فون اور کمزور انٹرنیٹ پر بھی چلتا ہے۔',
+                  en: 'No fees, subscriptions or hidden costs. In Pashto, Urdu and English. Built for low-cost phones and slow internet.',
+                })}
+              </p>
+              <Link href="/about" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-calm-700 underline underline-offset-4">{tr({ ps: 'زموږ په اړه', ur: 'ہمارے بارے میں', en: 'About ZehniSakoon' })}</Link>
+            </div>
+          </Reveal>
+        </section>
+
+        {/* ===== Emergency ===== */}
+        <Reveal as="section" className="mt-12 rounded-3xl bg-red-50 border border-red-100 p-6 sm:p-7">
+          <div className="flex items-start gap-4">
+            <span className="chip w-12 h-12 bg-white text-red-500 flex-shrink-0"><Icon name="phone" className="w-6 h-6" /></span>
+            <div className="flex-1">
+              <h2 className="font-extrabold text-red-600 text-xl">{tr({ ps: 'که همدا اوس په خطر کې یاست', ur: 'اگر آپ ابھی خطرے میں ہیں', en: 'If you are in danger right now' })}</h2>
+              <p className="text-red-700 text-sm leading-relaxed mt-1">
+                {tr({
+                  ps: 'ریسکیو ۱۱۲۲ ته زنګ ووهئ یا نږدې روغتون ته لاړ شئ. له یو باوري کس ته ووایاست چې له تاسو سره پاتې شي.',
+                  ur: 'ریسکیو ۱۱۲۲ پر کال کریں یا قریبی ہسپتال جائیں۔ کسی قابلِ اعتماد شخص کو بتائیں کہ آپ کے ساتھ رہے۔',
+                  en: 'Call Rescue 1122 or go to the nearest hospital. Ask someone you trust to stay with you.',
+                })}
+              </p>
+              <div className="flex flex-wrap gap-2 mt-4">
+                <a href="tel:1122" className="btn bg-red-500 hover:bg-red-600 text-white">
+                  <Icon name="phone" className="w-5 h-5" /> <span dir="ltr">1122</span>
+                </a>
+                <Link href="/crisis" className="btn bg-white border border-red-200 text-red-600">
+                  {tr({ ps: 'نورې شمېرې او لارښوونه', ur: 'مزید نمبر اور رہنمائی', en: 'More numbers and guidance' })}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
     </div>
+  );
+}
+
+function Arrow({ className = '' }: { className?: string }) {
+  return (
+    <svg className={`nudge w-5 h-5 flex-shrink-0 rtl:rotate-180 ${className}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+    </svg>
   );
 }

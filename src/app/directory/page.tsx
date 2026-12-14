@@ -4,16 +4,13 @@ import { useEffect, useState } from 'react';
 import { useLanguage } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 import Icon from '@/components/Icon';
+import CheckedLine from '@/components/CheckedLine';
 import { DISTRICTS, SERVICES, servicesIn } from '@/data/directory';
 import { readJSON, writeJSON } from '@/lib/storage';
 
 // No location permission: the person picks their district by hand.
 // The choice is remembered on this device only.
 const KEY = 'zs-district';
-
-function isOld(date: string) {
-  return Date.now() - new Date(date).getTime() > 365 * 24 * 3600 * 1000;
-}
 
 export default function DirectoryPage() {
   const { tr, dir } = useLanguage();
@@ -72,10 +69,7 @@ export default function DirectoryPage() {
             ) : (
               <p className="text-xs text-gray-500 mt-2">{tr({ ps: 'د ټیلیفون شمېره نه ده خپره شوې. مستقیم روغتون ته لاړ شئ.', ur: 'فون نمبر شائع نہیں ہوا۔ براہِ راست ہسپتال جائیں۔', en: 'No phone number published. Visit the hospital directly.' })}</p>
             )}
-            <p className={`text-[11px] mt-2 ${isOld(s.lastChecked) ? 'text-red-500' : 'text-gray-500'}`} dir="ltr">
-              Checked {s.lastChecked}{isOld(s.lastChecked) ? ' (over a year ago, may be out of date)' : ''} ·{' '}
-              <a className="underline" href={s.source} target="_blank" rel="noopener noreferrer">{new URL(s.source).hostname}</a>
-            </p>
+            <CheckedLine date={s.lastChecked} source={s.source} warnIfOld />
           </div>
         ))}
       </div>

@@ -38,7 +38,8 @@ export type GardenState = {
 const GARDEN_KEY = 'zs-garden';
 
 export function loadGarden(): GardenState {
-  return readJSON<GardenState>(GARDEN_KEY, { drops: 1, watered: 0, earned: {} });
+  // A new garden starts empty: every drop comes from something the user really did
+  return readJSON<GardenState>(GARDEN_KEY, { drops: 0, watered: 0, earned: {} });
 }
 
 export function saveGarden(g: GardenState) {
@@ -63,5 +64,12 @@ export function waterGarden(): GardenState {
     g.watered += 1;
     saveGarden(g);
   }
+  return g;
+}
+
+/** Start the garden again from nothing (the activity log is kept). */
+export function resetGarden(): GardenState {
+  const g = { drops: 0, watered: 0, earned: loadGarden().earned };
+  saveGarden(g);
   return g;
 }

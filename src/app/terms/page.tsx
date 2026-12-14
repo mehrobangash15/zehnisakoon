@@ -48,12 +48,12 @@ const SECTIONS: ProseSection[] = [
 ];
 
 export default function TermsPage() {
-  const { dir } = useLanguage();
+  const { dir, tr } = useLanguage();
   return (
     <div className="max-w-3xl mx-auto px-5 py-6" dir={dir}>
       <PageHeader title={{ ps: 'د کارونې شرطونه', ur: 'استعمال کی شرائط', en: 'Terms of use' }} />
       <Prose sections={SECTIONS} />
-      <p className="text-xs text-gray-500 mt-4" dir="ltr">Last updated 14 December 2026</p>
+      <p className="text-xs text-gray-500 mt-4">{tr({ ps: 'وروستی تازه کول:', ur: 'آخری تجدید:', en: 'Last updated:' })} <span dir="ltr">2026-12-14</span></p>
     </div>
   );
 }

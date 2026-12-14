@@ -30,7 +30,7 @@ export default function ResearchPage() {
               <article key={s.url} className="glass-card rounded-2xl p-5">
                 <h3 className="text-lg font-bold text-gray-800 mb-2">{tr(s.title)}</h3>
                 <p className="text-gray-600 leading-relaxed mb-3">{tr(s.summary)}</p>
-                <a href={s.url} target="_blank" rel="noopener noreferrer" dir="ltr" className="text-sm text-calm-600 underline underline-offset-4 break-words">
+                <a href={s.url} target="_blank" rel="noopener noreferrer" dir="ltr" lang="en" className="text-sm text-calm-600 underline underline-offset-4 break-words">
                   {s.citation}
                 </a>
               </article>

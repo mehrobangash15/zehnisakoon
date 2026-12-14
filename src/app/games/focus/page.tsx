@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLanguage } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 import Choice from '@/components/games/Choice';
@@ -83,7 +83,7 @@ function Differences({ level, onWin }: { level: Level; onWin: () => void }) {
         const it = items[i];
         const isFound = found.includes(base.id);
         return (
-          <g key={base.id} onClick={() => tapItem(base.id)} style={{ cursor: 'pointer' }}>
+          <g key={base.id} onClick={() => tapItem(base.id)} style={{ cursor: 'pointer' }} data-testid="diff-spot" data-diff={diffs.includes(base.id) ? '1' : '0'}>
             <circle cx={base.x} cy={base.y} r={15} fill="transparent" />
             {it && <ItemShape it={it} />}
             {isFound && <circle cx={base.x} cy={base.y} r={15} fill="none" stroke="#0a7f45" strokeWidth={3} />}
@@ -106,7 +106,7 @@ function Differences({ level, onWin }: { level: Level; onWin: () => void }) {
 
 /* ---------- Find the object ---------- */
 
-const SYMBOLS = ['🌼', '🍎', '🐟', '⭐', '🍃', '🦋', '🌙', '🐐', '🫖', '🔔', '🪁', '🍇'];
+const SYMBOLS = ['🌼', '🍎', '🐟', '⭐', '🪶', '🦋', '🌙', '🐐', '🫖', '🔔', '🪁', '🍇'];
 
 function FindObject({ level, onWin }: { level: Level; onWin: () => void }) {
   const { tr } = useLanguage();
@@ -117,17 +117,20 @@ function FindObject({ level, onWin }: { level: Level; onWin: () => void }) {
   const [target, setTarget] = useState('');
   const [wrong, setWrong] = useState(-1);
 
-  useEffect(() => {
+  // A new board is made in the same step as the round changes, so a quick
+  // second tap can never count twice on the old board
+  const newBoard = useCallback(() => {
     const t = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
     const others = SYMBOLS.filter((s) => s !== t);
     setTarget(t);
     setGrid(shuffle([t, ...Array.from({ length: cells - 1 }, () => others[Math.floor(Math.random() * others.length)])]));
-  }, [round, cells]);
+  }, [cells]);
+  useEffect(() => { newBoard(); }, [newBoard]);
 
   function tap(i: number) {
     if (grid[i] === target) {
       if (round + 1 >= rounds) onWin();
-      else setRound(round + 1);
+      else { setRound(round + 1); newBoard(); }
     } else {
       setWrong(i);
       setTimeout(() => setWrong(-1), 600);
@@ -136,10 +139,10 @@ function FindObject({ level, onWin }: { level: Level; onWin: () => void }) {
 
   return (
     <div>
-      <p className="text-gray-700 mb-3">{tr({ ps: 'دا شی ومومئ:', ur: 'یہ چیز تلاش کریں:', en: 'Find this:' })} <span className="text-3xl align-middle">{target}</span> <span className="text-sm text-gray-500">({round + 1}/{rounds})</span></p>
+      <p className="text-gray-700 mb-3">{tr({ ps: 'دا شی ومومئ:', ur: 'یہ چیز تلاش کریں:', en: 'Find this:' })} <span className="text-3xl align-middle" data-testid="find-target">{target}</span> <span className="text-sm text-gray-500">({round + 1}/{rounds})</span></p>
       <div className={`grid gap-2 ${cells > 20 ? 'grid-cols-6' : cells > 12 ? 'grid-cols-5' : 'grid-cols-4'}`}>
         {grid.map((s, i) => (
-          <button key={`${round}-${i}`} onClick={() => tap(i)} className={`aspect-square text-2xl sm:text-3xl rounded-xl border ${wrong === i ? 'bg-sunset-100 border-sunset-300' : 'bg-white border-[#dcebe2]'}`} aria-label={s}>{s}</button>
+          <button key={`${round}-${i}`} data-testid="find-cell" data-s={s} onClick={() => tap(i)} className={`aspect-square text-2xl sm:text-3xl rounded-xl border ${wrong === i ? 'bg-sunset-100 border-sunset-300' : 'bg-white border-[#dcebe2]'}`} aria-label={s}>{s}</button>
         ))}
       </div>
     </div>
@@ -157,15 +160,18 @@ function OddOneOut({ level, onWin }: { level: Level; onWin: () => void }) {
   const n = [9, 16, 25][level - 1];
   const delta = [18, 12, 8][level - 1] - Math.min(round, 4);
 
-  useEffect(() => {
+  const newBoard = useCallback(() => {
     setHue(Math.floor(Math.random() * 360));
     setOdd(Math.floor(Math.random() * n));
-  }, [round, n]);
+  }, [n]);
+  useEffect(() => { newBoard(); }, [newBoard]);
 
+  const [missed, setMissed] = useState(false);
   function tap(i: number) {
-    if (i !== odd) return;
+    if (i !== odd) { setMissed(true); setTimeout(() => setMissed(false), 900); return; }
+    setMissed(false);
     if (round + 1 >= rounds) onWin();
-    else setRound(round + 1);
+    else { setRound(round + 1); newBoard(); }
   }
 
   return (
@@ -173,10 +179,14 @@ function OddOneOut({ level, onWin }: { level: Level; onWin: () => void }) {
       <p className="text-gray-700 mb-3">{tr({ ps: 'هغه دایره ومومئ چې رنګ یې لږ توپیر لري.', ur: 'وہ دائرہ تلاش کریں جس کا رنگ تھوڑا مختلف ہے۔', en: 'Find the circle whose colour is slightly different.' })} <span className="text-sm text-gray-500">({round + 1}/{rounds})</span></p>
       <div className="grid gap-2 max-w-sm" style={{ gridTemplateColumns: `repeat(${Math.sqrt(n)}, 1fr)` }}>
         {Array.from({ length: n }, (_, i) => (
-          <button key={i} onClick={() => tap(i)} className="aspect-square rounded-full min-h-0" aria-label={`${i + 1}`}
+          <button key={i} data-testid="odd-cell" data-odd={i === odd ? '1' : '0'} onClick={() => tap(i)} className="aspect-square rounded-full min-h-0" aria-label={`${i + 1}`}
             style={{ background: `hsl(${hue} 55% ${i === odd ? 60 + delta / 2 : 60}%)` }} />
         ))}
       </div>
+      <p className="mt-3 text-ocean-700 font-bold" aria-live="polite">
+        {round + 1} / {rounds}
+        {missed && <span className="text-gray-500 font-normal ms-2">{tr({ ps: 'دا نه، بیا هڅه وکړئ', ur: 'یہ نہیں، پھر کوشش کریں', en: 'Not that one, try again' })}</span>}
+      </p>
     </div>
   );
 }
@@ -209,10 +219,10 @@ export default function FocusChallenge() {
             { value: 3, label: tr({ ps: 'ګرانه', ur: 'مشکل', en: 'Harder' }) },
           ]} />
           <p className="text-sm text-gray-500 mb-4">{tr({ ps: 'لنډه لوبه، شاوخوا یوه دوه دقیقې. هېڅ ساعت نشته.', ur: 'مختصر کھیل، تقریباً ایک دو منٹ۔ کوئی گھڑی نہیں۔', en: 'A short game, about a minute or two. No clock.' })}</p>
-          <button onClick={() => { setWon(false); setPlaying((p) => p + 1); }} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}</button>
+          <button data-testid="focus-start" onClick={() => { setWon(false); setPlaying((p) => p + 1); }} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}</button>
         </div>
       ) : won ? (
-        <div className="glass-card rounded-3xl p-6 text-center" role="status">
+        <div className="glass-card rounded-3xl p-6 text-center pop-in" role="status" data-testid="focus-won">
           <p className="text-2xl font-bold text-ocean-700 mb-2">{tr({ ps: 'ډېر ښه تمرکز!', ur: 'زبردست توجہ!', en: 'Great focus!' })}</p>
           <p className="text-gray-600 mb-4">{tr({ ps: 'ستاسو باغ ته یو څاڅکی اوبه ورزیاتې شوې.', ur: 'آپ کے باغ کے لیے پانی کا ایک قطرہ مل گیا۔', en: 'Your garden earned a water drop.' })}</p>
           <div className="flex justify-center gap-2">

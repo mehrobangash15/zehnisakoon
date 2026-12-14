@@ -5,6 +5,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 import MoodFace from '@/components/MoodFace';
 import Icon from '@/components/Icon';
+import { MOOD_LABELS } from '@/components/MoodCheckIn';
 import { newId } from '@/lib/storage';
 import { logActivity } from '@/lib/activity';
 import {
@@ -70,6 +71,16 @@ export default function JournalPage() {
     setNewPin(''); setShowLock(false);
   }
 
+  /** Forget the key and the decrypted entries; the PIN is needed again. */
+  function lockNow() {
+    setK(null); setEntries([]); setShowLock(false); setView('locked');
+  }
+
+  /** Changing the PIN: decrypt with the old one (already unlocked), then encrypt with a new one. */
+  function changePin() {
+    disableLock(entries); setK(null); setNewPin('');
+  }
+
   function turnOffLock() {
     disableLock(entries); setK(null); setShowLock(false);
   }
@@ -89,10 +100,10 @@ export default function JournalPage() {
         <div className="glass-card rounded-3xl p-6 max-w-sm">
           <Icon name="lock" className="w-8 h-8 text-ocean-700 mb-2" />
           <p className="text-gray-700 mb-3">{tr({ ps: 'ستاسو ډایري قلف ده. خپل PIN ولیکئ.', ur: 'آپ کا جرنل لاک ہے۔ اپنا PIN درج کریں۔', en: 'Your journal is locked. Enter your PIN.' })}</p>
-          <input type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && tryUnlock()} dir="ltr"
-            aria-label="PIN" className="w-full rounded-2xl border border-[#dcebe2] px-4 py-3 text-lg tracking-widest mb-2" />
+          <input data-testid="journal-pin" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && tryUnlock()} dir="ltr"
+            aria-label={tr({ ps: 'PIN کوډ', ur: 'PIN کوڈ', en: 'PIN' })} className="w-full rounded-2xl border border-[#dcebe2] px-4 py-3 text-lg tracking-widest mb-2" />
           {pinErr && <p role="alert" className="text-red-600 text-sm mb-2">{tr({ ps: 'PIN سم نه دی.', ur: 'PIN درست نہیں۔', en: 'That PIN is not right.' })}</p>}
-          <button onClick={tryUnlock} className="w-full bg-calm-600 text-white rounded-2xl py-3 font-bold">{tr({ ps: 'پرانیزئ', ur: 'کھولیں', en: 'Unlock' })}</button>
+          <button data-testid="journal-unlock" onClick={tryUnlock} className="w-full bg-calm-600 text-white rounded-2xl py-3 font-bold">{tr({ ps: 'پرانیزئ', ur: 'کھولیں', en: 'Unlock' })}</button>
           {!forgot ? (
             <button onClick={() => setForgot(true)} className="mt-3 text-sm text-gray-500 underline">{tr({ ps: 'PIN مې هېر شوی', ur: 'PIN بھول گیا', en: 'I forgot my PIN' })}</button>
           ) : (
@@ -108,8 +119,8 @@ export default function JournalPage() {
         <>
           <p className="text-gray-600 mb-4 leading-relaxed">{tr({ ps: 'دلته هر څه ولیکئ چې په زړه کې مو دي. دا یوازې ستاسو په ټیلیفون کې پاتې کیږي او چېرته نه لېږل کیږي.', ur: 'یہاں جو دل میں ہے لکھیں۔ یہ صرف آپ کے فون پر رہتا ہے اور کہیں نہیں بھیجا جاتا۔', en: 'Write whatever is on your mind. It stays only on your phone and is never sent anywhere.' })}</p>
           <div className="flex flex-wrap gap-2 mb-4">
-            <button onClick={startNew} className="bg-calm-600 hover:bg-calm-700 text-white rounded-2xl px-5 py-3 font-bold inline-flex items-center gap-2"><Icon name="pen" className="w-5 h-5" />{tr({ ps: 'نوې لیکنه', ur: 'نیا اندراج', en: 'New entry' })}</button>
-            <button onClick={() => setShowLock(!showLock)} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-5 py-3 font-bold inline-flex items-center gap-2"><Icon name="lock" className="w-5 h-5" />{k ? tr({ ps: 'قلف فعال دی', ur: 'لاک آن ہے', en: 'Lock is on' }) : tr({ ps: 'PIN قلف', ur: 'PIN لاک', en: 'PIN lock' })}</button>
+            <button data-testid="journal-new" onClick={startNew} className="bg-calm-600 hover:bg-calm-700 text-white rounded-2xl px-5 py-3 font-bold inline-flex items-center gap-2"><Icon name="pen" className="w-5 h-5" />{tr({ ps: 'نوې لیکنه', ur: 'نیا اندراج', en: 'New entry' })}</button>
+            <button data-testid="journal-lock-menu" onClick={() => setShowLock(!showLock)} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-5 py-3 font-bold inline-flex items-center gap-2"><Icon name="lock" className="w-5 h-5" />{k ? tr({ ps: 'قلف فعال دی', ur: 'لاک آن ہے', en: 'Lock is on' }) : tr({ ps: 'PIN قلف', ur: 'PIN لاک', en: 'PIN lock' })}</button>
           </div>
 
           {showLock && (
@@ -117,14 +128,18 @@ export default function JournalPage() {
               {k ? (
                 <>
                   <p className="text-gray-700 mb-2">{tr({ ps: 'ستاسو ډایري په PIN کوډ شوې ده.', ur: 'آپ کا جرنل PIN سے انکرپٹ ہے۔', en: 'Your journal is encrypted with your PIN.' })}</p>
-                  <button onClick={turnOffLock} className="text-red-600 font-semibold underline">{tr({ ps: 'قلف لرې کړئ', ur: 'لاک ہٹائیں', en: 'Remove lock' })}</button>
+                  <div className="flex flex-wrap gap-x-5 gap-y-1">
+                    <button onClick={lockNow} data-testid="lock-now" className="text-ocean-700 font-semibold underline">{tr({ ps: 'همدا اوس قلف کړئ', ur: 'ابھی لاک کریں', en: 'Lock now' })}</button>
+                    <button onClick={changePin} className="text-ocean-700 font-semibold underline">{tr({ ps: 'PIN بدل کړئ', ur: 'PIN تبدیل کریں', en: 'Change PIN' })}</button>
+                    <button onClick={turnOffLock} className="text-red-600 font-semibold underline">{tr({ ps: 'قلف لرې کړئ', ur: 'لاک ہٹائیں', en: 'Remove lock' })}</button>
+                  </div>
                 </>
               ) : (
                 <>
                   <p className="text-gray-700 mb-2">{tr({ ps: 'لږ تر لږه ۴ عددي PIN وټاکئ. ډایري به کوډ شي. که PIN هېر شي، لیکنې نه شي لوستل کېدای.', ur: 'کم از کم ۴ ہندسوں کا PIN چنیں۔ جرنل انکرپٹ ہو جائے گا۔ PIN بھولنے پر اندراجات پڑھے نہیں جا سکیں گے۔', en: 'Choose a PIN of at least 4 digits. Your journal will be encrypted. If you forget the PIN, the entries cannot be read.' })}</p>
                   <div className="flex gap-2">
-                    <input type="password" inputMode="numeric" autoComplete="new-password" value={newPin} onChange={(e) => setNewPin(e.target.value)} dir="ltr" aria-label="PIN" className="flex-1 rounded-xl border border-[#dcebe2] px-3 py-2" />
-                    <button onClick={turnOnLock} disabled={newPin.length < 4} className={`rounded-xl px-4 py-2 font-bold text-white ${newPin.length < 4 ? 'bg-gray-300' : 'bg-calm-600'}`}>{tr({ ps: 'فعال کړئ', ur: 'آن کریں', en: 'Turn on' })}</button>
+                    <input data-testid="journal-new-pin" type="password" inputMode="numeric" autoComplete="new-password" value={newPin} onChange={(e) => setNewPin(e.target.value)} dir="ltr" aria-label={tr({ ps: 'PIN کوډ', ur: 'PIN کوڈ', en: 'PIN' })} className="flex-1 rounded-xl border border-[#dcebe2] px-3 py-2" />
+                    <button data-testid="journal-lock-on" onClick={turnOnLock} disabled={newPin.length < 4} className={`rounded-xl px-4 py-2 font-bold text-white ${newPin.length < 4 ? 'bg-gray-300' : 'bg-calm-600'}`}>{tr({ ps: 'فعال کړئ', ur: 'آن کریں', en: 'Turn on' })}</button>
                   </div>
                 </>
               )}
@@ -132,7 +147,7 @@ export default function JournalPage() {
           )}
 
           {entries.length > 0 && (
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr({ ps: 'لټون...', ur: 'تلاش کریں...', en: 'Search your entries...' })}
+            <input type="search" aria-label={tr({ ps: 'لټون', ur: 'تلاش', en: 'Search' })} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr({ ps: 'لټون...', ur: 'تلاش کریں...', en: 'Search your entries...' })}
               className="w-full rounded-2xl border border-[#dcebe2] bg-white px-4 py-3 mb-4" dir={dir} />
           )}
 
@@ -140,7 +155,7 @@ export default function JournalPage() {
 
           <div className="space-y-2">
             {filtered.map((e) => (
-              <article key={e.id} className="glass-card rounded-2xl p-4">
+              <article key={e.id} data-testid="journal-entry" className="glass-card rounded-2xl p-4">
                 <div className="flex items-start gap-3">
                   {e.mood && <MoodFace score={e.mood} className="w-8 h-8 flex-shrink-0" />}
                   <div className="flex-1 min-w-0">
@@ -150,14 +165,14 @@ export default function JournalPage() {
                   </div>
                 </div>
                 <div className="flex gap-3 mt-2 text-sm">
-                  <button onClick={() => { setDraft(e); setView('edit'); }} className="text-calm-600 font-semibold">{tr({ ps: 'سمول', ur: 'ترمیم', en: 'Edit' })}</button>
+                  <button data-testid="journal-edit" onClick={() => { setDraft(e); setView('edit'); }} className="text-calm-600 font-semibold">{tr({ ps: 'سمول', ur: 'ترمیم', en: 'Edit' })}</button>
                   {confirmDel === e.id ? (
                     <>
-                      <button onClick={() => remove(e.id)} className="text-red-600 font-bold">{tr({ ps: 'هو، پاک یې کړئ', ur: 'ہاں، حذف کریں', en: 'Yes, delete' })}</button>
+                      <button data-testid="journal-delete-yes" onClick={() => remove(e.id)} className="text-red-600 font-bold">{tr({ ps: 'هو، پاک یې کړئ', ur: 'ہاں، حذف کریں', en: 'Yes, delete' })}</button>
                       <button onClick={() => setConfirmDel(null)} className="text-gray-500">{tr({ ps: 'نه', ur: 'نہیں', en: 'Cancel' })}</button>
                     </>
                   ) : (
-                    <button onClick={() => setConfirmDel(e.id)} className="text-red-600">{tr({ ps: 'پاکول', ur: 'حذف', en: 'Delete' })}</button>
+                    <button data-testid="journal-delete" onClick={() => setConfirmDel(e.id)} className="text-red-600">{tr({ ps: 'پاکول', ur: 'حذف', en: 'Delete' })}</button>
                   )}
                 </div>
               </article>
@@ -168,21 +183,21 @@ export default function JournalPage() {
 
       {view === 'edit' && draft && (
         <div className="glass-card rounded-3xl p-5">
-          <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} dir={dir}
+          <input aria-label={tr({ ps: 'سرلیک', ur: 'عنوان', en: 'Title' })} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} dir={dir}
             placeholder={tr({ ps: 'سرلیک (اختیاري)', ur: 'عنوان (اختیاری)', en: 'Title (optional)' })}
             className="w-full rounded-2xl border border-[#dcebe2] px-4 py-3 mb-3 font-bold" />
-          <textarea value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} rows={10} dir={dir} autoFocus
+          <textarea data-testid="journal-body" aria-label={tr({ ps: 'لیکنه', ur: 'تحریر', en: 'Entry' })} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} rows={10} dir={dir} autoFocus
             placeholder={tr({ ps: 'څه درباندې تېرېږي؟', ur: 'آپ کے ساتھ کیا ہو رہا ہے؟', en: 'What is on your mind?' })}
             className="w-full rounded-2xl border border-[#dcebe2] bg-lavender-50 p-4 mb-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-calm-400" />
           <p className="text-sm text-gray-600 mb-2">{tr({ ps: 'مزاج (اختیاري)', ur: 'موڈ (اختیاری)', en: 'Mood (optional)' })}</p>
           <div className="flex gap-2 mb-4">
             {[5, 4, 3, 2, 1].map((s) => (
-              <button key={s} onClick={() => setDraft({ ...draft, mood: draft.mood === s ? undefined : s })} aria-pressed={draft.mood === s}
+              <button key={s} onClick={() => setDraft({ ...draft, mood: draft.mood === s ? undefined : s })} aria-pressed={draft.mood === s} aria-label={tr(MOOD_LABELS[s])}
                 className={`rounded-full p-1 border-2 min-h-0 ${draft.mood === s ? 'border-calm-500' : 'border-transparent'}`}><MoodFace score={s} className="w-9 h-9" /></button>
             ))}
           </div>
           <div className="flex gap-2">
-            <button onClick={saveDraft} disabled={!draft.body.trim()} className={`rounded-2xl px-6 py-3 font-bold text-white ${draft.body.trim() ? 'bg-calm-600 hover:bg-calm-700' : 'bg-gray-300'}`}>{tr({ ps: 'خوندي کړئ', ur: 'محفوظ کریں', en: 'Save' })}</button>
+            <button data-testid="journal-save" onClick={saveDraft} disabled={!draft.body.trim()} className={`rounded-2xl px-6 py-3 font-bold text-white ${draft.body.trim() ? 'bg-calm-600 hover:bg-calm-700' : 'bg-gray-300'}`}>{tr({ ps: 'خوندي کړئ', ur: 'محفوظ کریں', en: 'Save' })}</button>
             <button onClick={() => { setDraft(null); setView('list'); }} className="rounded-2xl px-6 py-3 font-bold bg-white border border-[#dcebe2] text-ocean-700">{tr({ ps: 'لغوه', ur: 'منسوخ', en: 'Cancel' })}</button>
           </div>
         </div>
@@ -193,6 +208,11 @@ export default function JournalPage() {
           ps: 'ستاسو لیکنې هېڅکله زموږ سرور یا کوم AI خدمت ته نه لېږل کیږي. که ټیلیفون له نورو سره شریک وي، د PIN قلف وکاروئ.',
           ur: 'آپ کی تحریریں کبھی ہمارے سرور یا کسی AI سروس کو نہیں بھیجی جاتیں۔ اگر فون دوسروں کے ساتھ شیئر ہے تو PIN لاک استعمال کریں۔',
           en: 'Your writing is never sent to our server or to any AI service. If you share your phone, use the PIN lock.',
+        })}{' '}
+        {tr({
+          ps: 'د PIN قلف ستاسو لیکنې په AES-GCM کوډ کوي، خو لنډ PIN د هغه چا لخوا اټکل کېدای شي چې ستاسو ټیلیفون او تخنیکي مهارت ولري. اوږد PIN ډېر خوندي دی. کله چې ډایري خلاصه وي، څوک چې ټیلیفون لري هغه یې لوستلی شي، نو وروسته «همدا اوس قلف کړئ» ووهئ.',
+          ur: 'PIN لاک آپ کی تحریروں کو AES-GCM سے انکرپٹ کرتا ہے، لیکن مختصر PIN کوئی تکنیکی مہارت رکھنے والا شخص آپ کے فون سے اندازہ لگا سکتا ہے۔ لمبا PIN زیادہ محفوظ ہے۔ جب جرنل کھلا ہو تو فون رکھنے والا اسے پڑھ سکتا ہے، اس لیے بعد میں «ابھی لاک کریں» دبائیں۔',
+          en: 'The PIN lock encrypts your entries with AES-GCM, but a short PIN could be guessed by someone with your phone and technical skill. A longer PIN is safer. While the journal is open, anyone holding the phone can read it, so tap “Lock now” when you finish.',
         })}
       </p>
     </div>

@@ -27,7 +27,7 @@ export default function OfflineStatus() {
 
   if (online) return null;
   return (
-    <div dir={dir} role="status" className="fixed bottom-3 inset-x-3 z-50 mx-auto max-w-md rounded-2xl bg-ocean-800 text-white px-4 py-3 text-sm flex items-center gap-3 shadow-lg">
+    <div dir={dir} role="status" className="fixed bottom-[80px] md:bottom-3 inset-x-3 z-50 mx-auto max-w-md rounded-2xl bg-ocean-800 text-white px-4 py-3 text-sm flex items-center gap-3 shadow-lg">
       <Icon name="wifiOff" className="w-5 h-5 flex-shrink-0" />
       <span>
         {tr({
