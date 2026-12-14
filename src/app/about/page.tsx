@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useLanguage } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 import Prose, { ProseSection } from '@/components/Prose';
@@ -32,11 +34,14 @@ const SECTIONS: ProseSection[] = [
 ];
 
 export default function AboutPage() {
-  const { dir } = useLanguage();
+  const { dir, tr } = useLanguage();
   return (
     <div className="max-w-3xl mx-auto px-5 py-6" dir={dir}>
       <PageHeader title={{ ps: 'زموږ په اړه', ur: 'ہمارے بارے میں', en: 'About ZehniSakoon' }} />
       <Prose sections={SECTIONS} />
+      <Link href="/partners" className="inline-block mt-6 rounded-2xl bg-white border border-[#dcebe2] px-4 py-2 font-bold text-ocean-700">
+        {tr({ ps: 'ملګرتیا', ur: 'شراکت داری', en: 'Partnerships' })}
+      </Link>
     </div>
   );
 }

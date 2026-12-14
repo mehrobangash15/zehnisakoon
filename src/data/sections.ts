@@ -74,6 +74,12 @@ export const HUBS: Record<string, TileItem[]> = {
       desc: { ps: 'له ماهر سره اړیکه (جوړېږي)', ur: 'ماہر سے رابطہ (زیرِ تیاری)', en: 'Connecting with experts (in development)' },
     },
     {
+      href: '/assistant', icon: 'sparkle', tone: 'soon',
+      badge: { ps: 'فعال نه دی', ur: 'فعال نہیں', en: 'Not active' },
+      title: { ps: 'AI مرستندوی', ur: 'AI معاون', en: 'AI assistant' },
+      desc: { ps: 'ولې لا فعال نه دی، او کوم قواعد به ومني', ur: 'یہ ابھی کیوں فعال نہیں، اور کن اصولوں پر چلے گا', en: 'Why it is not active yet, and the rules it will follow' },
+    },
+    {
       href: '/crisis', icon: 'phone', tone: 'emergency',
       title: { ps: 'بیړنۍ مرسته', ur: 'ہنگامی مدد', en: 'Emergency help' },
       desc: { ps: 'تصدیق شوي شمېرې', ur: 'تصدیق شدہ نمبر', en: 'Checked helpline numbers' },
