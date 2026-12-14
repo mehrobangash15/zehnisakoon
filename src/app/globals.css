@@ -281,3 +281,9 @@ select { font-family: inherit; }
   transition-property: transform, background-color;
   transition-timing-function: ease-in-out;
 }
+
+/* Printing (e.g. "Prepare for a doctor's visit"): only the page content */
+@media print {
+  header, footer, .skip-link, [role='status'] { display: none !important; }
+  body { background: #fff !important; }
+}
