@@ -22,7 +22,7 @@ export default function BottomNav() {
     <nav
       dir={dir}
       aria-label={tr({ ps: 'اصلي لارښود', ur: 'مرکزی نیویگیشن', en: 'Main navigation' })}
-      className="bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#e3ebe5] pb-[env(safe-area-inset-bottom)]"
+      className="bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#dcebe2] pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="grid grid-cols-5 max-w-lg mx-auto">
         {ITEMS.map((it) => {
