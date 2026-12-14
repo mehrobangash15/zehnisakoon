@@ -12,8 +12,9 @@ export default function ReminderWatcher() {
   const [show, setShow] = useState(false);
 
   // The notification text follows the chosen language (read inside the timer, so it is always current)
-  const bodyRef = useRef('');
-  bodyRef.current = tr({ ps: 'یوه نرمه یادونه', ur: 'ایک ہلکی یاد دہانی', en: 'A gentle reminder' });
+  const body = tr({ ps: 'یوه نرمه یادونه', ur: 'ایک ہلکی یاد دہانی', en: 'A gentle reminder' });
+  const bodyRef = useRef(body);
+  useEffect(() => { bodyRef.current = body; }, [body]);
 
   useEffect(() => {
     function check() {

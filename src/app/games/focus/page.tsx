@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLanguage } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 import Choice from '@/components/games/Choice';
@@ -117,17 +117,20 @@ function FindObject({ level, onWin }: { level: Level; onWin: () => void }) {
   const [target, setTarget] = useState('');
   const [wrong, setWrong] = useState(-1);
 
-  useEffect(() => {
+  // A new board is made in the same step as the round changes, so a quick
+  // second tap can never count twice on the old board
+  const newBoard = useCallback(() => {
     const t = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
     const others = SYMBOLS.filter((s) => s !== t);
     setTarget(t);
     setGrid(shuffle([t, ...Array.from({ length: cells - 1 }, () => others[Math.floor(Math.random() * others.length)])]));
-  }, [round, cells]);
+  }, [cells]);
+  useEffect(() => { newBoard(); }, [newBoard]);
 
   function tap(i: number) {
     if (grid[i] === target) {
       if (round + 1 >= rounds) onWin();
-      else setRound(round + 1);
+      else { setRound(round + 1); newBoard(); }
     } else {
       setWrong(i);
       setTimeout(() => setWrong(-1), 600);
@@ -157,17 +160,18 @@ function OddOneOut({ level, onWin }: { level: Level; onWin: () => void }) {
   const n = [9, 16, 25][level - 1];
   const delta = [18, 12, 8][level - 1] - Math.min(round, 4);
 
-  useEffect(() => {
+  const newBoard = useCallback(() => {
     setHue(Math.floor(Math.random() * 360));
     setOdd(Math.floor(Math.random() * n));
-  }, [round, n]);
+  }, [n]);
+  useEffect(() => { newBoard(); }, [newBoard]);
 
   const [missed, setMissed] = useState(false);
   function tap(i: number) {
     if (i !== odd) { setMissed(true); setTimeout(() => setMissed(false), 900); return; }
     setMissed(false);
     if (round + 1 >= rounds) onWin();
-    else setRound(round + 1);
+    else { setRound(round + 1); newBoard(); }
   }
 
   return (

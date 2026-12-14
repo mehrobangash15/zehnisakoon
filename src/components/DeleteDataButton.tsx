@@ -34,7 +34,7 @@ export default function DeleteDataButton() {
           })}
         </p>
         <div className="flex gap-2">
-          <button onClick={confirm} className="bg-red-500 hover:bg-red-600 text-white rounded-2xl px-5 py-2.5 font-bold">
+          <button data-testid="delete-all-yes" onClick={confirm} className="bg-red-500 hover:bg-red-600 text-white rounded-2xl px-5 py-2.5 font-bold">
             {tr({ ps: 'هو، ټول پاک کړئ', ur: 'ہاں، سب حذف کریں', en: 'Yes, delete everything' })}
           </button>
           <button onClick={() => setStep('idle')} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-5 py-2.5 font-bold">
@@ -46,7 +46,7 @@ export default function DeleteDataButton() {
   }
 
   return (
-    <button onClick={() => setStep('confirm')} className="inline-flex items-center gap-2 bg-white border border-red-200 text-red-600 rounded-2xl px-5 py-3 font-bold hover:bg-red-50">
+    <button data-testid="delete-all" onClick={() => setStep('confirm')} className="inline-flex items-center gap-2 bg-white border border-red-200 text-red-600 rounded-2xl px-5 py-3 font-bold hover:bg-red-50">
       <Icon name="trash" className="w-5 h-5" />
       {tr({ ps: 'زما ټول معلومات پاک کړئ', ur: 'میرا تمام ڈیٹا حذف کریں', en: 'Delete all my data' })}
     </button>

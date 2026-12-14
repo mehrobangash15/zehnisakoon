@@ -93,6 +93,7 @@ function ActivityCard({ a, done, onDone, featured }: { a: DailyActivity; done: b
       )}
       <div>
         <button
+          data-testid={featured ? 'daily-done' : undefined}
           onClick={onDone}
           disabled={done}
           className={`rounded-2xl px-5 py-3 font-bold ${done ? 'bg-calm-50 text-calm-700 border border-calm-200' : 'bg-calm-600 hover:bg-calm-700 text-white'}`}

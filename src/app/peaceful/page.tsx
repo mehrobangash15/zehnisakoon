@@ -90,7 +90,7 @@ export default function PeacefulPage() {
             <p className="text-sm text-gray-500 mb-3">{tr({ ps: 'دا غږونه په ایپ کې جوړېږي، نو بې انټرنېټه هم کار کوي.', ur: 'یہ آوازیں ایپ کے اندر بنتی ہیں، اس لیے بغیر انٹرنیٹ بھی چلتی ہیں۔', en: 'These sounds are made inside the app, so they work offline too.' })}</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
               {SOUNDS.map((s) => (
-                <button key={s.id} onClick={() => play(s.id)} aria-pressed={playing === s.id}
+                <button key={s.id} data-testid={`sound-${s.id}`} onClick={() => play(s.id)} aria-pressed={playing === s.id}
                   className={`rounded-3xl p-4 border flex flex-col items-center gap-2 ${playing === s.id ? 'bg-ocean-600 border-ocean-700 text-white' : 'glass-card text-ocean-700'}`}>
                   <span className="text-4xl" aria-hidden="true">{s.icon}</span>
                   <span className="font-bold">{tr(s.name)}</span>

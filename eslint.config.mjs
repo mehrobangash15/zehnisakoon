@@ -10,6 +10,11 @@ const eslintConfig = defineConfig([
     // read from localStorage after the page loads, which needs setState in an effect.
     rules: { "react-hooks/set-state-in-effect": "warn" },
   },
+  {
+    // Playwright fixtures call a function named `use`, which is not a React hook
+    files: ["tests/**"],
+    rules: { "react-hooks/rules-of-hooks": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
@@ -17,6 +22,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 

@@ -211,10 +211,10 @@ export default function MoodPage() {
           <h3 className="font-bold text-ocean-700 mb-2">{tr({ ps: 'ټول ثبتونه', ur: 'تمام اندراجات', en: 'All check-ins' })}</h3>
           <div className="space-y-2">
             {entries.slice(0, 30).map((e, i) => (
-              <div key={i} className="glass-card rounded-2xl p-3 flex items-center gap-3">
+              <div key={i} data-testid="mood-entry" data-mood={e.mood} className="glass-card rounded-2xl p-3 flex items-center gap-3">
                 <MoodFace score={e.mood} className="w-8 h-8 flex-shrink-0" />
                 <span className="flex-1 text-sm text-gray-600">{tr(MOOD_LABELS[e.mood] ?? MOOD_LABELS[3])} · {e.date} {e.time}</span>
-                <button onClick={() => remove(i)} className="text-sm text-red-600 px-2" aria-label={tr({ ps: 'پاک کړئ', ur: 'حذف کریں', en: 'Delete' })}>✕</button>
+                <button data-testid="mood-delete" onClick={() => remove(i)} className="text-sm text-red-600 px-2" aria-label={tr({ ps: 'پاک کړئ', ur: 'حذف کریں', en: 'Delete' })}>✕</button>
               </div>
             ))}
           </div>

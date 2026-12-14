@@ -29,7 +29,7 @@ export default function SiteHeader() {
   return (
     <header dir={dir} className="sticky top-0 z-40 bg-[#f7f6f1]/90 backdrop-blur-md border-b border-[#e3ebe5]">
       <div className="max-w-5xl mx-auto px-4 h-16 flex items-center gap-2">
-        <Link href="/" className="flex items-center gap-2 min-w-0 me-auto group" aria-label={tr({ ps: 'کور پاڼه', ur: 'ہوم پیج', en: 'Home page' })}>
+        <Link href="/" className="flex items-center gap-2 min-w-0 me-auto group">
           <BrandMark className="w-9 h-9 flex-shrink-0 transition-transform duration-500 group-hover:rotate-[-6deg]" />
           <span className="flex flex-col leading-none min-w-0">
             <span lang="ur" className="brand-urdu text-ocean-700 text-[15px]">ذہنی سکون</span>
