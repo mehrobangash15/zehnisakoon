@@ -10,14 +10,24 @@ export const SECTIONS: (TileItem & { id: string })[] = [
     desc: { ps: 'خپل حال وګورئ، ماهر یا خدمتونه ومومئ', ur: 'اپنا حال جانیں، ماہر یا سروسز تلاش کریں', en: 'Check in, find experts and services' },
   },
   {
+    id: 'games', href: '/games', icon: 'puzzle',
+    title: { ps: 'ذهني لوبې', ur: 'ذہنی کھیل', en: 'Mind Games' },
+    desc: { ps: 'آرامې لوبې او ستاسو باغ', ur: 'پرسکون گیمز اور آپ کا باغ', en: 'Calm games and your garden' },
+  },
+  {
     id: 'wellness', href: '/wellness', icon: 'sun',
     title: { ps: 'ورځنۍ ښه والی', ur: 'روزانہ تندرستی', en: 'Daily Wellness' },
-    desc: { ps: 'آرام تمرینونه او د مزاج یادښت', ur: 'پرسکون مشقیں اور موڈ ڈائری', en: 'Calming exercises and mood diary' },
+    desc: { ps: 'نن پنځه دقیقې، مزاج، آرام', ur: 'آج کے پانچ منٹ، موڈ، سکون', en: 'Five minutes, mood, calm' },
   },
   {
     id: 'learn', href: '/learn', icon: 'book',
     title: { ps: 'زده کړه او پوهه', ur: 'سیکھیں اور سمجھیں', en: 'Learn & Understand' },
     desc: { ps: 'په ساده ژبه د ذهني روغتیا معلومات', ur: 'آسان زبان میں ذہنی صحت کی معلومات', en: 'Mental health explained simply' },
+  },
+  {
+    id: 'healing', href: '/healing', icon: 'path',
+    title: { ps: 'د رغېدو سفر', ur: 'شفا کا سفر', en: 'Healing Journey' },
+    desc: { ps: 'غم، ډایري او لیکونه', ur: 'غم، جرنل اور خطوط', en: 'Grief, journal and letters' },
   },
   {
     id: 'crisis', href: '/crisis', icon: 'phone', tone: 'emergency',
@@ -28,6 +38,11 @@ export const SECTIONS: (TileItem & { id: string })[] = [
 
 export const HUBS: Record<string, TileItem[]> = {
   support: [
+    {
+      href: '/talk', icon: 'heart',
+      title: { ps: 'تاسو یوازې نه یاست', ur: 'بات کریں', en: 'You Are Not Alone' },
+      desc: { ps: 'ډایري، اورېدونکي او ماهران', ur: 'جرنل، سننے والے اور ماہرین', en: 'Journal, listeners and professionals' },
+    },
     {
       href: '/screening', icon: 'clipboard',
       title: { ps: 'خپل حال وګورئ', ur: 'اپنا حال جانیں', en: 'Check how you feel' },
@@ -46,14 +61,24 @@ export const HUBS: Record<string, TileItem[]> = {
   ],
   wellness: [
     {
+      href: '/daily', icon: 'sun',
+      title: { ps: 'نن پنځه دقیقې', ur: 'آج کے پانچ منٹ', en: 'Five Minutes for Yourself' },
+      desc: { ps: 'هره ورځ یو کوچنی ښه کار', ur: 'ہر روز ایک چھوٹی اچھی سرگرمی', en: 'One small helpful activity each day' },
+    },
+    {
+      href: '/peaceful', icon: 'music',
+      title: { ps: 'پرسکونه شېبې', ur: 'پرسکون لمحات', en: 'Peaceful Moments' },
+      desc: { ps: 'د طبیعت غږونه او لارښود آرام', ur: 'فطرت کی آوازیں اور رہنمائی والا آرام', en: 'Nature sounds and guided relaxation' },
+    },
+    {
       href: '/exercises', icon: 'wind',
       title: { ps: 'د سکون تمرینونه', ur: 'سکون کی مشقیں', en: 'Calming exercises' },
       desc: { ps: 'ساه، ۵-۴-۳-۲-۱، د بدن آرام، فکرونه', ur: 'سانس، ۵-۴-۳-۲-۱، جسم کا آرام، سوچ', en: 'Breathing, 5-4-3-2-1, body relaxation, thoughts' },
     },
     {
       href: '/mood', icon: 'chart',
-      title: { ps: 'د مزاج یادښت', ur: 'موڈ ڈائری', en: 'Mood diary' },
-      desc: { ps: 'خپل احساسات ولیکئ او بدلون یې وګورئ', ur: 'اپنے احساسات لکھیں اور تبدیلی دیکھیں', en: 'Note how you feel and see patterns' },
+      title: { ps: 'د مزاج ډشبورډ', ur: 'موڈ ڈیش بورڈ', en: 'Wellbeing dashboard' },
+      desc: { ps: 'مزاج، خوب او فعالیتونه', ur: 'موڈ، نیند اور سرگرمیاں', en: 'Mood, sleep and activities over time' },
     },
   ],
   learn: [
@@ -72,5 +97,17 @@ export const HUBS: Record<string, TileItem[]> = {
       title: { ps: 'خپل حال وګورئ', ur: 'اپنا حال جانیں', en: 'Check how you feel' },
       desc: { ps: 'لنډې پوښتنې', ur: 'چند سوالات', en: 'A few short questions' },
     },
+  ],
+  games: [
+    { href: '/games/breathing', icon: 'wind', title: { ps: 'د ساه پوکاڼي', ur: 'سانس کے بلبلے', en: 'Breathing Bubbles' }, desc: { ps: '۲، ۳ یا ۵ دقیقې آرامه ساه', ur: '۲، ۳ یا ۵ منٹ آرام سے سانس', en: '2, 3 or 5 minutes of easy breathing' } },
+    { href: '/games/focus', icon: 'eye', title: { ps: 'د پاملرنې ننګونه', ur: 'توجہ کا چیلنج', en: 'Focus Challenge' }, desc: { ps: 'توپیرونه، شیان او رنګونه ومومئ', ur: 'فرق، چیزیں اور رنگ تلاش کریں', en: 'Spot differences, find objects, odd colour out' } },
+    { href: '/games/puzzle', icon: 'grid', title: { ps: 'آرامه پزل', ur: 'پرسکون پزل', en: 'Peaceful Puzzle' }, desc: { ps: 'د KP منظرې: سوات، کاغان، کوهاټ', ur: 'کے پی کے مناظر: سوات، کاغان، کوہاٹ', en: 'KP landscapes: Swat, Kaghan, Kohat' } },
+    { href: '/games/memory', icon: 'flower', title: { ps: 'د حافظې جوړې', ur: 'یادداشت کے جوڑے', en: 'Memory Match' }, desc: { ps: 'ګلونه، څاروي، کلتور. هېڅ ساعت نشته', ur: 'پھول، جانور، ثقافت۔ کوئی گھڑی نہیں', en: 'Flowers, animals, culture. No timer' } },
+    { href: '/games/garden', icon: 'sprout', title: { ps: 'خپل باغ وروزئ', ur: 'اپنا باغ اگائیں', en: 'Grow Your Garden' }, desc: { ps: 'هر ښه کار ستاسو باغ ته اوبه ورکوي', ur: 'ہر اچھا کام آپ کے باغ کو پانی دیتا ہے', en: 'Every helpful activity waters your garden' } },
+  ],
+  healing: [
+    { href: '/grief', icon: 'heart', title: { ps: 'غم او رغېدل', ur: 'غم، جدائی اور زندگی', en: 'Grief & Healing' }, desc: { ps: 'د ګران کس له لاسه ورکولو وروسته', ur: 'کسی پیارے کو کھونے کے بعد', en: 'After losing someone dear' } },
+    { href: '/grief/letters', icon: 'mail', title: { ps: 'هغه لیکونه چې ما ونه لېږل', ur: 'وہ خط جو میں نے نہیں بھیجے', en: 'Letters I Never Sent' }, desc: { ps: 'بشپړ شخصي لیکنه', ur: 'مکمل نجی تحریر', en: 'Completely private writing' } },
+    { href: '/journal', icon: 'pen', title: { ps: 'شخصي ډایري', ur: 'ذاتی جرنل', en: 'Private journal' }, desc: { ps: 'خپل فکرونه په امن ولیکئ', ur: 'اپنے خیالات محفوظ طریقے سے لکھیں', en: 'Write your thoughts safely' } },
   ],
 };

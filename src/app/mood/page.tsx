@@ -1,134 +1,242 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useLanguage } from '@/lib/LanguageContext';
+import { useEffect, useMemo, useState } from 'react';
+import { useLanguage, L } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 import MoodFace from '@/components/MoodFace';
+import { MOOD_LABELS } from '@/components/MoodCheckIn';
+import { addMood, loadMoods, saveMoods, MoodEntry, MoodFactor } from '@/lib/mood';
+import { loadActivity, ActivityKind } from '@/lib/activity';
+import { todayKey } from '@/lib/storage';
 
-type MoodEntry = {
-  mood: number;
-  date: string;
-  time: string;
-  note?: string;
-};
-
-const moods = [
-  { key: 'moodVeryGood', score: 5 },
-  { key: 'moodGood', score: 4 },
-  { key: 'moodOkay', score: 3 },
-  { key: 'moodBad', score: 2 },
-  { key: 'moodVeryBad', score: 1 },
+const FACTORS: { id: MoodFactor; label: L }[] = [
+  { id: 'family', label: { ps: 'کورنۍ', ur: 'گھر والے', en: 'Family' } },
+  { id: 'work', label: { ps: 'کار', ur: 'کام', en: 'Work' } },
+  { id: 'money', label: { ps: 'پیسې', ur: 'پیسے', en: 'Money' } },
+  { id: 'health', label: { ps: 'روغتیا', ur: 'صحت', en: 'Health' } },
+  { id: 'relationships', label: { ps: 'اړیکې', ur: 'رشتے', en: 'Relationships' } },
+  { id: 'loneliness', label: { ps: 'یوازیتوب', ur: 'تنہائی', en: 'Loneliness' } },
+  { id: 'studies', label: { ps: 'زده کړه', ur: 'پڑھائی', en: 'Studies' } },
+  { id: 'other', label: { ps: 'نور', ur: 'دیگر', en: 'Other' } },
 ];
 
+const SCALES: { key: 'sleep' | 'stress' | 'energy'; q: L; low: L; high: L }[] = [
+  { key: 'sleep', q: { ps: 'خوب مو څنګه و؟', ur: 'نیند کیسی رہی؟', en: 'How did you sleep?' }, low: { ps: 'خراب', ur: 'خراب', en: 'Poorly' }, high: { ps: 'ښه', ur: 'اچھی', en: 'Well' } },
+  { key: 'stress', q: { ps: 'څومره فشار احساسوئ؟', ur: 'کتنا دباؤ محسوس کر رہے ہیں؟', en: 'How stressed do you feel?' }, low: { ps: 'لږ', ur: 'کم', en: 'A little' }, high: { ps: 'ډېر', ur: 'بہت', en: 'A lot' } },
+  { key: 'energy', q: { ps: 'څومره انرژي لرئ؟', ur: 'کتنی توانائی ہے؟', en: 'How energetic do you feel?' }, low: { ps: 'لږه', ur: 'کم', en: 'Low' }, high: { ps: 'ډېره', ur: 'زیادہ', en: 'High' } },
+];
+
+const ACT_LABELS: Record<ActivityKind, L> = {
+  daily: { ps: 'ورځنی فعالیت', ur: 'روزانہ سرگرمی', en: 'Daily activity' },
+  mood: { ps: 'د مزاج ثبت', ur: 'موڈ اندراج', en: 'Mood check-in' },
+  breathing: { ps: 'د ساه پوکاڼي', ur: 'سانس کے بلبلے', en: 'Breathing Bubbles' },
+  focus: { ps: 'د پاملرنې ننګونه', ur: 'توجہ کا چیلنج', en: 'Focus Challenge' },
+  puzzle: { ps: 'پزل', ur: 'پزل', en: 'Puzzle' },
+  memory: { ps: 'د حافظې جوړې', ur: 'یادداشت کے جوڑے', en: 'Memory Match' },
+  exercise: { ps: 'تمرین', ur: 'مشق', en: 'Exercise' },
+  journal: { ps: 'ډایري', ur: 'جرنل', en: 'Journal' },
+  relax: { ps: 'آرامه شېبه', ur: 'پرسکون لمحہ', en: 'Peaceful moment' },
+  letter: { ps: 'لیک', ur: 'خط', en: 'Letter' },
+  control: { ps: 'زه څه کنټرولولی شم', ur: 'میں کیا کر سکتا ہوں', en: 'What can I control' },
+};
+
+function lastDays(n: number) {
+  const out: string[] = [];
+  const d = new Date();
+  for (let i = n - 1; i >= 0; i--) { const x = new Date(d); x.setDate(d.getDate() - i); out.push(todayKey(x)); }
+  return out;
+}
+
+function avg(nums: number[]) { return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null; }
+
+function BarChart({ days, values, max, color, label }: { days: string[]; values: (number | null)[]; max: number; color: string; label: string }) {
+  const w = 300, h = 110, bw = w / days.length;
+  return (
+    <svg viewBox={`0 0 ${w} ${h + 18}`} className="w-full" role="img" aria-label={label} style={{ direction: "ltr" }}>
+      <line x1="0" y1={h} x2={w} y2={h} stroke="#dcebe2" />
+      {values.map((v, i) => v === null ? (
+        <circle key={i} cx={i * bw + bw / 2} cy={h - 3} r={1.6} fill="#c9d6d1" />
+      ) : (
+        <rect key={i} x={i * bw + bw * 0.18} y={h - (v / max) * h} width={bw * 0.64} height={(v / max) * h} rx={Math.min(4, bw / 4)} fill={color}>
+          <title>{`${days[i]}: ${v.toFixed(1)}`}</title>
+        </rect>
+      ))}
+      {days.length <= 7 && days.map((d, i) => <text key={d} x={i * bw + bw / 2} y={h + 14} fontSize="9" textAnchor="middle" fill="#4f6660">{d.slice(8)}</text>)}
+      {days.length > 7 && [0, days.length - 1].map((i) => <text key={i} x={i * bw + bw / 2} y={h + 14} fontSize="9" textAnchor="middle" fill="#4f6660">{days[i].slice(5)}</text>)}
+    </svg>
+  );
+}
+
 export default function MoodPage() {
-  const { t, dir, lang } = useLanguage();
+  const { tr, dir } = useLanguage();
   const [entries, setEntries] = useState<MoodEntry[]>([]);
-  const [showNote, setShowNote] = useState(false);
-  const [selectedMood, setSelectedMood] = useState<number | null>(null);
+  const [acts, setActs] = useState<ReturnType<typeof loadActivity>>([]);
+  const [mood, setMood] = useState<number | null>(null);
+  const [extras, setExtras] = useState<{ sleep?: number; stress?: number; energy?: number }>({});
+  const [factors, setFactors] = useState<MoodFactor[]>([]);
   const [note, setNote] = useState('');
+  const [range, setRange] = useState<7 | 30>(7);
+  const [savedMsg, setSavedMsg] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
-  useEffect(() => {
-    const stored = localStorage.getItem('zs-mood');
-    if (stored) {
-      try { setEntries(JSON.parse(stored)); } catch {}
-    }
-  }, []);
+  useEffect(() => { setEntries(loadMoods()); setActs(loadActivity()); }, []);
 
-  function saveMood() {
-    const now = new Date();
-    const entry: MoodEntry = {
-      mood: selectedMood!,
-      date: now.toLocaleDateString(),
-      time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      ...(note ? { note } : {}),
-    };
-    const updated = [entry, ...entries].slice(0, 30);
+  function save() {
+    if (!mood) return;
+    const updated = addMood({ mood, ...extras, ...(factors.length ? { factors } : {}), ...(note.trim() ? { note: note.trim() } : {}) });
     setEntries(updated);
-    localStorage.setItem('zs-mood', JSON.stringify(updated));
-    setSelectedMood(null);
-    setShowNote(false);
-    setNote('');
+    setActs(loadActivity());
+    setMood(null); setExtras({}); setFactors([]); setNote('');
+    setSavedMsg(true); setTimeout(() => setSavedMsg(false), 2500);
   }
 
-  function selectMood(score: number) {
-    setSelectedMood(score);
-    setShowNote(true);
+  function remove(i: number) {
+    const next = entries.filter((_, k) => k !== i);
+    setEntries(next); saveMoods(next);
   }
+
+  function clearAll() { setEntries([]); saveMoods([]); setConfirmClear(false); }
+
+  const days = useMemo(() => lastDays(range), [range]);
+  const byDay = useMemo(() => {
+    const m: Record<string, MoodEntry[]> = {};
+    entries.forEach((e) => { if (e.day) (m[e.day] ||= []).push(e); });
+    return m;
+  }, [entries]);
+  const moodVals = days.map((d) => avg((byDay[d] || []).map((e) => e.mood)));
+  const sleepVals = days.map((d) => avg((byDay[d] || []).filter((e) => e.sleep).map((e) => e.sleep!)));
+  const actsInRange = acts.filter((a) => days.includes(a.day));
+  const actCounts = Object.entries(actsInRange.reduce<Record<string, number>>((m, a) => { m[a.kind] = (m[a.kind] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
+  const reflections = entries.filter((e) => e.note).slice(0, 8);
 
   return (
-    <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
-      <PageHeader titleKey="menuMoodTracker" />
+    <div className="max-w-3xl mx-auto px-5 py-6" dir={dir}>
+      <PageHeader title={{ ps: 'د مزاج ډشبورډ', ur: 'موڈ ڈیش بورڈ', en: 'Wellbeing dashboard' }} backHref="/wellness" />
 
-      {!showNote ? (
-        <div className="animate-fade-in">
-          <h2 className="text-xl text-center font-semibold text-ocean-700 mt-6 mb-8">
-            {lang === 'ps' ? 'نن تاسو څنګه احساس کوئ؟' : lang === 'ur' ? 'آج آپ کیسا محسوس کر رہے ہیں؟' : 'How are you feeling today?'}
-          </h2>
+      {/* Check-in */}
+      <section className="glass-card rounded-3xl p-5 mb-6">
+        <h2 className="text-lg font-bold text-ocean-700 mb-3">{tr({ ps: 'نن څنګه یاست؟', ur: 'آج آپ کیسا محسوس کر رہے ہیں؟', en: 'How are you feeling today?' })}</h2>
+        <div className="grid grid-cols-5 gap-2 mb-4">
+          {[5, 4, 3, 2, 1].map((s) => (
+            <button key={s} onClick={() => setMood(s)} aria-pressed={mood === s}
+              className={`flex flex-col items-center gap-1 py-2 rounded-2xl border ${mood === s ? 'border-calm-500 bg-calm-50' : 'border-[#dcebe2] bg-white'}`}>
+              <MoodFace score={s} className="w-10 h-10" />
+              <span className="text-[11px] font-semibold text-ocean-700 text-center leading-tight">{tr(MOOD_LABELS[s])}</span>
+            </button>
+          ))}
+        </div>
 
-          <div className="grid grid-cols-5 gap-3 mb-8">
-            {moods.map((m) => (
-              <button
-                key={m.score}
-                onClick={() => selectMood(m.score)}
-                className="flex flex-col items-center gap-1.5 py-3 px-1 rounded-2xl bg-white border border-[#dcebe2] mood-bounce transition-colors duration-200 hover:border-calm-300"
-              >
-                <MoodFace score={m.score} className="w-11 h-11" />
-                <span className="text-[11px] font-semibold text-ocean-700 leading-tight text-center">{t(m.key)}</span>
-              </button>
+        {mood && (
+          <>
+            <p className="text-sm text-gray-500 mb-3">{tr({ ps: 'لاندې پوښتنې اختیاري دي.', ur: 'نیچے والے سوالات اختیاری ہیں۔', en: 'The questions below are optional.' })}</p>
+            {SCALES.map((sc) => (
+              <div key={sc.key} className="mb-3">
+                <p className="text-gray-700 mb-1">{tr(sc.q)}</p>
+                <div className="flex items-center gap-1" role="group" aria-label={tr(sc.q)}>
+                  <span className="text-xs text-gray-500 w-14">{tr(sc.low)}</span>
+                  {[1, 2, 3, 4, 5].map((v) => (
+                    <button key={v} onClick={() => setExtras({ ...extras, [sc.key]: extras[sc.key] === v ? undefined : v })} aria-pressed={extras[sc.key] === v}
+                      className={`w-10 h-10 min-h-0 rounded-full border text-sm font-bold ${extras[sc.key] === v ? 'bg-calm-600 border-calm-600 text-white' : 'bg-white border-[#dcebe2] text-ocean-700'}`}>{v}</button>
+                  ))}
+                  <span className="text-xs text-gray-500 w-14 text-end">{tr(sc.high)}</span>
+                </div>
+              </div>
+            ))}
+            <p className="text-gray-700 mb-1">{tr({ ps: 'ستاسو په مزاج څه اغېز کوي؟', ur: 'آپ کے موڈ پر کیا اثر ڈال رہا ہے؟', en: 'What is affecting your mood?' })}</p>
+            <div className="flex flex-wrap gap-2 mb-3">
+              {FACTORS.map((f) => (
+                <button key={f.id} onClick={() => setFactors(factors.includes(f.id) ? factors.filter((x) => x !== f.id) : [...factors, f.id])} aria-pressed={factors.includes(f.id)}
+                  className={`px-3 py-1.5 rounded-full border text-sm ${factors.includes(f.id) ? 'bg-ocean-600 border-ocean-600 text-white' : 'bg-white border-[#dcebe2] text-ocean-700'}`}>{tr(f.label)}</button>
+              ))}
+            </div>
+            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} dir={dir}
+              placeholder={tr({ ps: 'یوه یادونه (اختیاري)', ur: 'کوئی بات لکھیں (اختیاری)', en: 'A note for yourself (optional)' })}
+              className="w-full rounded-2xl border border-[#dcebe2] bg-lavender-50 p-3 mb-3 focus:outline-none focus:ring-2 focus:ring-calm-400" />
+            <button onClick={save} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-3 rounded-2xl text-lg font-bold">{tr({ ps: 'خوندي کړئ', ur: 'محفوظ کریں', en: 'Save' })}</button>
+          </>
+        )}
+        {savedMsg && <p role="status" className="mt-3 text-calm-700 font-semibold">{tr({ ps: 'خوندي شو. مننه!', ur: 'محفوظ ہو گیا۔ شکریہ!', en: 'Saved. Thank you!' })}</p>}
+      </section>
+
+      {/* Dashboard */}
+      <div className="flex gap-2 mb-3" role="group">
+        {[7, 30].map((r) => (
+          <button key={r} onClick={() => setRange(r as 7 | 30)} aria-pressed={range === r}
+            className={`px-4 py-2 rounded-full border text-sm font-semibold ${range === r ? 'bg-calm-600 border-calm-600 text-white' : 'bg-white border-[#dcebe2] text-ocean-700'}`}>
+            {r === 7 ? tr({ ps: 'اونۍ', ur: 'ہفتہ', en: 'Week' }) : tr({ ps: 'میاشت', ur: 'مہینہ', en: 'Month' })}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid sm:grid-cols-2 gap-3 mb-6">
+        <section className="glass-card rounded-2xl p-4">
+          <h3 className="font-bold text-ocean-700 mb-2">{tr({ ps: 'مزاج', ur: 'موڈ', en: 'Mood' })}</h3>
+          <BarChart days={days} values={moodVals} max={5} color="#3f9e8f" label="mood" />
+          <p className="text-xs text-gray-500 mt-1">{tr({ ps: 'لوړ = ښه مزاج', ur: 'اونچا = بہتر موڈ', en: 'Higher = better mood' })}</p>
+        </section>
+        <section className="glass-card rounded-2xl p-4">
+          <h3 className="font-bold text-ocean-700 mb-2">{tr({ ps: 'خوب', ur: 'نیند', en: 'Sleep' })}</h3>
+          <BarChart days={days} values={sleepVals} max={5} color="#7aa7e0" label="sleep" />
+          <p className="text-xs text-gray-500 mt-1">{tr({ ps: 'لوړ = ښه خوب', ur: 'اونچا = بہتر نیند', en: 'Higher = slept better' })}</p>
+        </section>
+      </div>
+
+      <section className="glass-card rounded-2xl p-4 mb-6">
+        <h3 className="font-bold text-ocean-700 mb-2">{tr({ ps: 'بشپړ شوي فعالیتونه', ur: 'مکمل کی گئی سرگرمیاں', en: 'Completed activities' })} ({actsInRange.length})</h3>
+        {actCounts.length === 0 ? (
+          <p className="text-gray-500 text-sm">{tr({ ps: 'لا هیڅ نشته. هر وخت چې وغواړئ پیل کړئ.', ur: 'ابھی کچھ نہیں۔ جب چاہیں شروع کریں۔', en: 'Nothing yet. Start whenever you like.' })}</p>
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {actCounts.map(([k, n]) => <li key={k} className="rounded-full bg-calm-50 border border-calm-200 px-3 py-1 text-sm text-calm-800">{tr(ACT_LABELS[k as ActivityKind])} · {n}</li>)}
+          </ul>
+        )}
+      </section>
+
+      {reflections.length > 0 && (
+        <section className="mb-6">
+          <h3 className="font-bold text-ocean-700 mb-2">{tr({ ps: 'ستاسو یادښتونه', ur: 'آپ کے خیالات', en: 'Your reflections' })}</h3>
+          <div className="space-y-2">
+            {reflections.map((e, i) => (
+              <div key={i} className="glass-card rounded-2xl p-3 flex gap-3">
+                <MoodFace score={e.mood} className="w-8 h-8 flex-shrink-0" />
+                <div><p className="text-xs text-gray-500">{e.date} {e.time}</p><p className="text-gray-700">{e.note}</p></div>
+              </div>
             ))}
           </div>
-        </div>
-      ) : (
-        <div className="mt-6 glass-card rounded-3xl p-6 animate-fade-in">
-          <div className="text-center mb-5">
-            <MoodFace score={selectedMood ?? 3} className="w-20 h-20 mx-auto" />
-          </div>
-          <textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className="w-full bg-lavender-50 border border-[#dcebe2] rounded-2xl p-4 text-lg min-h-[80px] focus:ring-2 focus:ring-calm-400 focus:outline-none mb-5 resize-none"
-            dir={dir}
-            placeholder={lang === 'ps' ? 'کومه خبره ولیکئ (اختیاري)...' : lang === 'ur' ? 'کچھ لکھیں (اختیاری)...' : 'Write something (optional)...'}
-          />
-          <div className="flex gap-3">
-            <button
-              onClick={() => { setShowNote(false); setSelectedMood(null); }}
-              className="flex-1 bg-white border border-[#dcebe2] text-ocean-700 py-3 rounded-2xl text-lg font-semibold hover:bg-lavender-100 transition-colors"
-            >
-              {lang === 'ps' ? 'واپس' : lang === 'ur' ? 'واپس' : 'Back'}
-            </button>
-            <button
-              onClick={saveMood}
-              className="flex-1 bg-calm-600 text-white py-3 rounded-2xl text-lg font-bold hover:bg-calm-700 transition-colors duration-300"
-            >
-              {lang === 'ps' ? 'خوندي کړئ' : lang === 'ur' ? 'محفوظ کریں' : 'Save'}
-            </button>
-          </div>
-        </div>
+        </section>
       )}
 
-      {/* History */}
       {entries.length > 0 && (
-        <div className="mt-10">
-          <h3 className="text-lg font-bold text-ocean-700 mb-4">
-            {lang === 'ps' ? 'ستاسو تاریخ' : lang === 'ur' ? 'آپ کی تاریخ' : 'Your History'}
-          </h3>
-          <div className="space-y-2 stagger-children">
-            {entries.slice(0, 10).map((entry, i) => {
-              const m = moods.find(m => m.score === entry.mood);
-              return (
-                <div key={i} className={`flex items-center gap-3 p-3.5 rounded-2xl glass-card`}>
-                  <MoodFace score={m?.score ?? 3} className="w-9 h-9 flex-shrink-0" />
-                  <div className="flex-1">
-                    <span className="text-xs text-gray-500">{entry.date} — {entry.time}</span>
-                    {entry.note && <p className="text-sm text-gray-600 mt-0.5">{entry.note}</p>}
-                  </div>
-                </div>
-              );
-            })}
+        <section className="mb-6">
+          <h3 className="font-bold text-ocean-700 mb-2">{tr({ ps: 'ټول ثبتونه', ur: 'تمام اندراجات', en: 'All check-ins' })}</h3>
+          <div className="space-y-2">
+            {entries.slice(0, 30).map((e, i) => (
+              <div key={i} className="glass-card rounded-2xl p-3 flex items-center gap-3">
+                <MoodFace score={e.mood} className="w-8 h-8 flex-shrink-0" />
+                <span className="flex-1 text-sm text-gray-600">{tr(MOOD_LABELS[e.mood] ?? MOOD_LABELS[3])} · {e.date} {e.time}</span>
+                <button onClick={() => remove(i)} className="text-sm text-red-600 px-2" aria-label={tr({ ps: 'پاک کړئ', ur: 'حذف کریں', en: 'Delete' })}>✕</button>
+              </div>
+            ))}
           </div>
-        </div>
+          {!confirmClear ? (
+            <button onClick={() => setConfirmClear(true)} className="mt-3 text-red-600 font-semibold underline">{tr({ ps: 'د مزاج ټول ثبتونه پاک کړئ', ur: 'تمام موڈ اندراجات حذف کریں', en: 'Delete all mood check-ins' })}</button>
+          ) : (
+            <div className="mt-3 flex items-center gap-2">
+              <span className="text-red-700">{tr({ ps: 'ډاډه یاست؟', ur: 'کیا آپ کو یقین ہے؟', en: 'Are you sure?' })}</span>
+              <button onClick={clearAll} className="bg-red-500 text-white rounded-xl px-4 py-2 font-bold">{tr({ ps: 'هو', ur: 'ہاں', en: 'Yes' })}</button>
+              <button onClick={() => setConfirmClear(false)} className="bg-white border border-[#dcebe2] rounded-xl px-4 py-2">{tr({ ps: 'نه', ur: 'نہیں', en: 'No' })}</button>
+            </div>
+          )}
+        </section>
       )}
+
+      <p className="text-xs text-gray-500 leading-relaxed">
+        {tr({
+          ps: 'دا یوازې ستاسو د خپل ځان لپاره یادښت دی او یوازې په دې ټیلیفون کې ساتل کیږي. دا تشخیص نه دی. که ډېرې ورځې خپه یاست، له ډاکټر یا باوري کس سره خبرې وکړئ.',
+          ur: 'یہ صرف آپ کے اپنے لیے ریکارڈ ہے اور صرف اسی فون پر محفوظ ہے۔ یہ تشخیص نہیں ہے۔ اگر کئی دن سے اداس ہیں تو ڈاکٹر یا کسی قابلِ اعتماد شخص سے بات کریں۔',
+          en: 'This is a record just for you, kept only on this phone. It is not a diagnosis. If you have felt low for many days, talk to a doctor or someone you trust.',
+        })}
+      </p>
     </div>
   );
 }

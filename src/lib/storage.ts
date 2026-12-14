@@ -11,6 +11,8 @@ export const STORAGE_KEYS = {
   games: 'zs-games',
   reminders: 'zs-reminders',
   control: 'zs-control',
+  activity: 'zs-activity',
+  journalLock: 'zs-journal-lock',
 } as const;
 
 export function readJSON<T>(key: string, fallback: T): T {

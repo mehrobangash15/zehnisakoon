@@ -8,6 +8,7 @@ import SectionTile from '@/components/SectionTile';
 import Icon from '@/components/Icon';
 import { SECTIONS } from '@/data/sections';
 import { FEATURED_TOPICS } from '@/data/featured';
+import { dailyFor, DAILY } from '@/data/daily';
 import { useEffect, useState } from 'react';
 
 const TAGLINES: L = {
@@ -27,6 +28,8 @@ export default function Home() {
   const [day, setDay] = useState(0);
   useEffect(() => setDay(dayOfYear()), []);
   const featured = FEATURED_TOPICS[day % FEATURED_TOPICS.length];
+  const [todayAct, setTodayAct] = useState(DAILY[0]);
+  useEffect(() => setTodayAct(dailyFor()), []);
 
   return (
     <div className="max-w-3xl mx-auto px-5 py-6" dir={dir}>
@@ -53,6 +56,16 @@ export default function Home() {
       {/* Mood check-in */}
       <div className="mb-5"><MoodCheckIn /></div>
 
+      {/* Today's activity */}
+      <Link href="/daily" className="block rounded-3xl bg-calm-50 border border-calm-200 p-5 mb-5 hover:border-calm-300">
+        <div className="flex items-center gap-2 text-calm-700 text-sm font-bold mb-1">
+          <Icon name="sun" className="w-5 h-5" />
+          {tr({ ps: 'نن پنځه دقیقې د ځان لپاره', ur: 'آج کے پانچ منٹ اپنے لیے', en: 'Five minutes for yourself today' })}
+        </div>
+        <p className="font-bold text-ocean-700 text-lg">{tr(todayAct.title)}</p>
+        <p className="text-sm text-gray-600 line-clamp-2">{tr(todayAct.how)}</p>
+      </Link>
+
       {/* Six sections */}
       <h2 className="text-lg font-bold text-ocean-700 mb-3">
         {tr({ ps: 'تاسو څه ته اړتیا لرئ؟', ur: 'آپ کو کیا چاہیے؟', en: 'What would help you today?' })}
@@ -63,13 +76,13 @@ export default function Home() {
 
       {/* Calming recommendation + featured learning */}
       <div className="grid sm:grid-cols-2 gap-3 mb-6">
-        <Link href="/exercises#breathing" className="glass-card rounded-3xl p-5 block hover:border-calm-300">
+        <Link href="/games/breathing" className="glass-card rounded-3xl p-5 block hover:border-calm-300">
           <div className="flex items-center gap-2 text-calm-600 text-sm font-bold mb-1">
             <Icon name="wind" className="w-5 h-5" />
             {tr({ ps: 'اوس د آرامۍ لپاره', ur: 'ابھی سکون کے لیے', en: 'Calm down now' })}
           </div>
           <p className="font-bold text-ocean-700 mb-1">{tr({ ps: 'دوه دقیقې ارامه ساه', ur: 'دو منٹ آرام سے سانس', en: 'Two minutes of easy breathing' })}</p>
-          <p className="text-sm text-gray-500">{tr({ ps: 'ورو ساه واخلئ او ورو یې پرېږدئ. هر وخت درېدلی شئ.', ur: 'آہستہ سانس لیں اور آہستہ چھوڑیں۔ جب چاہیں رک سکتے ہیں۔', en: 'Breathe in slowly, breathe out slowly. Stop any time.' })}</p>
+          <p className="text-sm text-gray-500">{tr({ ps: 'د پوکاڼي سره ساه واخلئ او پرېږدئ. هر وخت درېدلی شئ.', ur: 'بلبلے کے ساتھ سانس لیں اور چھوڑیں۔ جب چاہیں رک سکتے ہیں۔', en: 'Breathe with the bubble. Stop any time.' })}</p>
         </Link>
         <Link href={`/library#${featured.id}`} className="glass-card rounded-3xl p-5 block hover:border-calm-300">
           <div className="flex items-center gap-2 text-calm-600 text-sm font-bold mb-1">

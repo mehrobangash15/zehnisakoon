@@ -1,4 +1,5 @@
 import { readJSON, writeJSON, STORAGE_KEYS, todayKey } from './storage';
+import { logActivity } from './activity';
 
 export type MoodFactor = 'family' | 'work' | 'money' | 'health' | 'relationships' | 'loneliness' | 'studies' | 'other';
 
@@ -40,5 +41,6 @@ export function addMood(partial: Omit<MoodEntry, 'date' | 'time' | 'ts' | 'day'>
   };
   const updated = [entry, ...loadMoods()];
   saveMoods(updated);
+  logActivity('mood');
   return updated;
 }

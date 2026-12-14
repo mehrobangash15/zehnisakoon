@@ -5,6 +5,7 @@ import { LanguageProvider } from '@/lib/LanguageContext';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import OfflineStatus from '@/components/OfflineStatus';
+import ReminderWatcher from '@/components/ReminderWatcher';
 
 // English: Nunito, rounded like the letters in the logo
 const nunito = Nunito({
@@ -63,6 +64,7 @@ export default function RootLayout({
           </main>
           <SiteFooter />
           <OfflineStatus />
+          <ReminderWatcher />
         </LanguageProvider>
       </body>
     </html>
