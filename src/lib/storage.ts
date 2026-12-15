@@ -33,21 +33,49 @@ export function writeJSON(key: string, value: unknown) {
   }
 }
 
-/** Remove every ZehniSakoon item from this device, including offline caches. */
-export async function deleteAllLocalData(keepLanguage = true) {
-  const keys: string[] = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (k && k.startsWith('zs-')) keys.push(k);
+/**
+ * Remove every personal record ZehniSakoon keeps on this device:
+ * - every localStorage and sessionStorage key that starts with "zs-"
+ *   (mood, journal, encrypted journal, letters, garden, games, reminders,
+ *   activity log, doctor-visit notes, chosen district...)
+ * - any IndexedDB database whose name starts with "zs" (none are used today;
+ *   this keeps the promise true if one is added later)
+ * - any Cache Storage cache named "zs-private-*" (none are used today)
+ * The offline copy of the app itself ("zs-app-*" caches) holds only public
+ * pages, images and code, never personal data, so it is kept: the app still
+ * works offline afterwards. Nothing belonging to other websites is touched.
+ * Returns the number of personal items removed.
+ */
+export async function deleteAllLocalData(keepLanguage = true): Promise<number> {
+  let removed = 0;
+  for (const store of [localStorage, sessionStorage]) {
+    const keys: string[] = [];
+    for (let i = 0; i < store.length; i++) {
+      const k = store.key(i);
+      if (k && k.startsWith('zs-')) keys.push(k);
+    }
+    keys.forEach((k) => {
+      if (keepLanguage && k === STORAGE_KEYS.lang) return;
+      store.removeItem(k);
+      removed++;
+    });
   }
-  keys.forEach((k) => {
-    if (keepLanguage && k === STORAGE_KEYS.lang) return;
-    localStorage.removeItem(k);
-  });
+  try {
+    const idb = indexedDB as IDBFactory & { databases?: () => Promise<{ name?: string }[]> };
+    const dbs = idb.databases ? await idb.databases() : [];
+    await Promise.all(dbs.filter((d) => d.name?.startsWith('zs')).map((d) => new Promise<void>((res) => {
+      const r = indexedDB.deleteDatabase(d.name!);
+      r.onsuccess = r.onerror = r.onblocked = () => res();
+      removed++;
+    })));
+  } catch { /* IndexedDB unavailable: nothing to delete */ }
   if ('caches' in window) {
     const names = await caches.keys();
-    await Promise.all(names.filter((n) => n.startsWith('zs-')).map((n) => caches.delete(n)));
+    const priv = names.filter((n) => n.startsWith('zs-private-'));
+    await Promise.all(priv.map((n) => caches.delete(n)));
+    removed += priv.length;
   }
+  return removed;
 }
 
 /** Local date as YYYY-MM-DD (not UTC), so "today" matches the user's day. */

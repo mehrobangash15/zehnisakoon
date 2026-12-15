@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useLanguage, L } from '@/lib/LanguageContext';
 import BrandMark from './BrandMark';
+import { APP_VERSION_LABEL } from '@/lib/app-config';
 
 type FLink = { href: string; label: L };
 const COLS: { title: L; links: FLink[] }[] = [
@@ -87,11 +88,11 @@ export default function SiteFooter() {
               en: 'ZehniSakoon does not replace a doctor or psychologist. In an emergency, call 1122.',
             })}
           </p>
-          <p className="flex-shrink-0">
+          <p className="flex-shrink-0" data-testid="app-version">
             {tr({
-              ps: 'ذهني سکون v3.0 · وړیا · د خیبر پښتونخوا لپاره',
-              ur: 'ذہنی سکون v3.0 · مفت · خیبر پختونخوا کے لیے',
-              en: 'ZehniSakoon v3.0 · Free · Made for Khyber Pakhtunkhwa',
+              ps: `ذهني سکون ${APP_VERSION_LABEL} · وړیا · د خیبر پښتونخوا لپاره`,
+              ur: `ذہنی سکون ${APP_VERSION_LABEL} · مفت · خیبر پختونخوا کے لیے`,
+              en: `ZehniSakoon ${APP_VERSION_LABEL} · Free · Made for Khyber Pakhtunkhwa`,
             })}
           </p>
         </div>

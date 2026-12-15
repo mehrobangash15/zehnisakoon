@@ -1,7 +1,9 @@
 import type { L } from '@/lib/LanguageContext';
 
 // Each summary matches the published paper. Links go to the paper or the
-// publisher's summary. Checked 14 December 2026.
+// publisher's summary. Checked 15 December 2026 (v3.1 audit): Thinking
+// Healthy 23% vs 53% at 6 months; PM+ Peshawar JAMA 2016; WHO 2022 report;
+// Friendship Bench 13.7% vs 49.9% (shown rounded); Linardon 2019, 66 RCTs.
 export type Study = { title: L; summary: L; citation: string; url: string; region: 'pk' | 'world' };
 
 export const STUDIES: Study[] = [
@@ -22,7 +24,7 @@ export const STUDIES: Study[] = [
     summary: {
       ps: 'د نړیوال روغتیا سازمان دا پروګرام په پېښور کې وازمویل شو. روزل شویو عامو مرستندویانو پنځه ناستې وکړې، او د خفګان او اندېښنې نښې په ډاګه کمې شوې.',
       ur: 'عالمی ادارۂ صحت کا یہ پروگرام پشاور میں آزمایا گیا۔ تربیت یافتہ عام مددگاروں نے پانچ نشستیں کیں، اور ڈپریشن اور پریشانی کی علامات واضح طور پر کم ہوئیں۔',
-      en: 'This WHO programme was tested in Peshawar. Trained lay helpers gave five sessions, and symptoms of depression and anxiety fell clearly more than with usual care.',
+      en: 'This WHO programme was tested in a randomised trial in Peshawar. Trained lay helpers gave five sessions, and symptoms of depression and anxiety fell more than with usual care after three months.',
     },
     citation: 'Rahman A, et al. JAMA 2016;316(24):2609–2617',
     url: 'https://www.who.int/news-room/feature-stories/detail/who-behavioural-intervention-shows-promise-for-treating-depression-and-anxiety-in-conflict-affected-areas',
@@ -35,7 +37,7 @@ export const STUDIES: Study[] = [
       ur: 'پاکستان میں ہر ایک لاکھ افراد کے لیے تقریباً ۰.۱۹ ماہرِ نفسیات (سائیکاٹرسٹ) ہیں۔ اسی لیے آسان، مفت اور اپنی زبان میں وسائل اہم ہیں۔',
       en: 'Pakistan has about 0.19 psychiatrists per 100,000 people. That is why simple, free tools in local languages matter.',
     },
-    citation: 'Thompson AM, Saleem SM. Frontiers in Health Services 2025',
+    citation: 'Thompson AM, Saleem SM. Frontiers in Health Services 2025 (opinion article, citing Sikander S, Lancet Psychiatry 2020)',
     url: 'https://www.frontiersin.org/articles/10.3389/frhs.2024.1471528/full',
   },
   {

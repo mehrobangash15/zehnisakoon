@@ -8,6 +8,7 @@ import Icon from './Icon';
 export default function OfflineStatus() {
   const { tr, dir } = useLanguage();
   const [online, setOnline] = useState(true);
+  const [updated, setUpdated] = useState(false);
 
   useEffect(() => {
     setOnline(navigator.onLine);
@@ -16,15 +17,29 @@ export default function OfflineStatus() {
     window.addEventListener('online', on);
     window.addEventListener('offline', off);
 
+    const onMsg = (e: MessageEvent) => { if (e.data?.type === 'zs-updated') setUpdated(true); };
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
-      navigator.serviceWorker.register('/sw.js').catch(() => { /* offline mode simply stays off */ });
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => { /* offline mode simply stays off */ });
+      navigator.serviceWorker.addEventListener('message', onMsg);
     }
     return () => {
+      navigator.serviceWorker?.removeEventListener('message', onMsg);
       window.removeEventListener('online', on);
       window.removeEventListener('offline', off);
     };
   }, []);
 
+  if (updated) {
+    // A new version finished installing. We never reload by ourselves (that
+    // could lose something the person is typing); they choose when.
+    return (
+      <div dir={dir} role="status" data-testid="update-ready" className="fixed bottom-[80px] md:bottom-3 inset-x-3 z-50 mx-auto max-w-md rounded-2xl bg-white border border-calm-300 shadow-lg px-4 py-3 text-sm flex items-center gap-3">
+        <span className="flex-1 text-gray-700">{tr({ ps: 'د ذهني سکون نوې نسخه چمتو ده.', ur: 'ذہنی سکون کا نیا ورژن تیار ہے۔', en: 'A new version of ZehniSakoon is ready.' })}</span>
+        <button onClick={() => location.reload()} className="bg-ocean-700 text-white rounded-full px-3 py-2 font-bold">{tr({ ps: 'تازه کړئ', ur: 'ریفریش کریں', en: 'Reload' })}</button>
+        <button onClick={() => setUpdated(false)} className="text-gray-500 px-2">{tr({ ps: 'وروسته', ur: 'بعد میں', en: 'Later' })}</button>
+      </div>
+    );
+  }
   if (online) return null;
   return (
     <div dir={dir} role="status" className="fixed bottom-[80px] md:bottom-3 inset-x-3 z-50 mx-auto max-w-md rounded-2xl bg-ocean-800 text-white px-4 py-3 text-sm flex items-center gap-3 shadow-lg">

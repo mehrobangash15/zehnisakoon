@@ -153,9 +153,9 @@ export default function CrisisPage() {
 
       <p className="text-xs text-gray-500 leading-relaxed">
         {tr({
-          ps: 'موږ هره شمېره له عامه سرچینو سره چک کړې. وختونه او شتون بدلېدای شي. که یوه شمېره کار نه کوي، ۱۱۲۲ ته زنګ ووهئ.',
-          ur: 'ہم نے ہر نمبر عوامی ذرائع سے چیک کیا ہے۔ اوقات اور دستیابی بدل سکتی ہے۔ اگر کوئی نمبر کام نہ کرے تو ۱۱۲۲ پر کال کریں۔',
-          en: 'We checked every number against a public source. Hours and availability can change. If a number does not work, call 1122.',
+          ps: 'هر کارت ښيي چې شمېره له کومې سرچینې او کله تصدیق شوې. وختونه او شتون بدلېدای شي. ۱۱۶۶ د روغتیا معلوماتو لاین دی، د بحران لاین نه دی. که یوه شمېره کار نه کوي، ۱۱۲۲ ته زنګ ووهئ. دا پاڼه نوم لیکنې ته اړتیا نه لري او آفلاین هم کار کوي.',
+          ur: 'ہر کارڈ بتاتا ہے کہ نمبر کس ذریعے سے اور کب تصدیق ہوا۔ اوقات اور دستیابی بدل سکتی ہے۔ ۱۱۶۶ صحت کی معلومات کی لائن ہے، بحران کی لائن نہیں۔ اگر کوئی نمبر کام نہ کرے تو ۱۱۲۲ پر کال کریں۔ اس صفحے کے لیے رجسٹریشن ضروری نہیں اور یہ آف لائن بھی کام کرتا ہے۔',
+          en: 'Each card shows where and when its number was confirmed. Hours and availability can change. 1166 is a health information line, not a crisis line. If a number does not work, call 1122. This page needs no sign-up and also works offline.',
         })}
       </p>
     </div>

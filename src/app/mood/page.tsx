@@ -47,6 +47,13 @@ function lastDays(n: number) {
   return out;
 }
 
+/** The local calendar day of an entry, also for entries saved before v2. */
+function dayOf(e: MoodEntry): string | undefined {
+  if (e.day) return e.day;
+  if (e.ts) return todayKey(new Date(e.ts));
+  return undefined;
+}
+
 function avg(nums: number[]) { return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null; }
 
 function BarChart({ days, values, max, color, label }: { days: string[]; values: (number | null)[]; max: number; color: string; label: string }) {
@@ -68,7 +75,7 @@ function BarChart({ days, values, max, color, label }: { days: string[]; values:
 }
 
 export default function MoodPage() {
-  const { tr, dir } = useLanguage();
+  const { tr, dir, lang } = useLanguage();
   const [entries, setEntries] = useState<MoodEntry[]>([]);
   const [acts, setActs] = useState<ReturnType<typeof loadActivity>>([]);
   const [mood, setMood] = useState<number | null>(null);
@@ -78,6 +85,7 @@ export default function MoodPage() {
   const [range, setRange] = useState<7 | 30>(7);
   const [savedMsg, setSavedMsg] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => { setEntries(loadMoods()); setActs(loadActivity()); }, []);
 
@@ -98,9 +106,15 @@ export default function MoodPage() {
   function clearAll() { setEntries([]); saveMoods([]); setConfirmClear(false); }
 
   const days = useMemo(() => lastDays(range), [range]);
+  // Show dates in the reader's language and local time zone (older entries keep their saved text)
+  const locale = lang === 'en' ? 'en-GB' : lang === 'ur' ? 'ur-PK' : 'ps-AF';
+  const when = (e: MoodEntry) => e.ts
+    ? new Date(e.ts).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : `${e.date} ${e.time}`;
   const byDay = useMemo(() => {
     const m: Record<string, MoodEntry[]> = {};
-    entries.forEach((e) => { if (e.day) (m[e.day] ||= []).push(e); });
+    // Older entries (before v2) have no `day`: work it out from the timestamp
+    entries.forEach((e) => { const d = dayOf(e); if (d) (m[d] ||= []).push(e); });
     return m;
   }, [entries]);
   const moodVals = days.map((d) => avg((byDay[d] || []).map((e) => e.mood)));
@@ -111,7 +125,8 @@ export default function MoodPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-5 py-6" dir={dir}>
-      <PageHeader title={{ ps: 'د مزاج ډشبورډ', ur: 'موڈ ڈیش بورڈ', en: 'Wellbeing dashboard' }} backHref="/wellness" />
+      <PageHeader title={{ ps: 'د مزاج ډشبورډ', ur: 'موڈ ڈیش بورڈ', en: 'Wellbeing dashboard' }} backHref="/wellness"
+        intro={{ ps: 'دا د ځان د پېژندنې یوه شخصي وسیله ده، کلینیکي ارزونه نه ده. ګرافونه یوازې ستاسو له خپلو ثبتونو جوړېږي.', ur: 'یہ اپنے آپ کو سمجھنے کا ایک ذاتی ذریعہ ہے، کلینیکل جائزہ نہیں۔ گراف صرف آپ کے اپنے اندراجات سے بنتے ہیں۔', en: 'A personal reflection tool, not a clinical assessment. The charts are drawn only from what you have saved.' }} />
 
       {/* Check-in */}
       <section className="glass-card rounded-3xl p-5 mb-6">
@@ -171,12 +186,16 @@ export default function MoodPage() {
       <div className="grid sm:grid-cols-2 gap-3 mb-6">
         <section className="glass-card rounded-2xl p-4">
           <h3 className="font-bold text-ocean-700 mb-2">{tr({ ps: 'مزاج', ur: 'موڈ', en: 'Mood' })}</h3>
-          <BarChart days={days} values={moodVals} max={5} color="#3f9e8f" label={tr({ ps: 'د مزاج ګراف', ur: 'موڈ کا گراف', en: 'Mood chart' })} />
-          <p className="text-xs text-gray-500 mt-1">{tr({ ps: 'لوړ = ښه مزاج', ur: 'اونچا = بہتر موڈ', en: 'Higher = better mood' })}</p>
+          {moodVals.every((v) => v === null)
+            ? <p className="text-sm text-gray-500 py-6 text-center" data-testid="mood-chart-empty">{tr({ ps: 'په دې ورځو کې لا هیڅ ثبت نشته. ګراف یوازې ستاسو له خپلو ثبتونو جوړېږي.', ur: 'ان دنوں میں ابھی کوئی اندراج نہیں۔ گراف صرف آپ کے اپنے اندراجات سے بنتا ہے۔', en: 'No check-ins in these days yet. The chart is drawn only from your own entries.' })}</p>
+            : <BarChart days={days} values={moodVals} max={5} color="#3f9e8f" label={tr({ ps: 'د مزاج ګراف', ur: 'موڈ کا گراف', en: 'Mood chart' })} />}
+          <p className="text-xs text-gray-500 mt-1">{tr({ ps: 'لوړ = ښه مزاج · ټکی = هغه ورځ چې ثبت نه لري (دا سمه ده)', ur: 'اونچا = بہتر موڈ · نقطہ = وہ دن جس کا اندراج نہیں (یہ ٹھیک ہے)', en: 'Higher = better mood · dot = a day with no check-in (that is fine)' })}</p>
         </section>
         <section className="glass-card rounded-2xl p-4">
           <h3 className="font-bold text-ocean-700 mb-2">{tr({ ps: 'خوب', ur: 'نیند', en: 'Sleep' })}</h3>
-          <BarChart days={days} values={sleepVals} max={5} color="#7aa7e0" label={tr({ ps: 'د خوب ګراف', ur: 'نیند کا گراف', en: 'Sleep chart' })} />
+          {sleepVals.every((v) => v === null)
+            ? <p className="text-sm text-gray-500 py-6 text-center">{tr({ ps: 'لا د خوب هیڅ ځواب نشته. د مزاج د ثبت پر مهال «خوب مو څنګه و؟» ته ځواب ورکړئ.', ur: 'ابھی نیند کا کوئی جواب نہیں۔ موڈ درج کرتے وقت «نیند کیسی رہی؟» کا جواب دیں۔', en: 'No sleep answers yet. Answer “How did you sleep?” when you check in.' })}</p>
+            : <BarChart days={days} values={sleepVals} max={5} color="#7aa7e0" label={tr({ ps: 'د خوب ګراف', ur: 'نیند کا گراف', en: 'Sleep chart' })} />}
           <p className="text-xs text-gray-500 mt-1">{tr({ ps: 'لوړ = ښه خوب', ur: 'اونچا = بہتر نیند', en: 'Higher = slept better' })}</p>
         </section>
       </div>
@@ -199,7 +218,7 @@ export default function MoodPage() {
             {reflections.map((e, i) => (
               <div key={i} className="glass-card rounded-2xl p-3 flex gap-3">
                 <MoodFace score={e.mood} className="w-8 h-8 flex-shrink-0" />
-                <div><p className="text-xs text-gray-500">{e.date} {e.time}</p><p className="text-gray-700">{e.note}</p></div>
+                <div><p className="text-xs text-gray-500">{when(e)}</p><p className="text-gray-700">{e.note}</p></div>
               </div>
             ))}
           </div>
@@ -210,14 +229,17 @@ export default function MoodPage() {
         <section className="mb-6">
           <h3 className="font-bold text-ocean-700 mb-2">{tr({ ps: 'ټول ثبتونه', ur: 'تمام اندراجات', en: 'All check-ins' })}</h3>
           <div className="space-y-2">
-            {entries.slice(0, 30).map((e, i) => (
+            {(showAll ? entries : entries.slice(0, 30)).map((e, i) => (
               <div key={i} data-testid="mood-entry" data-mood={e.mood} className="glass-card rounded-2xl p-3 flex items-center gap-3">
                 <MoodFace score={e.mood} className="w-8 h-8 flex-shrink-0" />
-                <span className="flex-1 text-sm text-gray-600">{tr(MOOD_LABELS[e.mood] ?? MOOD_LABELS[3])} · {e.date} {e.time}</span>
+                <span className="flex-1 text-sm text-gray-600">{tr(MOOD_LABELS[e.mood] ?? MOOD_LABELS[3])} · {when(e)}</span>
                 <button data-testid="mood-delete" onClick={() => remove(i)} className="text-sm text-red-600 px-2" aria-label={tr({ ps: 'پاک کړئ', ur: 'حذف کریں', en: 'Delete' })}>✕</button>
               </div>
             ))}
           </div>
+          {entries.length > 30 && !showAll && (
+            <button onClick={() => setShowAll(true)} className="mt-3 me-4 text-ocean-700 font-semibold underline">{tr({ ps: `ټول ${entries.length} ثبتونه وښایاست`, ur: `تمام ${entries.length} اندراجات دکھائیں`, en: `Show all ${entries.length} check-ins` })}</button>
+          )}
           {!confirmClear ? (
             <button onClick={() => setConfirmClear(true)} className="mt-3 text-red-600 font-semibold underline">{tr({ ps: 'د مزاج ټول ثبتونه پاک کړئ', ur: 'تمام موڈ اندراجات حذف کریں', en: 'Delete all mood check-ins' })}</button>
           ) : (

@@ -3,8 +3,20 @@
 import { useState, useEffect } from 'react';
 import { useLanguage } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
+import ReviewNotice from '@/components/ReviewNotice';
+import { GENERAL_HELP, WHO } from '@/data/articles';
 
 type Topic = 'depression' | 'anxiety' | 'ptsd' | 'stigma' | 'sleep' | 'anger';
+
+/** Genuine sources for each topic (WHO fact sheets and guides). */
+const LIBRARY_REFS: Partial<Record<Topic, { label: string; url: string }[]>> = {
+  depression: [WHO.depression, WHO.thinkingHealthy],
+  anxiety: [WHO.anxiety, WHO.selfHelp],
+  ptsd: [WHO.emergencies, WHO.pmplus],
+  stigma: [WHO.disorders],
+  sleep: [WHO.adolescents],
+  anger: [WHO.selfHelp],
+};
 
 const topicIcons: Record<Topic, React.ReactNode> = {
   depression: (
@@ -49,7 +61,7 @@ const topicGradients: Record<Topic, string> = {
 };
 
 export default function LibraryPage() {
-  const { t, dir, lang } = useLanguage();
+  const { t, tr, dir, lang } = useLanguage();
   const [activeTopic, setActiveTopic] = useState<Topic | null>(null);
 
   // Open a topic straight from a link such as /library#sleep
@@ -79,9 +91,9 @@ export default function LibraryPage() {
         {
           heading: { ps: 'دا څه ده؟', ur: 'یہ کیا ہے؟', en: 'What is it?' },
           body: {
-            ps: 'کله ناکله هر څوک خفه کیږي. مګر کله چې دا اداسی ډیره اوږده وي، او هیڅ شی ښه نه احساسیږي، نو دا یوه ستونزه ده. دا خپله غلطي نه ده — دا یو ناروغي ده چې علاج لري.',
-            ur: 'کبھی کبھار ہر کوئی اداس ہوتا ہے۔ لیکن جب یہ اداسی بہت لمبی ہو، اور کوئی چیز اچھی نہ لگے، تو یہ ایک مسئلہ ہے۔ یہ آپ کی غلطی نہیں — یہ ایک بیماری ہے جس کا علاج ہو سکتا ہے۔',
-            en: 'Everyone feels sad sometimes. But when the sadness lasts a very long time and nothing feels good anymore, it is a problem. It is not your fault — it is an illness that can be treated.',
+            ps: 'کله ناکله هر څوک خفه کیږي. خو که خپګان یا له شیانو د خوند ورکېدل د دوو اونیو یا ډېر وخت لپاره اکثره ورځې دوام وکړي او ورځنی ژوند ګران کړي، کېدای شي دا خفګان (ډیپریشن) وي. دا ستاسو ګناه یا کمزوري نه ده، او درملنه یې شته.',
+            ur: 'کبھی کبھار ہر کوئی اداس ہوتا ہے۔ لیکن اگر اداسی یا چیزوں میں دلچسپی ختم ہونا دو ہفتے یا زیادہ تک اکثر دن رہے اور روزمرہ زندگی مشکل بنا دے، تو یہ ڈپریشن ہو سکتا ہے۔ یہ آپ کی غلطی یا کمزوری نہیں، اور اس کا علاج موجود ہے۔',
+            en: 'Everyone feels sad sometimes. But when low mood or loss of interest lasts most days for two weeks or more and makes daily life hard, it may be depression. It is not your fault or a weakness, and it can be treated.',
           },
         },
         {
@@ -95,9 +107,9 @@ export default function LibraryPage() {
         {
           heading: { ps: 'څه کولی شئ؟', ur: 'کیا کر سکتے ہیں؟', en: 'What can you do?' },
           body: {
-            ps: '✓ د چا سره خبرې وکړئ\n✓ هره ورځ لږ تګ راتګ وکړئ\n✓ ځان سره مهربانه اوسئ\n✓ ماهر سره خبرې وکړئ — مرسته شته',
-            ur: '✓ کسی سے بات کریں\n✓ ہر روز تھوڑا چلیں پھریں\n✓ اپنے ساتھ مہربان رہیں\n✓ ماہر سے بات کریں — مدد موجود ہے',
-            en: '✓ Talk to someone\n✓ Walk a little every day\n✓ Be kind to yourself\n✓ Talk to an expert — help is available',
+            ps: '✓ د چا سره خبرې وکړئ\n✓ هره ورځ یو کوچنی کار وکړئ چې پخوا مو ورته ارزښت ورکاوه، که څه هم زړه مو نه غواړي\n✓ هره ورځ لږ تګ راتګ وکړئ\n✓ کله چې سخت فکرونه راشي، ځان وپوښتئ: ایا دا په بشپړه توګه رښتیا دي؟ زما ملګري به څه ویل؟\n✓ ماهر سره خبرې وکړئ — مرسته شته\n✓ که د ژوند پای ته رسولو فکرونه لرئ، همدا اوس مرسته وغواړئ (۱۱۲۲)',
+            ur: '✓ کسی سے بات کریں\n✓ روزانہ کوئی ایک چھوٹا کام کریں جو پہلے آپ کے لیے اہم تھا، چاہے دل نہ چاہے\n✓ ہر روز تھوڑا چلیں پھریں\n✓ جب سخت خیالات آئیں تو خود سے پوچھیں: کیا یہ پوری طرح سچ ہے؟ میرا دوست کیا کہتا؟\n✓ ماہر سے بات کریں — مدد موجود ہے\n✓ اگر زندگی ختم کرنے کے خیالات ہوں تو ابھی مدد لیں (۱۱۲۲)',
+            en: '✓ Talk to someone\n✓ Do one small thing each day that used to matter to you, even if you do not feel like it\n✓ Walk a little every day\n✓ When harsh thoughts come, ask: is this completely true? What would I tell a friend?\n✓ Talk to an expert — help is available\n✓ If you have thoughts of ending your life, get help now (1122)',
           },
         },
       ],
@@ -108,9 +120,9 @@ export default function LibraryPage() {
         {
           heading: { ps: 'دا څه ده؟', ur: 'یہ کیا ہے؟', en: 'What is it?' },
           body: {
-            ps: 'لږه پریشاني عادي ده. مګر کله چې تاسو ډیر ویریږئ، زړه تیزیږي، او د تنفس ستونزه شي — نو دا د پریشانۍ ناروغي ده. دا عام ده او علاج لري.',
-            ur: 'تھوڑی فکر عام ہے۔ لیکن جب بہت زیادہ ڈر لگے، دل تیز دھڑکے، اور سانس مشکل ہو — تو یہ پریشانی کی بیماری ہے۔ یہ عام ہے اور علاج ہو سکتا ہے۔',
-            en: 'A little worry is normal. But when you feel very scared, your heart beats fast, and it is hard to breathe — that is an anxiety problem. It is common and can be treated.',
+            ps: 'لږه اندېښنه عادي ده او بدن مو له خطر څخه ساتي. خو که اندېښنه یا وېره ډېره شي، کنټرول یې ګران وي، ډېر وخت دوام وکړي او ورځنی ژوند خراب کړي، کېدای شي د اندېښنې ستونزه وي. زړه درزېدل او چټکه ساه د بدن د خطر زنګ نښې دي. دا عام دي او درملنه لري.',
+            ur: 'تھوڑی فکر عام ہے اور جسم کو خطرے سے بچاتی ہے۔ لیکن اگر فکر یا ڈر بہت زیادہ ہو، قابو میں نہ آئے، لمبے عرصے تک رہے اور روزمرہ زندگی متاثر کرے، تو یہ پریشانی (اینگزائٹی) کا مسئلہ ہو سکتا ہے۔ دل تیز دھڑکنا اور تیز سانس جسم کے خطرے کے الارم کی نشانیاں ہیں۔ یہ عام ہے اور علاج ہو سکتا ہے۔',
+            en: 'A little worry is normal and helps keep us safe. But when worry or fear is strong, hard to control, lasts a long time and gets in the way of daily life, it may be an anxiety problem. A racing heart and fast breathing are the body’s alarm system. Anxiety problems are common and can be treated.',
           },
         },
         {
@@ -124,9 +136,9 @@ export default function LibraryPage() {
         {
           heading: { ps: 'څه کولی شئ؟', ur: 'کیا کر سکتے ہیں؟', en: 'What can you do?' },
           body: {
-            ps: '✓ ورو سانس واخلئ\n✓ د ۵-۴-۳-۲-۱ تمرین وکړئ\n✓ لږ تګ راتګ وکړئ\n✓ چای یا قهوه کم کړئ\n✓ ماهر سره خبرې وکړئ',
-            ur: '✓ آہستہ سانس لیں\n✓ ۵-۴-۳-۲-۱ کی مشق کریں\n✓ تھوڑا چلیں پھریں\n✓ چائے یا کافی کم کریں\n✓ ماہر سے بات کریں',
-            en: '✓ Breathe slowly\n✓ Do the 5-4-3-2-1 exercise\n✓ Walk a little\n✓ Drink less tea or coffee\n✓ Talk to an expert',
+            ps: '✓ ورو او په آرامۍ ساه واخلئ\n✓ د ۵-۴-۳-۲-۱ تمرین وکړئ\n✓ له هغو شیانو چې ترې ډډه کوئ، ورو ورو او په کوچنیو ګامونو مخ شئ\n✓ لږ تګ راتګ وکړئ\n✓ چای یا قهوه کم کړئ\n✓ ماهر سره خبرې وکړئ',
+            ur: '✓ آہستہ اور آرام سے سانس لیں\n✓ ۵-۴-۳-۲-۱ کی مشق کریں\n✓ جن چیزوں سے آپ بچتے ہیں، ان کا سامنا آہستہ آہستہ چھوٹے قدموں میں کریں\n✓ تھوڑا چلیں پھریں\n✓ چائے یا کافی کم کریں\n✓ ماہر سے بات کریں',
+            en: '✓ Breathe slowly and comfortably\n✓ Do the 5-4-3-2-1 exercise\n✓ Face things you avoid gradually, in small steps\n✓ Walk a little\n✓ Drink less tea or coffee\n✓ Talk to an expert',
           },
         },
       ],
@@ -137,9 +149,9 @@ export default function LibraryPage() {
         {
           heading: { ps: 'دا څه ده؟', ur: 'یہ کیا ہے؟', en: 'What is it?' },
           body: {
-            ps: 'کله چې یو ډیر بد واقعه شي (سیلاب، زلزله، تاوتریخوالی) — وروسته یې بد یادونه راځي، ویره راځي، او خوب خرابیږي. دا عادي غبرګون دی. مرسته شته.',
-            ur: 'جب کوئی بہت بری واقعہ ہو (سیلاب، زلزلہ، تشدد) — اس کے بعد بری یادیں آتی ہیں، ڈر لگتا ہے، اور نیند خراب ہوتی ہے۔ یہ عام ردعمل ہے۔ مدد موجود ہے۔',
-            en: 'When something very bad happens (flood, earthquake, violence) — afterwards bad memories come back, you feel scared, and sleep gets bad. This is a normal reaction. Help is available.',
+            ps: 'کله چې یو ډیر بد واقعه شي (سیلاب، زلزله، تاوتریخوالی) — وروسته یې بد یادونه راځي، ویره راځي، او خوب خرابیږي. دا عام غبرګونونه دي. که له یوې میاشتې زیات دوام وکړي یا ورځنی ژوند ګران کړي، مرسته شته.',
+            ur: 'جب کوئی بہت بری واقعہ ہو (سیلاب، زلزلہ، تشدد) — اس کے بعد بری یادیں آتی ہیں، ڈر لگتا ہے، اور نیند خراب ہوتی ہے۔ یہ عام ردعمل ہیں۔ اگر یہ ایک ماہ سے زیادہ رہیں یا روزمرہ زندگی مشکل بنائیں تو مدد موجود ہے۔',
+            en: 'When something very bad happens (flood, earthquake, violence) — afterwards bad memories come back, you feel scared, and sleep gets bad. These are common reactions. If they last more than a month or make daily life hard, help is available.',
           },
         },
         {
@@ -166,17 +178,17 @@ export default function LibraryPage() {
         {
           heading: { ps: 'دا څه ده؟', ur: 'یہ کیا ہے؟', en: 'What is it?' },
           body: {
-            ps: 'ډیری خلک فکر کوي چې د دماغي ناروغۍ خبره کول شرم ده. دا غلط ده. دماغي ناروغي هم د بدن ناروغي ده — لکه چې تبه درلودل شرم نه ده.',
-            ur: 'بہت سے لوگ سوچتے ہیں کہ ذہنی بیماری کی بات کرنا شرم ہے۔ یہ غلط ہے۔ ذہنی بیماری بھی جسم کی بیماری ہے — جیسے بخار ہونا شرم نہیں ہے۔',
-            en: 'Many people think talking about mental illness is shameful. This is wrong. Mental illness is also a body illness — just like having a fever is not shameful.',
+            ps: 'ډیری خلک فکر کوي چې د دماغي ناروغۍ خبره کول شرم ده. دا غلط ده. ذهني روغتیا ستونزې هم د روغتیا ستونزې دي، لکه نورې ناروغۍ. مرستې ته اړتیا شرم نه ده.',
+            ur: 'بہت سے لوگ سوچتے ہیں کہ ذہنی بیماری کی بات کرنا شرم ہے۔ یہ غلط ہے۔ ذہنی صحت کے مسائل بھی صحت کے مسائل ہیں، دوسری بیماریوں کی طرح۔ مدد کی ضرورت ہونا شرم کی بات نہیں۔',
+            en: 'Many people think talking about mental illness is shameful. This is wrong. Mental health problems are health problems, like any other illness. Needing help is nothing to be ashamed of.',
           },
         },
         {
           heading: { ps: 'رښتیا', ur: 'حقیقت', en: 'The Truth' },
           body: {
-            ps: '• دماغي ناروغي عام ده — هر ۳ کسانو کې ۱ تجربه کوي\n• دا ستاسو غلطي نه ده\n• دا ضعیفي نه ده — دا تکلیف ده\n• علاج شته\n• مرسته غوښتل شجاعت ده',
-            ur: '• ذہنی بیماری عام ہے — ہر ۳ میں سے ۱ شخص کو ہوتی ہے\n• یہ آپ کی غلطی نہیں ہے\n• یہ کمزوری نہیں — یہ تکلیف ہے\n• علاج ہو سکتا ہے\n• مدد مانگنا بہادری ہے',
-            en: '• Mental illness is common — 1 in 3 people experience it\n• It is not your fault\n• It is not weakness — it is a difficulty\n• It can be treated\n• Asking for help is bravery',
+            ps: '• ذهني ستونزې عامې دي — د نړیوال روغتیا سازمان په وینا، په ۲۰۱۹ کې په نړۍ کې هر ۸ کسانو کې ۱ له ذهني ناروغۍ سره ژوند کاوه\n• دا ستاسو غلطي نه ده\n• دا ضعیفي نه ده — دا تکلیف ده\n• علاج شته\n• مرسته غوښتل شجاعت ده',
+            ur: '• ذہنی مسائل عام ہیں — عالمی ادارۂ صحت کے مطابق ۲۰۱۹ میں دنیا میں ہر ۸ میں سے ۱ شخص کسی ذہنی بیماری کے ساتھ جی رہا تھا\n• یہ آپ کی غلطی نہیں ہے\n• یہ کمزوری نہیں — یہ تکلیف ہے\n• علاج ہو سکتا ہے\n• مدد مانگنا بہادری ہے',
+            en: '• Mental health conditions are common — WHO estimates that in 2019, 1 in 8 people worldwide were living with a mental disorder\n• It is not your fault\n• It is not weakness — it is a difficulty\n• It can be treated\n• Asking for help is bravery',
           },
         },
       ],
@@ -216,9 +228,9 @@ export default function LibraryPage() {
         {
           heading: { ps: 'څه کولی شئ؟', ur: 'کیا کر سکتے ہیں؟', en: 'What can you do?' },
           body: {
-            ps: '✓ ورو ۱۰ پورې وشمیرئ\n✓ هغه ځای پریږدئ\n✓ ژوره سانس واخلئ\n✓ د دمبلو تمرین وکړئ\n✓ خبرې وکړئ — ضرب مه وهئ',
-            ur: '✓ آہستہ ۱۰ تک گنیں\n✓ وہ جگہ چھوڑ دیں\n✓ گہری سانس لیں\n✓ ورزش کریں\n✓ بات کریں — مارنا نہیں',
-            en: '✓ Count slowly to 10\n✓ Leave that place\n✓ Take deep breaths\n✓ Exercise\n✓ Talk it out — do not hit',
+            ps: '✓ ورو ۱۰ پورې وشمیرئ\n✓ هغه ځای پریږدئ\n✓ ورو ساه واخلئ\n✓ لږ ورزش وکړئ\n✓ خبرې وکړئ — ضرب مه وهئ',
+            ur: '✓ آہستہ ۱۰ تک گنیں\n✓ وہ جگہ چھوڑ دیں\n✓ آہستہ سانس لیں\n✓ ورزش کریں\n✓ بات کریں — مارنا نہیں',
+            en: '✓ Count slowly to 10\n✓ Leave that place\n✓ Breathe slowly\n✓ Exercise\n✓ Talk it out — do not hit',
           },
         },
       ],
@@ -243,6 +255,8 @@ export default function LibraryPage() {
             </h2>
           </div>
 
+          <ReviewNotice area="articles" updated="2026-12-15" />
+
           {/* Sections */}
           <div className="space-y-4 stagger-children">
             {c.sections.map((sec, i) => (
@@ -251,6 +265,18 @@ export default function LibraryPage() {
                 <p className="text-gray-600 leading-relaxed whitespace-pre-line">{sec.body[lang] || sec.body.en}</p>
               </div>
             ))}
+            <div className="rounded-2xl bg-sunset-100/60 border border-sunset-200 p-5">
+              <h3 className="text-lg font-bold text-gray-800 mb-2">{tr({ ps: 'کله مسلکي مرسته وغواړو', ur: 'پیشہ ورانہ مدد کب لیں', en: 'When to seek professional support' })}</h3>
+              <p className="text-gray-700 leading-relaxed">{tr(GENERAL_HELP)}</p>
+            </div>
+            {LIBRARY_REFS[activeTopic] && (
+              <div className="glass-card rounded-2xl p-5">
+                <h3 className="text-lg font-bold text-gray-800 mb-2">{tr({ ps: 'سرچینې', ur: 'حوالہ جات', en: 'Sources' })}</h3>
+                <ul className="text-sm space-y-1" dir="ltr" lang="en">
+                  {LIBRARY_REFS[activeTopic].map((r) => <li key={r.url}><a className="underline text-ocean-700" href={r.url} target="_blank" rel="noopener noreferrer">{r.label}</a></li>)}
+                </ul>
+              </div>
+            )}
           </div>
 
           <button

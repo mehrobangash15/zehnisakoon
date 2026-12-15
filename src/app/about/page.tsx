@@ -2,9 +2,19 @@
 
 import Link from 'next/link';
 
-import { useLanguage } from '@/lib/LanguageContext';
+import { useLanguage, L } from '@/lib/LanguageContext';
+import { APP_VERSION_LABEL, RELEASE_DATE } from '@/lib/app-config';
+import { REVIEW, REVIEW_LABEL } from '@/data/review-status';
 import PageHeader from '@/components/PageHeader';
 import Prose, { ProseSection } from '@/components/Prose';
+
+const AREA_NAMES: Record<keyof typeof REVIEW, L> = {
+  screening: { ps: 'د ځان ارزونه', ur: 'خود جائزہ', en: 'Self-check' },
+  articles: { ps: 'تعلیمي مطالب', ur: 'تعلیمی مضامین', en: 'Articles' },
+  exercises: { ps: 'تمرینونه', ur: 'مشقیں', en: 'Exercises' },
+  translations: { ps: 'ژباړې', ur: 'ترجمے', en: 'Translations' },
+  crisis: { ps: 'بیړنۍ مرسته', ur: 'ہنگامی مدد', en: 'Crisis support' },
+};
 
 const SECTIONS: ProseSection[] = [
   {
@@ -31,6 +41,14 @@ const SECTIONS: ProseSection[] = [
       en: 'This app is not yet fully ready for public mental-health use. Before launch it needs clinical review, re-verification of helplines, security testing and review of translations by native Pashto speakers.',
     },
   },
+  {
+    heading: { ps: 'څېړنه او زموږ ایپ', ur: 'تحقیق اور ہماری ایپ', en: 'Research and this app' },
+    body: {
+      ps: 'زموږ ځینې برخې د خپرو شویو څېړنو (لکه د روغ فکر پروګرام او PM+) له لارو چارو الهام اخلي. خو ذهني سکون په خپله لا تر اوسه په کومه څېړنه کې نه دی ازمویل شوی، نو موږ نه شو ویلای چې دا به ستاسو لپاره همغه پایلې ولري.',
+      ur: 'ہمارے کچھ حصے شائع شدہ تحقیق (جیسے سوچ صحت مند پروگرام اور PM+) کے طریقوں سے متاثر ہیں۔ لیکن ذہنی سکون کو خود ابھی کسی تحقیق میں نہیں آزمایا گیا، اس لیے ہم یہ نہیں کہہ سکتے کہ آپ کے لیے بھی وہی نتائج ہوں گے۔',
+      en: 'Some parts of the app draw on approaches from published research (such as the Thinking Healthy Programme and PM+). But ZehniSakoon itself has not yet been tested in a study, so we cannot say it will give the same results for you.',
+    },
+  },
 ];
 
 export default function AboutPage() {
@@ -39,6 +57,15 @@ export default function AboutPage() {
     <div className="max-w-3xl mx-auto px-5 py-6" dir={dir}>
       <PageHeader title={{ ps: 'زموږ په اړه', ur: 'ہمارے بارے میں', en: 'About ZehniSakoon' }} />
       <Prose sections={SECTIONS} />
+      <section className="glass-card rounded-2xl p-5 mt-4" data-testid="about-version">
+        <h2 className="text-lg font-bold text-ocean-700 mb-2">{tr({ ps: 'نسخه او د کتنې حالت', ur: 'ورژن اور جائزے کی حالت', en: 'Version and review status' })}</h2>
+        <p className="text-gray-700"><span dir="ltr">{APP_VERSION_LABEL}</span> · {tr({ ps: 'خپور شو', ur: 'جاری', en: 'released' })} <span dir="ltr">{RELEASE_DATE}</span></p>
+        <ul className="mt-2 text-sm text-gray-700 space-y-1">
+          {(Object.keys(REVIEW) as (keyof typeof REVIEW)[]).map((k) => (
+            <li key={k}><strong>{tr(AREA_NAMES[k])}:</strong> {tr(REVIEW_LABEL[REVIEW[k].status])}. {tr(REVIEW[k].needs)}</li>
+          ))}
+        </ul>
+      </section>
       <Link href="/partners" className="inline-block mt-6 rounded-full bg-white border border-[#e4e6dd] px-4 py-2 font-bold text-ocean-700">
         {tr({ ps: 'ملګرتیا', ur: 'شراکت داری', en: 'Partnerships' })}
       </Link>

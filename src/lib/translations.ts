@@ -221,88 +221,9 @@ export const translations = {
   },
 
   // ========== RESULTS ==========
-  resultGood: {
-    ps: 'ستاسو حال ښه ښکاری!',
-    ur: 'آپ کا حال اچھا لگتا ہے!',
-    en: 'You seem to be doing well!',
-  },
-  resultGoodDesc: {
-    ps: 'تاسو ښه یاست. خو که کله احساس بدل شی، بیا راشئ او چیک وکړئ.',
-    ur: 'آپ ٹھیک ہیں۔ لیکن اگر کبھی طبیعت بدلے، دوبارہ آئیں اور چیک کریں۔',
-    en: 'You are okay. But if things change, come back and check again.',
-  },
-  resultMild: {
-    ps: 'لږ ستونزې ښکاري',
-    ur: 'کچھ مشکلات نظر آ رہی ہیں',
-    en: 'Some things seem hard right now',
-  },
-  resultMildDesc: {
-    ps: 'تاسو لږ ستومانه ښکارئ. زموږ تمرینونه وکړئ، کېدای شي مرسته وکړي. که حال بد شی، ډاکټر ته ضرور ورشئ.',
-    ur: 'آپ تھوڑا تھکا ہوا محسوس کر رہے ہیں۔ ہماری مشقیں آزمائیں، مدد مل سکتی ہے۔ اگر حال خراب ہو، ڈاکٹر کو ضرور دکھائیں۔',
-    en: 'You seem a bit tired. Our exercises may help. If things get worse, please see a doctor.',
-  },
-  resultModerate: {
-    ps: 'ښه به وي چې له چا سره خبرې وکړئ',
-    ur: 'کسی سے بات کرنا اچھا رہے گا',
-    en: 'Talking to someone could help',
-  },
-  resultModerateDesc: {
-    ps: 'تاسو پریشانه یاست — دا نورمال ده چې مرسته وغواړئ. یو ډاکټر سره خبرې وکړئ. شرم مه کوئ — دا تاسو د طاقت نښه ده.',
-    ur: 'آپ پریشان ہیں — مدد مانگنا بالکل ٹھیک ہے۔ ایک ڈاکٹر سے بات کریں۔ شرم نہ کریں — یہ آپ کی طاقت کی نشانی ہے۔',
-    en: 'You are struggling — asking for help is completely okay. Talk to a doctor. Do not feel shame — this is a sign of strength.',
-  },
-  resultSevere: {
-    ps: 'مهرباني وکړئ اوس چا سره خبرې وکړئ',
-    ur: 'مہربانی کریں ابھی کسی سے بات کریں',
-    en: 'Please talk to someone right now',
-  },
-  resultSevereDesc: {
-    ps: 'تاسو سره ډیره ستونزه ده. تاسو یوازې نه یاست. اوس همدا وخت چا ته زنګ ووهئ — کورنۍ، ملګری، یا لاندې نمبر.',
-    ur: 'آپ کو بہت مشکل ہو رہی ہے۔ آپ اکیلے نہیں ہیں۔ ابھی کسی کو فون کریں — گھر والے، دوست، یا نیچے دیے گئے نمبر پر۔',
-    en: 'You are going through a very hard time. You are not alone. Call someone now — family, friend, or the numbers below.',
-  },
 
-  // ========== EXERCISES ==========
-  exerciseBreathing: {
-    ps: 'ساه اخیستل',
-    ur: 'سانس کی مشق',
-    en: 'Breathing exercise',
-  },
-  exerciseBreathingDesc: {
-    ps: 'آرام سره ساه واخلئ — ۴ ثانیې دننه، ۴ ثانیې بهر. دا ستاسو زړه او دماغ ارامه کوی.',
-    ur: 'آرام سے سانس لیں — ۴ سیکنڈ اندر، ۴ سیکنڈ باہر۔ یہ آپ کا دل اور دماغ پرسکون کرتا ہے۔',
-    en: 'Breathe slowly — 4 seconds in, 4 seconds out. This calms your heart and mind.',
-  },
-  exerciseGrounding: {
-    ps: 'خپل ځان سره حاضر شئ',
-    ur: 'اپنے آپ کو حاضر کریں',
-    en: 'Come back to the present',
-  },
-  exerciseGroundingDesc: {
-    ps: 'که ډیر ویره لرئ: ۵ شیان وګورئ، ۴ شیان ولمس کړئ، ۳ آوازونه واورئ، ۲ بوی واخلئ، ۱ شی وچکئ.',
-    ur: 'اگر بہت ڈر لگے: ۵ چیزیں دیکھیں، ۴ چھوئیں، ۳ آوازیں سنیں، ۲ خوشبو سونگھیں، ۱ چیز چکھیں۔',
-    en: 'If scared: See 5 things, touch 4 things, hear 3 sounds, smell 2 things, taste 1 thing.',
-  },
-  exerciseMuscle: {
-    ps: 'بدن ارامول',
-    ur: 'جسم کو آرام دیں',
-    en: 'Relax your body',
-  },
-  exerciseMuscleDesc: {
-    ps: 'خپل بدن هر حصه سخت کړئ — بیا پریږدئ. له پښو څخه شروع کړئ تر سر پورې.',
-    ur: 'اپنے جسم کا ہر حصہ سخت کریں — پھر چھوڑ دیں۔ پاؤں سے شروع کریں سر تک۔',
-    en: 'Tighten each part of your body — then let go. Start from feet, go up to head.',
-  },
-  exerciseThinking: {
-    ps: 'فکرونه بدل کړئ',
-    ur: 'سوچ بدلیں',
-    en: 'Change your thinking',
-  },
-  exerciseThinkingDesc: {
-    ps: 'که بد فکر راځی، ځان ته ووایاست: "دا یوازې فکر دی، حقیقت نه دی." ښه فکر یې ځای ته واچوئ.',
-    ur: 'اگر برا خیال آئے، اپنے آپ سے کہیں: "یہ صرف خیال ہے، حقیقت نہیں۔" اچھا خیال اس کی جگہ رکھیں۔',
-    en: 'When a bad thought comes, tell yourself: "This is just a thought, not reality." Replace it with a good thought.',
-  },
+  // (Old exercise*/result* strings removed in v3.1: unused, and they promised
+  //  outcomes or suggested replacing thoughts with "good" ones.)
 
   breatheIn: {
     ps: 'ساه دننه کړئ',
@@ -507,9 +428,9 @@ export const translations = {
     en: 'Breathing exercise',
   },
   exBreathingDesc: {
-    ps: 'آرام سره ساه واخلئ — زړه ارامیږی',
-    ur: 'آرام سے سانس لیں — دل پرسکون ہوتا ہے',
-    en: 'Breathe slowly — calms your heart',
+    ps: 'ورو او په آرامۍ ساه — ساه بندولو ته اړتیا نشته',
+    ur: 'آہستہ، آرام دہ سانس — سانس روکنے کی ضرورت نہیں',
+    en: 'Slow, comfortable breathing — no breath-holding',
   },
   exGrounding: {
     ps: 'خپل ځان سره حاضر شئ',
@@ -517,9 +438,9 @@ export const translations = {
     en: 'Come back to the present',
   },
   exGroundingDesc: {
-    ps: '۵-۴-۳-۲-۱ تمرین — ویره کموي',
-    ur: '۵-۴-۳-۲-۱ مشق — ڈر کم کرتی ہے',
-    en: '5-4-3-2-1 exercise — reduces fear',
+    ps: '۵-۴-۳-۲-۱ — شاوخوا ته د پام اړولو تمرین',
+    ur: '۵-۴-۳-۲-۱ — اپنے اردگرد پر توجہ کی مشق',
+    en: '5-4-3-2-1 — notice what is around you',
   },
   exMuscle: {
     ps: 'بدن ارامول',
@@ -527,19 +448,19 @@ export const translations = {
     en: 'Relax your body',
   },
   exMuscleDesc: {
-    ps: 'بدن ټینګ کړئ بیا خلاص — آرام راشی',
-    ur: 'جسم سخت کریں پھر چھوڑیں — آرام آئے گا',
-    en: 'Tighten then release — relaxation comes',
+    ps: 'عضلات په نرمۍ ټینګ او بیا خلاص کړئ',
+    ur: 'پٹھوں کو نرمی سے سخت کریں، پھر ڈھیلا چھوڑیں',
+    en: 'Gently tense, then release, one muscle group at a time',
   },
   exThinking: {
-    ps: 'فکرونه بدل کړئ',
-    ur: 'سوچ بدلیں',
-    en: 'Change your thinking',
+    ps: 'خپل فکرونه وڅېړئ',
+    ur: 'اپنی سوچ کا جائزہ لیں',
+    en: 'Look at a thought again',
   },
   exThinkingDesc: {
-    ps: 'بد فکر ښه فکر ته بدل کړئ',
-    ur: 'بری سوچ کو اچھی سوچ میں بدلیں',
-    en: 'Turn bad thoughts into good thoughts',
+    ps: 'شواهد وګورئ او یو متوازن نظر پیدا کړئ',
+    ur: 'ثبوت دیکھیں اور ایک متوازن نظریہ تلاش کریں',
+    en: 'Check the evidence and find a more balanced view',
   },
 
   // ========== MOOD TRACKER SHORT KEYS ==========

@@ -7,6 +7,7 @@ import PageHeader from './PageHeader';
 import ListenPlayer from './ListenPlayer';
 import Icon from './Icon';
 import ArticleArt from './ArticleArt';
+import ReviewNotice from './ReviewNotice';
 
 export default function ArticleView({ id }: { id: string }) {
   const { tr, dir, lang } = useLanguage();
@@ -22,6 +23,7 @@ export default function ArticleView({ id }: { id: string }) {
       <PageHeader title={a.title} backHref={back} />
       <div className="art-tile !aspect-[5/2] mb-5 -mt-2 border border-[#e4e6dd]" aria-hidden="true"><ArticleArt cat={a.cat} className="w-full h-full" /></div>
       <p className="inline-flex rounded-full bg-lavender-100 px-3 py-1 text-xs font-bold text-calm-700 mb-4">{tr(CATEGORY_NAMES[a.cat])}</p>
+      <ReviewNotice area="articles" reviewed={a.clinicallyReviewed} updated={a.updated ?? a.date} />
 
       <div className="mb-5"><ListenPlayer key={lang} text={spoken} audioUrl={a.audio?.[lang]} /></div>
 
@@ -58,7 +60,8 @@ export default function ArticleView({ id }: { id: string }) {
       )}
 
       <p className="text-xs text-gray-500 mb-6">
-        {tr({ ps: 'لیکل شوی', ur: 'تحریر', en: 'Written' })} <span dir="ltr">{a.date}</span> ·{' '}
+        {tr({ ps: 'لیکل شوی', ur: 'تحریر', en: 'Written' })} <span dir="ltr">{a.date}</span>
+        {a.updated && <> · {tr({ ps: 'وروستی تازه کول', ur: 'آخری تجدید', en: 'Last updated' })} <span dir="ltr">{a.updated}</span></>} ·{' '}
         {a.clinicallyReviewed
           ? tr({ ps: 'د ماهر له خوا کتل شوی', ur: 'ماہر سے جانچا گیا', en: 'Clinically reviewed' })
           : tr({ ps: 'لا تر اوسه د ماهر له خوا نه دی کتل شوی', ur: 'ابھی ماہر سے جانچا نہیں گیا', en: 'Not yet clinically reviewed' })}

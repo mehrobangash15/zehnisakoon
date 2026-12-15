@@ -9,8 +9,11 @@ import { MOOD_LABELS } from '@/components/MoodCheckIn';
 import { newId } from '@/lib/storage';
 import { logActivity } from '@/lib/activity';
 import {
-  JournalEntry, JournalKey, isLocked, loadPlain, savePlain, saveEncrypted, unlock, enableLock, disableLock, deleteJournal,
+  JournalEntry, JournalKey, isLocked, loadPlain, savePlain, saveEncrypted, unlock, enableLock, disableLock, deleteJournal, changePin as reEncrypt, MIN_PIN_LENGTH,
 } from '@/lib/journal';
+
+/** Lock automatically after the app has been in the background this long. */
+const AUTO_LOCK_MS = 2 * 60 * 1000;
 
 type View = 'loading' | 'locked' | 'list' | 'edit';
 
@@ -27,6 +30,8 @@ export default function JournalPage() {
   const [newPin, setNewPin] = useState('');
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [forgot, setForgot] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (isLocked()) setView('locked');
@@ -39,8 +44,24 @@ export default function JournalPage() {
     else savePlain(next);
   }
 
+  // Auto-lock: if the journal is open and encrypted, and the phone/tab goes to
+  // the background for a while, forget the key and the decrypted entries.
+  useEffect(() => {
+    if (!k) return;
+    let hiddenAt = 0;
+    const onVis = () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt >= AUTO_LOCK_MS) lockNow();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [k]);
+
   async function tryUnlock() {
+    if (!pin) return;
+    setBusy(true);
     const res = await unlock(pin);
+    setBusy(false);
     if (!res) { setPinErr(true); return; }
     setEntries(res.entries); setK(res.k); setPin(''); setPinErr(false); setView('list');
   }
@@ -66,19 +87,21 @@ export default function JournalPage() {
   }
 
   async function turnOnLock() {
-    if (newPin.length < 4) return;
-    setK(await enableLock(newPin, entries));
-    setNewPin(''); setShowLock(false);
+    if (newPin.length < MIN_PIN_LENGTH) return;
+    setBusy(true);
+    setK(changing ? await reEncrypt(newPin, entries) : await enableLock(newPin, entries));
+    setBusy(false);
+    setNewPin(''); setShowLock(false); setChanging(false);
   }
 
   /** Forget the key and the decrypted entries; the PIN is needed again. */
   function lockNow() {
-    setK(null); setEntries([]); setShowLock(false); setView('locked');
+    setK(null); setEntries([]); setDraft(null); setQ(''); setShowLock(false); setChanging(false); setView('locked');
   }
 
-  /** Changing the PIN: decrypt with the old one (already unlocked), then encrypt with a new one. */
+  /** Changing the PIN: the journal stays encrypted with the old PIN until the new one is set. */
   function changePin() {
-    disableLock(entries); setK(null); setNewPin('');
+    setChanging(true); setNewPin('');
   }
 
   function turnOffLock() {
@@ -103,7 +126,7 @@ export default function JournalPage() {
           <input data-testid="journal-pin" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && tryUnlock()} dir="ltr"
             aria-label={tr({ ps: 'PIN کوډ', ur: 'PIN کوڈ', en: 'PIN' })} className="w-full rounded-2xl border border-[#e4e6dd] px-4 py-3 text-lg tracking-widest mb-2" />
           {pinErr && <p role="alert" className="text-red-600 text-sm mb-2">{tr({ ps: 'PIN سم نه دی.', ur: 'PIN درست نہیں۔', en: 'That PIN is not right.' })}</p>}
-          <button data-testid="journal-unlock" onClick={tryUnlock} className="w-full bg-ocean-700 text-white rounded-full py-3 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'پرانیزئ', ur: 'کھولیں', en: 'Unlock' })}</button>
+          <button data-testid="journal-unlock" onClick={tryUnlock} disabled={busy} className="w-full bg-ocean-700 text-white rounded-full py-3 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{busy ? tr({ ps: 'لږ صبر...', ur: 'ذرا انتظار...', en: 'Please wait...' }) : tr({ ps: 'پرانیزئ', ur: 'کھولیں', en: 'Unlock' })}</button>
           {!forgot ? (
             <button onClick={() => setForgot(true)} className="mt-3 text-sm text-gray-500 underline">{tr({ ps: 'PIN مې هېر شوی', ur: 'PIN بھول گیا', en: 'I forgot my PIN' })}</button>
           ) : (
@@ -125,7 +148,7 @@ export default function JournalPage() {
 
           {showLock && (
             <div className="glass-card rounded-2xl p-4 mb-4">
-              {k ? (
+              {k && !changing ? (
                 <>
                   <p className="text-gray-700 mb-2">{tr({ ps: 'ستاسو ډایري په PIN کوډ شوې ده.', ur: 'آپ کا جرنل PIN سے انکرپٹ ہے۔', en: 'Your journal is encrypted with your PIN.' })}</p>
                   <div className="flex flex-wrap gap-x-5 gap-y-1">
@@ -136,10 +159,13 @@ export default function JournalPage() {
                 </>
               ) : (
                 <>
-                  <p className="text-gray-700 mb-2">{tr({ ps: 'لږ تر لږه ۴ عددي PIN وټاکئ. ډایري به کوډ شي. که PIN هېر شي، لیکنې نه شي لوستل کېدای.', ur: 'کم از کم ۴ ہندسوں کا PIN چنیں۔ جرنل انکرپٹ ہو جائے گا۔ PIN بھولنے پر اندراجات پڑھے نہیں جا سکیں گے۔', en: 'Choose a PIN of at least 4 digits. Your journal will be encrypted. If you forget the PIN, the entries cannot be read.' })}</p>
+                  <p className="text-gray-700 mb-2">{changing
+                    ? tr({ ps: 'نوی PIN ولیکئ (لږ تر لږه ۶ توري یا عددونه). تر هغه چې نوی PIN خوندي نه شي، ډایري په زاړه PIN کوډ پاتې کیږي.', ur: 'نیا PIN لکھیں (کم از کم ۶ ہندسے یا حروف)۔ جب تک نیا PIN محفوظ نہ ہو، جرنل پرانے PIN سے انکرپٹ رہتا ہے۔', en: 'Enter a new PIN (at least 6 digits or characters). The journal stays encrypted with the old PIN until the new one is saved.' })
+                    : tr({ ps: 'لږ تر لږه ۶ عددي PIN وټاکئ (اوږد PIN ډېر خوندي دی). ډایري به کوډ شي. که PIN هېر شي، لیکنې نه شي لوستل کېدای.', ur: 'کم از کم ۶ ہندسوں کا PIN چنیں (لمبا PIN زیادہ محفوظ ہے)۔ جرنل انکرپٹ ہو جائے گا۔ PIN بھولنے پر اندراجات پڑھے نہیں جا سکیں گے۔', en: 'Choose a PIN of at least 6 digits (longer is safer). Your journal will be encrypted. If you forget the PIN, the entries cannot be read.' })}</p>
                   <div className="flex gap-2">
                     <input data-testid="journal-new-pin" type="password" inputMode="numeric" autoComplete="new-password" value={newPin} onChange={(e) => setNewPin(e.target.value)} dir="ltr" aria-label={tr({ ps: 'PIN کوډ', ur: 'PIN کوڈ', en: 'PIN' })} className="flex-1 rounded-xl border border-[#e4e6dd] px-3 py-2" />
-                    <button data-testid="journal-lock-on" onClick={turnOnLock} disabled={newPin.length < 4} className={`rounded-full px-4 py-2 font-bold text-white ${newPin.length < 4 ? 'bg-gray-300' : 'bg-ocean-700'} shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}>{tr({ ps: 'فعال کړئ', ur: 'آن کریں', en: 'Turn on' })}</button>
+                    <button data-testid="journal-lock-on" onClick={turnOnLock} disabled={busy || newPin.length < MIN_PIN_LENGTH} className={`rounded-full px-4 py-2 font-bold text-white ${busy || newPin.length < MIN_PIN_LENGTH ? 'bg-gray-400' : 'bg-ocean-700'} shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}>{busy ? tr({ ps: 'لږ صبر...', ur: 'ذرا انتظار...', en: 'Please wait...' }) : changing ? tr({ ps: 'نوی PIN خوندي کړئ', ur: 'نیا PIN محفوظ کریں', en: 'Save new PIN' }) : tr({ ps: 'فعال کړئ', ur: 'آن کریں', en: 'Turn on' })}</button>
+                    {changing && <button onClick={() => { setChanging(false); setNewPin(''); }} className="rounded-full px-4 py-2 font-bold bg-white border border-[#e4e6dd] text-ocean-700">{tr({ ps: 'لغوه', ur: 'منسوخ', en: 'Cancel' })}</button>}
                   </div>
                 </>
               )}
@@ -210,9 +236,9 @@ export default function JournalPage() {
           en: 'Your writing is never sent to our server or to any AI service. If you share your phone, use the PIN lock.',
         })}{' '}
         {tr({
-          ps: 'د PIN قلف ستاسو لیکنې په AES-GCM کوډ کوي، خو لنډ PIN د هغه چا لخوا اټکل کېدای شي چې ستاسو ټیلیفون او تخنیکي مهارت ولري. اوږد PIN ډېر خوندي دی. کله چې ډایري خلاصه وي، څوک چې ټیلیفون لري هغه یې لوستلی شي، نو وروسته «همدا اوس قلف کړئ» ووهئ.',
-          ur: 'PIN لاک آپ کی تحریروں کو AES-GCM سے انکرپٹ کرتا ہے، لیکن مختصر PIN کوئی تکنیکی مہارت رکھنے والا شخص آپ کے فون سے اندازہ لگا سکتا ہے۔ لمبا PIN زیادہ محفوظ ہے۔ جب جرنل کھلا ہو تو فون رکھنے والا اسے پڑھ سکتا ہے، اس لیے بعد میں «ابھی لاک کریں» دبائیں۔',
-          en: 'The PIN lock encrypts your entries with AES-GCM, but a short PIN could be guessed by someone with your phone and technical skill. A longer PIN is safer. While the journal is open, anyone holding the phone can read it, so tap “Lock now” when you finish.',
+          ps: 'د PIN قلف ستاسو لیکنې په AES-GCM کوډ کوي، خو لنډ PIN د هغه چا لخوا اټکل کېدای شي چې ستاسو ټیلیفون او تخنیکي مهارت ولري. اوږد PIN ډېر خوندي دی. کله چې ډایري خلاصه وي، څوک چې ټیلیفون لري هغه یې لوستلی شي، نو وروسته «همدا اوس قلف کړئ» ووهئ. که ایپ دوه دقیقې شاته پاتې شي، ډایري پخپله قلف کیږي.',
+          ur: 'PIN لاک آپ کی تحریروں کو AES-GCM سے انکرپٹ کرتا ہے، لیکن مختصر PIN کوئی تکنیکی مہارت رکھنے والا شخص آپ کے فون سے اندازہ لگا سکتا ہے۔ لمبا PIN زیادہ محفوظ ہے۔ جب جرنل کھلا ہو تو فون رکھنے والا اسے پڑھ سکتا ہے، اس لیے بعد میں «ابھی لاک کریں» دبائیں۔ ایپ دو منٹ پس منظر میں رہے تو جرنل خود لاک ہو جاتا ہے۔',
+          en: 'The PIN lock encrypts your entries with AES-GCM, but a short PIN could be guessed by someone with your phone and technical skill. A longer PIN is safer. While the journal is open, anyone holding the phone can read it, so tap “Lock now” when you finish. It also locks by itself after two minutes in the background.',
         })}
       </p>
     </div>

@@ -1,8 +1,10 @@
 import { readJSON, writeJSON, todayKey } from './storage';
 
 // A private log of helpful things the user has done (on this device only).
-// Each one also gives the garden a water drop, at most DROPS_PER_DAY a day,
-// so the garden grows with gentle daily use and never shrinks.
+// The FIRST time each kind of activity is done on a day it gives the garden a
+// water drop, at most DROPS_PER_DAY a day. Repeating the same activity, or
+// refreshing/reopening the app, earns nothing extra. The garden never shrinks
+// and there are no streaks.
 
 export type ActivityKind = 'daily' | 'mood' | 'breathing' | 'focus' | 'puzzle' | 'memory' | 'exercise' | 'journal' | 'relax' | 'letter' | 'control';
 
@@ -19,9 +21,10 @@ export function loadActivity(): ActivityEvent[] {
 export function logActivity(kind: ActivityKind) {
   const now = new Date();
   const ev: ActivityEvent = { kind, day: todayKey(now), ts: now.toISOString() };
-  const list = [ev, ...loadActivity()].slice(0, LIMIT);
-  writeJSON(KEY, list);
-  earnDrop(ev.day);
+  const before = loadActivity();
+  const firstOfKindToday = !before.some((e) => e.day === ev.day && e.kind === kind);
+  writeJSON(KEY, [ev, ...before].slice(0, LIMIT));
+  if (firstOfKindToday) earnDrop(ev.day);
 }
 
 /* ===== Garden ===== */
