@@ -211,7 +211,7 @@ function BreathingExercise({ onBack }: { onBack: () => void }) {
           {phase === 'idle' ? (
             <button
               onClick={start}
-              className="bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95"
+              className="bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-4 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"
             >
               {t('start') || 'شروع کریں'}
             </button>
@@ -294,7 +294,7 @@ function GroundingExercise({ onBack }: { onBack: () => void }) {
 
           <button
             onClick={() => setStep(step + 1)}
-            className="bg-calm-600 hover:bg-calm-700 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95"
+            className="bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-4 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"
           >
             {lang === 'ps' ? 'بل' : lang === 'ur' ? 'اگلا' : 'Next'}
           </button>
@@ -315,7 +315,7 @@ function GroundingExercise({ onBack }: { onBack: () => void }) {
           </p>
           <button
             onClick={() => setStep(0)}
-            className="bg-calm-600 hover:bg-calm-700 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95"
+            className="bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-4 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"
           >
             {lang === 'ps' ? 'بیا وکړئ' : lang === 'ur' ? 'دوبارہ کریں' : 'Try Again'}
           </button>
@@ -381,7 +381,7 @@ function MuscleExercise({ onBack }: { onBack: () => void }) {
 
           <button
             onClick={() => setStep(step + 1)}
-            className="bg-calm-600 hover:bg-calm-700 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95"
+            className="bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-4 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"
           >
             {lang === 'ps' ? 'بل' : lang === 'ur' ? 'اگلا' : 'Next'}
           </button>
@@ -399,7 +399,7 @@ function MuscleExercise({ onBack }: { onBack: () => void }) {
           </h2>
           <button
             onClick={() => setStep(0)}
-            className="mt-4 bg-calm-600 hover:bg-calm-700 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95"
+            className="mt-4 bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-4 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"
           >
             {lang === 'ps' ? 'بیا وکړئ' : lang === 'ur' ? 'دوبارہ کریں' : 'Try Again'}
           </button>
@@ -488,14 +488,14 @@ function ThinkingExercise({ onBack }: { onBack: () => void }) {
           {step < steps.length - 1 ? (
             <button
               onClick={() => setStep(step + 1)}
-              className={`bg-calm-600 hover:bg-calm-700 text-white px-10 py-3 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95`}
+              className={`bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-3 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}
             >
               {lang === 'ps' ? 'بل' : lang === 'ur' ? 'اگلا' : 'Next'}
             </button>
           ) : (
             <button
               onClick={() => setStep(0)}
-              className="bg-calm-600 hover:bg-calm-700 text-white px-10 py-3 rounded-2xl text-lg font-bold transition-all duration-300 hover:scale-105 active:scale-95"
+              className="bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-3 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"
             >
               {lang === 'ps' ? 'بشپړ شو' : lang === 'ur' ? 'مکمل' : 'Done'}
             </button>

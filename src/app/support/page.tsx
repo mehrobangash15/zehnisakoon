@@ -8,11 +8,12 @@ export default function SupportHub() {
     <HubPage
       title={s.title}
       intro={{
-        ps: 'تاسو یوازې نه یاست. دلته کولی شئ خپل حال وګورئ او د مرستې لارې ومومئ.',
-        ur: 'آپ اکیلے نہیں ہیں۔ یہاں آپ اپنا حال جان سکتے ہیں اور مدد کے راستے تلاش کر سکتے ہیں۔',
-        en: 'You are not alone. Here you can check in with yourself and find ways to get help.',
+        ps: 'موږ ستاسو سره یو. دلته کولی شئ خپل حال وګورئ او د مرستې لارې ومومئ.',
+        ur: 'ہم آپ کے ساتھ ہیں۔ یہاں آپ اپنا حال جان سکتے ہیں اور مدد کے راستے تلاش کر سکتے ہیں۔',
+        en: 'We are with you. Here you can check in with yourself and find ways to get help.',
       }}
       items={HUBS.support}
+      icon={s.icon}
     />
   );
 }

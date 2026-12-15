@@ -13,6 +13,7 @@ export default function HealingHub() {
         en: 'Healing takes time. Here you can write your feelings and understand grief, at your own pace.',
       }}
       items={HUBS.healing}
+      icon={s.icon}
     />
   );
 }

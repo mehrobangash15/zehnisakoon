@@ -16,7 +16,7 @@ export default function Choice<T extends string | number>({ label, options, valu
             key={String(o.value)}
             onClick={() => onChange(o.value)}
             aria-pressed={value === o.value}
-            className={`px-4 py-2 rounded-full border text-sm font-semibold ${value === o.value ? 'bg-calm-600 border-calm-600 text-white' : 'bg-white border-[#dcebe2] text-ocean-700'}`}
+            className={`px-4 py-2 rounded-full border text-sm font-semibold transition-all duration-300 ${value === o.value ? 'bg-ocean-700 border-ocean-700 text-white shadow-[0_6px_14px_-8px_rgba(36,92,72,.8)]' : 'bg-white border-[#d2d9cd] text-ocean-700 hover:bg-lavender-100'}`}
           >
             {o.label}
           </button>

@@ -4,7 +4,7 @@ import HubPage from '@/components/HubPage';
 export default function TalkHub() {
   return (
     <HubPage
-      title={{ ps: 'تاسو یوازې نه یاست', ur: 'بات کریں', en: 'You Are Not Alone' }}
+      title={{ ps: 'موږ ستاسو سره یو', ur: 'ہم آپ کے ساتھ ہیں', en: 'We Are With You' }}
       intro={{
         ps: 'خپل زړه سپک کړئ. خپلو احساساتو ته لیکل، یا له یو چا سره خبرې کول مرسته کوي.',
         ur: 'دل کا بوجھ ہلکا کریں۔ اپنے احساسات لکھنا، یا کسی سے بات کرنا مدد کرتا ہے۔',

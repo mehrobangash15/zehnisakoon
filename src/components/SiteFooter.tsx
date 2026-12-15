@@ -38,43 +38,63 @@ const COLS: { title: L; links: FLink[] }[] = [
   },
 ];
 
-/** The original quiet footer: logo, a short note and plain links, on the same soft background. */
+/** Footer: the original logo, a short promise, grouped links and the safety note. */
 export default function SiteFooter() {
   const { t, tr, dir } = useLanguage();
-  const links = COLS.flatMap((c) => c.links);
   return (
-    <footer dir={dir} className="mt-14 border-t border-[#dcebe2]">
-      <div className="max-w-lg mx-auto px-5 pt-8 pb-8 text-center">
-        <BrandMark className="w-14 h-14 mx-auto" />
-        <p className="mt-2 text-gray-500 text-sm">{t('madeFor')}</p>
-        <p className="mt-1 text-gray-500 text-sm">
-          {tr({ ps: 'ستاسو سکون مهم دی. موږ ستاسو سره یو.', ur: 'آپ کا سکون اہم ہے۔ ہم آپ کے ساتھ ہیں۔', en: 'Your peace matters. We are with you.' })}
-        </p>
-        <nav aria-label={tr({ ps: 'نورې پاڼې', ur: 'مزید صفحات', en: 'More pages' })} className="mt-5">
-          <ul className="flex flex-wrap justify-center gap-x-1 gap-y-0">
-            {links.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="px-2 text-sm text-ocean-700 hover:text-calm-600 underline-offset-4 hover:underline inline-flex items-center">
-                  {tr(l.label)}
-                </Link>
-              </li>
+    <footer dir={dir} className="mt-20 bg-[#f1f3ea] border-t border-[#e4e6dd]">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 pt-12 pb-8">
+        <div className="grid gap-10 md:grid-cols-[1.3fr_2fr]">
+          <div>
+            <div className="flex items-center gap-3">
+              <BrandMark className="w-14 h-14" still />
+              <span className="flex flex-col leading-none" aria-hidden="true">
+                <span lang="ur" className="brand-urdu text-ocean-700 text-lg">ذہنی سکون</span>
+                <span lang="en" className="brand-latin text-calm-600 text-sm font-extrabold tracking-wide">ZehniSakoon</span>
+              </span>
+            </div>
+            <p className="mt-4 font-bold text-ocean-700 text-lg">
+              {tr({ ps: 'ستاسو سکون مهم دی. موږ ستاسو سره یو.', ur: 'آپ کا سکون اہم ہے۔ ہم آپ کے ساتھ ہیں۔', en: 'Your peace matters. We are with you.' })}
+            </p>
+            <p className="mt-1 text-gray-600 text-sm">{t('madeFor')}</p>
+            <Link href="/crisis" className="mt-5 inline-flex items-center gap-2 rounded-full bg-white border border-red-200 px-4 text-sm font-bold text-red-600 hover:bg-red-50 transition-colors">
+              <span className="w-2 h-2 rounded-full bg-red-500" aria-hidden="true" />
+              {tr({ ps: 'په بیړني حالت کې: ۱۱۲۲', ur: 'ہنگامی حالت میں: ۱۱۲۲', en: 'In an emergency: 1122' })}
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-8">
+            {COLS.map((c) => (
+              <nav key={c.title.en} aria-label={tr(c.title)}>
+                <h2 className="text-sm font-bold text-ocean-700 font-sans">{tr(c.title)}</h2>
+                <ul className="mt-3 space-y-0.5">
+                  {c.links.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="text-sm text-gray-600 hover:text-ocean-700 inline-flex items-center transition-colors min-h-[36px]">
+                        {tr(l.label)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             ))}
-          </ul>
-        </nav>
-        <p className="mt-5 text-xs text-gray-500 leading-relaxed">
-          {tr({
-            ps: 'ذهني سکون د ډاکټر یا رواني ماهر ځای نه نیسي. په بیړني حالت کې ۱۱۲۲ ته زنګ ووهئ.',
-            ur: 'ذہنی سکون ڈاکٹر یا ماہرِ نفسیات کا متبادل نہیں ہے۔ ہنگامی حالت میں ۱۱۲۲ پر کال کریں۔',
-            en: 'ZehniSakoon does not replace a doctor or psychologist. In an emergency, call 1122.',
-          })}
-        </p>
-        <p className="text-gray-500 text-xs mt-2">
-          {tr({
-            ps: 'ذهني سکون v2.1 · وړیا · د خیبر پښتونخوا لپاره جوړ شوی',
-            ur: 'ذہنی سکون v2.1 · مفت · خیبر پختونخوا کے لیے بنایا گیا',
-            en: 'ZehniSakoon v2.1 · Free · Made for Khyber Pakhtunkhwa',
-          })}
-        </p>
+          </div>
+        </div>
+        <div className="mt-10 pt-6 border-t border-[#e0e3da] flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between text-xs text-gray-500 leading-relaxed">
+          <p>
+            {tr({
+              ps: 'ذهني سکون د ډاکټر یا رواني ماهر ځای نه نیسي. په بیړني حالت کې ۱۱۲۲ ته زنګ ووهئ.',
+              ur: 'ذہنی سکون ڈاکٹر یا ماہرِ نفسیات کا متبادل نہیں ہے۔ ہنگامی حالت میں ۱۱۲۲ پر کال کریں۔',
+              en: 'ZehniSakoon does not replace a doctor or psychologist. In an emergency, call 1122.',
+            })}
+          </p>
+          <p className="flex-shrink-0">
+            {tr({
+              ps: 'ذهني سکون v3.0 · وړیا · د خیبر پښتونخوا لپاره',
+              ur: 'ذہنی سکون v3.0 · مفت · خیبر پختونخوا کے لیے',
+              en: 'ZehniSakoon v3.0 · Free · Made for Khyber Pakhtunkhwa',
+            })}
+          </p>
+        </div>
       </div>
     </footer>
   );

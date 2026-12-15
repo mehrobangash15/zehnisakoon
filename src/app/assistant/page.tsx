@@ -34,8 +34,8 @@ export default function AssistantPage() {
         {rules.map((r, i) => <li key={i} className="glass-card rounded-2xl p-3 text-gray-700 leading-relaxed">{tr(r)}</li>)}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <Link href="/crisis" className="rounded-2xl bg-red-500 text-white px-4 py-2 font-bold">{tr({ ps: 'اوس مرسته', ur: 'ابھی مدد', en: 'Help now' })}</Link>
-        <Link href="/learn/topics" className="rounded-2xl bg-white border border-[#dcebe2] px-4 py-2 font-bold text-ocean-700">{tr({ ps: 'موضوعات ولولئ', ur: 'موضوعات پڑھیں', en: 'Read topics' })}</Link>
+        <Link href="/crisis" className="rounded-full bg-red-500 text-white px-4 py-2 font-bold">{tr({ ps: 'اوس مرسته', ur: 'ابھی مدد', en: 'Help now' })}</Link>
+        <Link href="/learn/topics" className="rounded-full bg-white border border-[#e4e6dd] px-4 py-2 font-bold text-ocean-700">{tr({ ps: 'موضوعات ولولئ', ur: 'موضوعات پڑھیں', en: 'Read topics' })}</Link>
       </div>
     </div>
   );

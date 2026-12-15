@@ -6,6 +6,7 @@ import PageHeader from '@/components/PageHeader';
 import Choice from '@/components/games/Choice';
 import GameNote from '@/components/games/GameNote';
 import { logActivity } from '@/lib/activity';
+import Icon from '@/components/Icon';
 
 // Breathing Bubbles: breathe in while the bubble grows, out while it shrinks.
 // There is never a breath-hold. Pace and length are adjustable.
@@ -120,12 +121,17 @@ export default function BreathingBubbles() {
   const big = phase === 'in';
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-6" dir={dir}>
-      <PageHeader title={{ ps: 'د ساه پوکاڼي', ur: 'سانس کے بلبلے', en: 'Breathing Bubbles' }} backHref="/games" />
+    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8" dir={dir}>
+      <PageHeader title={{ ps: 'د ساه پوکاڼي', ur: 'سانس کے بلبلے', en: 'Breathing Bubbles' }} backHref="/games" icon="wind" />
 
       {status === 'setup' && (
-        <div className="glass-card rounded-3xl p-5">
-          <p className="text-gray-700 mb-4 leading-relaxed">
+        <div className="glass-card rounded-[1.75rem] p-5 sm:p-7">
+          <div className="flex justify-center mb-6" aria-hidden="true">
+            <span className="relative w-32 h-32 rounded-full bg-[#245c48] flex items-center justify-center">
+              <span className="mini-breathe breath-orb absolute inset-4" />
+            </span>
+          </div>
+          <p className="text-gray-700 mb-5 leading-relaxed">
             {tr({
               ps: 'کله چې پوکاڼی لوی کیږي، ورو ساه واخلئ. کله چې کوچنی کیږي، ورو یې پرېږدئ. ساه هېڅکله مه ساتئ.',
               ur: 'جب بلبلہ بڑا ہو، آہستہ سانس اندر لیں۔ جب چھوٹا ہو، آہستہ باہر چھوڑیں۔ سانس کبھی نہ روکیں۔',
@@ -141,47 +147,55 @@ export default function BreathingBubbles() {
               { value: 'quick', label: tr({ ps: 'لږ چټک', ur: 'تھوڑی تیز', en: 'Quicker' }) },
             ]} />
           <label className="flex items-center gap-3 mb-5 cursor-pointer">
-            <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} className="w-5 h-5 accent-[#0a7f45]" />
+            <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} className="w-5 h-5 accent-[#245c48]" />
             <span className="text-gray-700">{tr({ ps: 'نرم غږ', ur: 'ہلکی آواز', en: 'Gentle sound' })}</span>
           </label>
-          <button data-testid="breath-start" onClick={start} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">
+          <button data-testid="breath-start" onClick={start} className="btn btn-primary btn-lg w-full">
             {tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}
           </button>
         </div>
       )}
 
       {(status === 'running' || status === 'paused') && (
-        <div className="flex flex-col items-center">
-          <p data-testid="breath-time" className="text-gray-500 mb-2" dir="ltr" aria-label={tr({ ps: 'پاتې وخت', ur: 'باقی وقت', en: 'Time left' })}>{mm}:{ss}</p>
-          <div className="h-72 w-72 flex items-center justify-center">
+        <div className="band-forest relative overflow-hidden rounded-[2rem] px-5 py-8 sm:py-10 flex flex-col items-center text-center">
+          <span className="grain" aria-hidden="true" />
+          <div className="relative flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-4 py-1.5 text-[#dde9e1]">
+            <Icon name="clock" className="w-4 h-4" />
+            <span data-testid="breath-time" className="font-bold tabular-nums text-white" dir="ltr" aria-label={tr({ ps: 'پاتې وخت', ur: 'باقی وقت', en: 'Time left' })}>{mm}:{ss}</span>
+          </div>
+          <div className="relative h-72 w-72 sm:h-80 sm:w-80 flex items-center justify-center mt-4" aria-hidden="true">
+            <span className="absolute inset-0 rounded-full border border-white/10" />
+            <span className="absolute inset-6 rounded-full border border-white/10" />
             <div
-              className="bubble rounded-full flex items-center justify-center text-center"
+              className="bubble breath-orb rounded-full flex items-center justify-center"
               style={{
-                width: 256, height: 256,
+                width: 240, height: 240,
                 transform: `scale(${big ? 1 : 0.55})`,
                 transitionDuration: `${status === 'paused' ? 0 : (big ? inhale : exhale)}s`,
-                background: 'radial-gradient(circle at 35% 30%, #ffffff 0%, #b5ddd5 45%, #84c5b9 100%)',
-                boxShadow: '0 10px 40px rgba(0,88,82,0.18)',
               }}
-              aria-hidden="true"
-            />
+            >
+              <span className="text-4xl font-bold text-ocean-700 tabular-nums" dir="ltr">{Math.max(0, phaseLeft)}</span>
+            </div>
           </div>
-          <p className="text-2xl font-bold text-ocean-700 mt-2" aria-live="polite">
+          <p className="relative text-2xl sm:text-3xl font-bold text-white mt-2" aria-live="polite">
             {status === 'paused' ? tr({ ps: 'درول شوی', ur: 'رکا ہوا', en: 'Paused' })
               : phase === 'in' ? tr({ ps: 'ورو ساه واخلئ', ur: 'آہستہ سانس لیں', en: 'Breathe in' })
               : tr({ ps: 'ورو ساه پرېږدئ', ur: 'آہستہ سانس چھوڑیں', en: 'Breathe out' })}
           </p>
-          <div className="flex gap-3 mt-6">
+          <p className="relative text-sm text-[#c3dad3] mt-1">
+            {tr({ ps: `${inhale} ثانیې ساه اخیستل، ${exhale} ثانیې پرېښودل`, ur: `${inhale} سیکنڈ سانس لیں، ${exhale} سیکنڈ چھوڑیں`, en: `In for ${inhale} seconds, out for ${exhale}` })}
+          </p>
+          <div className="relative flex flex-wrap justify-center gap-3 mt-6">
             {status === 'running'
-              ? <button data-testid="breath-pause" onClick={pause} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'ودروئ', ur: 'وقفہ', en: 'Pause' })}</button>
-              : <button data-testid="breath-resume" onClick={resume} className="bg-calm-600 text-white rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'دوام', ur: 'جاری رکھیں', en: 'Resume' })}</button>}
-            <button data-testid="breath-stop" onClick={stop} className="bg-white border border-red-200 text-red-600 rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'بس', ur: 'بند کریں', en: 'Stop' })}</button>
+              ? <button data-testid="breath-pause" onClick={pause} className="btn btn-light"><Icon name="pause" className="w-4 h-4" />{tr({ ps: 'ودروئ', ur: 'وقفہ', en: 'Pause' })}</button>
+              : <button data-testid="breath-resume" onClick={resume} className="btn btn-light"><Icon name="play" className="w-4 h-4" />{tr({ ps: 'دوام', ur: 'جاری رکھیں', en: 'Resume' })}</button>}
+            <button data-testid="breath-stop" onClick={stop} className="btn border border-white/30 text-white hover:bg-white/10"><Icon name="exit" className="w-4 h-4 rtl:rotate-180" />{tr({ ps: 'بس', ur: 'بند کریں', en: 'Stop' })}</button>
           </div>
           <button type="button" data-testid="breath-sound" aria-pressed={sound} onClick={toggleSound}
-            className="mt-3 text-sm font-bold text-ocean-700 underline underline-offset-4">
+            className="relative mt-3 text-sm font-bold text-white underline underline-offset-4">
             {sound ? tr({ ps: 'غږ بند کړئ', ur: 'آواز بند کریں', en: 'Mute sound' }) : tr({ ps: 'نرم غږ چالان کړئ', ur: 'ہلکی آواز چلائیں', en: 'Turn on gentle sound' })}
           </button>
-          <p className="text-sm text-gray-500 mt-5 text-center max-w-xs">
+          <p className="relative text-sm text-[#dde9e1] mt-4 max-w-xs">
             {tr({ ps: 'که سر مو ګرځي یا ناارامه یاست، ودرېږئ او عادي ساه واخلئ.', ur: 'اگر چکر آئے یا بے آرامی ہو تو رک جائیں اور عام سانس لیں۔', en: 'If you feel dizzy or uncomfortable, stop and breathe normally.' })}
           </p>
         </div>
@@ -191,7 +205,7 @@ export default function BreathingBubbles() {
         <div className="glass-card rounded-3xl p-6 text-center" role="status">
           <p className="text-2xl font-bold text-ocean-700 mb-2">{tr({ ps: 'ښه کار مو وکړ', ur: 'بہت خوب', en: 'Well done' })}</p>
           <p className="text-gray-600 mb-4">{tr({ ps: 'تاسو د ځان لپاره څو دقیقې وایستلې. ستاسو باغ ته یو څاڅکی اوبه ورزیاتې شوې.', ur: 'آپ نے اپنے لیے چند منٹ نکالے۔ آپ کے باغ کے لیے پانی کا ایک قطرہ مل گیا۔', en: 'You took a few minutes for yourself. Your garden earned a water drop.' })}</p>
-          <button onClick={() => setStatus('setup')} className="bg-calm-600 text-white rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Again' })}</button>
+          <button onClick={() => setStatus('setup')} className="btn btn-primary">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Again' })}</button>
         </div>
       )}
 

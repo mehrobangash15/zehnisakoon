@@ -76,7 +76,7 @@ export default function MemoryMatch() {
               { value: 'medium', label: tr({ ps: 'منځنۍ', ur: 'درمیانہ', en: 'Medium' }) },
               { value: 'hard', label: tr({ ps: 'ګرانه', ur: 'مشکل', en: 'Harder' }) },
             ]} />
-          <button data-testid="memory-start" onClick={newGame} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}</button>
+          <button data-testid="memory-start" onClick={newGame} className="w-full bg-ocean-700 hover:bg-ocean-800 text-white py-4 rounded-full text-lg font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}</button>
         </div>
       ) : (
         <>
@@ -105,7 +105,7 @@ export default function MemoryMatch() {
             <div className="glass-card rounded-3xl p-5 mt-4 text-center pop-in" role="status" data-testid="memory-won">
               <p className="text-xl font-bold text-ocean-700 mb-1">{tr({ ps: 'ټولې جوړې مو وموندلې!', ur: 'آپ نے تمام جوڑے ڈھونڈ لیے!', en: 'You found every pair!' })}</p>
               <p className="text-gray-600 mb-3">{tr({ ps: 'ستاسو باغ ته یو څاڅکی اوبه ورزیاتې شوې.', ur: 'آپ کے باغ کے لیے پانی کا ایک قطرہ مل گیا۔', en: 'Your garden earned a water drop.' })}</p>
-              <button onClick={newGame} className="bg-calm-600 text-white rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Play again' })}</button>
+              <button onClick={newGame} className="bg-ocean-700 text-white rounded-full px-6 py-3 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Play again' })}</button>
             </div>
           )}
           <button onClick={() => setPlaying(false)} className="mt-4 text-calm-600 font-semibold">{tr({ ps: 'ترتیبات', ur: 'سیٹنگز', en: 'Settings' })}</button>

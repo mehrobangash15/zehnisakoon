@@ -90,7 +90,7 @@ export default function CrisisPage() {
 
       <div className="rounded-3xl bg-red-50 border border-red-100 p-5 mb-6">
         <h2 className="text-xl font-bold text-red-600 mb-1">
-          {tr({ ps: 'تاسو یوازې نه یاست', ur: 'آپ اکیلے نہیں ہیں', en: 'You are not alone' })}
+          {tr({ ps: 'موږ ستاسو سره یو', ur: 'ہم آپ کے ساتھ ہیں', en: 'We are with you' })}
         </h2>
         <p className="text-red-700 leading-relaxed">
           {tr({
@@ -122,16 +122,16 @@ export default function CrisisPage() {
         <p className="text-sm text-gray-600 mb-3">
           {tr({ ps: 'که خبرې کول ګران وي، دا پیغام ولېږئ:', ur: 'اگر بات کرنا مشکل ہو تو یہ پیغام بھیجیں:', en: 'If it is hard to say, send this message:' })}
         </p>
-        <blockquote className="rounded-2xl bg-lavender-50 border border-[#dcebe2] p-4 text-gray-700 mb-3">{tr(TRUSTED_MESSAGE)}</blockquote>
+        <blockquote className="rounded-2xl bg-lavender-50 border border-[#e4e6dd] p-4 text-gray-700 mb-3">{tr(TRUSTED_MESSAGE)}</blockquote>
         <div className="flex flex-wrap gap-2">
-          <a href={`sms:?body=${encodeURIComponent(tr(TRUSTED_MESSAGE))}`} className="inline-flex items-center gap-2 bg-ocean-700 hover:bg-ocean-800 text-white rounded-2xl px-5 py-2.5 font-bold">
+          <a href={`sms:?body=${encodeURIComponent(tr(TRUSTED_MESSAGE))}`} className="inline-flex items-center gap-2 bg-ocean-700 hover:bg-ocean-800 text-white rounded-full px-5 py-2.5 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">
             <Icon name="mail" className="w-5 h-5" />
             {tr({ ps: 'SMS ولېږئ', ur: 'SMS بھیجیں', en: 'Send as SMS' })}
           </a>
-          <a href={`https://wa.me/?text=${encodeURIComponent(tr(TRUSTED_MESSAGE))}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-5 py-2.5 font-bold">
+          <a href={`https://wa.me/?text=${encodeURIComponent(tr(TRUSTED_MESSAGE))}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-white border border-[#e4e6dd] text-ocean-700 rounded-full px-5 py-2.5 font-bold">
             {tr({ ps: 'په واټساپ ولېږئ', ur: 'واٹس ایپ پر بھیجیں', en: 'Send on WhatsApp' })}
           </a>
-          <button onClick={copyMessage} className="inline-flex items-center gap-2 bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-5 py-2.5 font-bold">
+          <button onClick={copyMessage} className="inline-flex items-center gap-2 bg-white border border-[#e4e6dd] text-ocean-700 rounded-full px-5 py-2.5 font-bold">
             {copied ? tr({ ps: 'کاپي شو', ur: 'کاپی ہو گیا', en: 'Copied' }) : tr({ ps: 'کاپي', ur: 'کاپی', en: 'Copy' })}
           </button>
         </div>

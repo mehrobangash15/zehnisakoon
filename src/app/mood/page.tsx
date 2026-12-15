@@ -53,7 +53,7 @@ function BarChart({ days, values, max, color, label }: { days: string[]; values:
   const w = 300, h = 110, bw = w / days.length;
   return (
     <svg viewBox={`0 0 ${w} ${h + 18}`} className="w-full" role="img" aria-label={label} style={{ direction: "ltr" }}>
-      <line x1="0" y1={h} x2={w} y2={h} stroke="#dcebe2" />
+      <line x1="0" y1={h} x2={w} y2={h} stroke="#e4e6dd" />
       {values.map((v, i) => v === null ? (
         <circle key={i} cx={i * bw + bw / 2} cy={h - 3} r={1.6} fill="#c9d6d1" />
       ) : (
@@ -119,7 +119,7 @@ export default function MoodPage() {
         <div className="grid grid-cols-5 gap-2 mb-4">
           {[5, 4, 3, 2, 1].map((s) => (
             <button key={s} onClick={() => setMood(s)} aria-pressed={mood === s}
-              className={`flex flex-col items-center gap-1 py-2 rounded-2xl border ${mood === s ? 'border-calm-500 bg-calm-50' : 'border-[#dcebe2] bg-white'}`}>
+              className={`flex flex-col items-center gap-1 py-2 rounded-2xl border ${mood === s ? 'border-calm-500 bg-calm-50' : 'border-[#e4e6dd] bg-white'}`}>
               <MoodFace score={s} className="w-10 h-10" />
               <span className="text-[11px] font-semibold text-ocean-700 text-center leading-tight">{tr(MOOD_LABELS[s])}</span>
             </button>
@@ -136,7 +136,7 @@ export default function MoodPage() {
                   <span className="text-xs text-gray-500 w-14">{tr(sc.low)}</span>
                   {[1, 2, 3, 4, 5].map((v) => (
                     <button key={v} onClick={() => setExtras({ ...extras, [sc.key]: extras[sc.key] === v ? undefined : v })} aria-pressed={extras[sc.key] === v}
-                      className={`w-10 h-10 min-h-0 rounded-full border text-sm font-bold ${extras[sc.key] === v ? 'bg-calm-600 border-calm-600 text-white' : 'bg-white border-[#dcebe2] text-ocean-700'}`}>{v}</button>
+                      className={`w-10 h-10 min-h-0 rounded-full border text-sm font-bold ${extras[sc.key] === v ? 'bg-calm-600 border-calm-600 text-white' : 'bg-white border-[#e4e6dd] text-ocean-700'}`}>{v}</button>
                   ))}
                   <span className="text-xs text-gray-500 w-14 text-end">{tr(sc.high)}</span>
                 </div>
@@ -146,13 +146,13 @@ export default function MoodPage() {
             <div className="flex flex-wrap gap-2 mb-3">
               {FACTORS.map((f) => (
                 <button key={f.id} onClick={() => setFactors(factors.includes(f.id) ? factors.filter((x) => x !== f.id) : [...factors, f.id])} aria-pressed={factors.includes(f.id)}
-                  className={`px-3 py-1.5 rounded-full border text-sm ${factors.includes(f.id) ? 'bg-ocean-600 border-ocean-600 text-white' : 'bg-white border-[#dcebe2] text-ocean-700'}`}>{tr(f.label)}</button>
+                  className={`px-3 py-1.5 rounded-full border text-sm ${factors.includes(f.id) ? 'bg-ocean-600 border-ocean-600 text-white' : 'bg-white border-[#e4e6dd] text-ocean-700'}`}>{tr(f.label)}</button>
               ))}
             </div>
             <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} dir={dir}
               placeholder={tr({ ps: 'یوه یادونه (اختیاري)', ur: 'کوئی بات لکھیں (اختیاری)', en: 'A note for yourself (optional)' })}
-              className="w-full rounded-2xl border border-[#dcebe2] bg-lavender-50 p-3 mb-3 focus:outline-none focus:ring-2 focus:ring-calm-400" />
-            <button onClick={save} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-3 rounded-2xl text-lg font-bold">{tr({ ps: 'خوندي کړئ', ur: 'محفوظ کریں', en: 'Save' })}</button>
+              className="w-full rounded-2xl border border-[#e4e6dd] bg-lavender-50 p-3 mb-3 focus:outline-none focus:ring-2 focus:ring-calm-400" />
+            <button onClick={save} className="w-full bg-ocean-700 hover:bg-ocean-800 text-white py-3 rounded-full text-lg font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'خوندي کړئ', ur: 'محفوظ کریں', en: 'Save' })}</button>
           </>
         )}
         {savedMsg && <p role="status" className="mt-3 text-calm-700 font-semibold">{tr({ ps: 'خوندي شو. مننه!', ur: 'محفوظ ہو گیا۔ شکریہ!', en: 'Saved. Thank you!' })}</p>}
@@ -162,7 +162,7 @@ export default function MoodPage() {
       <div className="flex gap-2 mb-3" role="group">
         {[7, 30].map((r) => (
           <button key={r} onClick={() => setRange(r as 7 | 30)} aria-pressed={range === r}
-            className={`px-4 py-2 rounded-full border text-sm font-semibold ${range === r ? 'bg-calm-600 border-calm-600 text-white' : 'bg-white border-[#dcebe2] text-ocean-700'}`}>
+            className={`px-4 py-2 rounded-full border text-sm font-semibold ${range === r ? 'bg-ocean-700 border-calm-600 text-white' : 'bg-white border-[#e4e6dd] text-ocean-700'} shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}>
             {r === 7 ? tr({ ps: 'اونۍ', ur: 'ہفتہ', en: 'Week' }) : tr({ ps: 'میاشت', ur: 'مہینہ', en: 'Month' })}
           </button>
         ))}
@@ -224,7 +224,7 @@ export default function MoodPage() {
             <div className="mt-3 flex items-center gap-2">
               <span className="text-red-700">{tr({ ps: 'ډاډه یاست؟', ur: 'کیا آپ کو یقین ہے؟', en: 'Are you sure?' })}</span>
               <button onClick={clearAll} className="bg-red-500 text-white rounded-xl px-4 py-2 font-bold">{tr({ ps: 'هو', ur: 'ہاں', en: 'Yes' })}</button>
-              <button onClick={() => setConfirmClear(false)} className="bg-white border border-[#dcebe2] rounded-xl px-4 py-2">{tr({ ps: 'نه', ur: 'نہیں', en: 'No' })}</button>
+              <button onClick={() => setConfirmClear(false)} className="bg-white border border-[#e4e6dd] rounded-xl px-4 py-2">{tr({ ps: 'نه', ur: 'نہیں', en: 'No' })}</button>
             </div>
           )}
         </section>

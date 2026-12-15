@@ -77,7 +77,7 @@ function Differences({ level, onWin }: { level: Level; onWin: () => void }) {
   }
 
   const pic = (items: (Item | null)[], side: string) => (
-    <svg viewBox="0 0 200 200" className="w-full rounded-2xl border border-[#dcebe2] bg-[#e6f4f1]" role="img" aria-label={side}>
+    <svg viewBox="0 0 200 200" className="w-full rounded-2xl border border-[#e4e6dd] bg-[#e6f4f1]" role="img" aria-label={side}>
       <rect y={80} width={200} height={120} fill="#bfe3b8" />
       {left.map((base, i) => {
         const it = items[i];
@@ -86,7 +86,7 @@ function Differences({ level, onWin }: { level: Level; onWin: () => void }) {
           <g key={base.id} onClick={() => tapItem(base.id)} style={{ cursor: 'pointer' }} data-testid="diff-spot" data-diff={diffs.includes(base.id) ? '1' : '0'}>
             <circle cx={base.x} cy={base.y} r={15} fill="transparent" />
             {it && <ItemShape it={it} />}
-            {isFound && <circle cx={base.x} cy={base.y} r={15} fill="none" stroke="#0a7f45" strokeWidth={3} />}
+            {isFound && <circle cx={base.x} cy={base.y} r={15} fill="none" stroke="#245c48" strokeWidth={3} />}
           </g>
         );
       })}
@@ -142,7 +142,7 @@ function FindObject({ level, onWin }: { level: Level; onWin: () => void }) {
       <p className="text-gray-700 mb-3">{tr({ ps: 'دا شی ومومئ:', ur: 'یہ چیز تلاش کریں:', en: 'Find this:' })} <span className="text-3xl align-middle" data-testid="find-target">{target}</span> <span className="text-sm text-gray-500">({round + 1}/{rounds})</span></p>
       <div className={`grid gap-2 ${cells > 20 ? 'grid-cols-6' : cells > 12 ? 'grid-cols-5' : 'grid-cols-4'}`}>
         {grid.map((s, i) => (
-          <button key={`${round}-${i}`} data-testid="find-cell" data-s={s} onClick={() => tap(i)} className={`aspect-square text-2xl sm:text-3xl rounded-xl border ${wrong === i ? 'bg-sunset-100 border-sunset-300' : 'bg-white border-[#dcebe2]'}`} aria-label={s}>{s}</button>
+          <button key={`${round}-${i}`} data-testid="find-cell" data-s={s} onClick={() => tap(i)} className={`aspect-square text-2xl sm:text-3xl rounded-xl border ${wrong === i ? 'bg-sunset-100 border-sunset-300' : 'bg-white border-[#e4e6dd]'}`} aria-label={s}>{s}</button>
         ))}
       </div>
     </div>
@@ -219,15 +219,15 @@ export default function FocusChallenge() {
             { value: 3, label: tr({ ps: 'ګرانه', ur: 'مشکل', en: 'Harder' }) },
           ]} />
           <p className="text-sm text-gray-500 mb-4">{tr({ ps: 'لنډه لوبه، شاوخوا یوه دوه دقیقې. هېڅ ساعت نشته.', ur: 'مختصر کھیل، تقریباً ایک دو منٹ۔ کوئی گھڑی نہیں۔', en: 'A short game, about a minute or two. No clock.' })}</p>
-          <button data-testid="focus-start" onClick={() => { setWon(false); setPlaying((p) => p + 1); }} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}</button>
+          <button data-testid="focus-start" onClick={() => { setWon(false); setPlaying((p) => p + 1); }} className="w-full bg-ocean-700 hover:bg-ocean-800 text-white py-4 rounded-full text-lg font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}</button>
         </div>
       ) : won ? (
         <div className="glass-card rounded-3xl p-6 text-center pop-in" role="status" data-testid="focus-won">
           <p className="text-2xl font-bold text-ocean-700 mb-2">{tr({ ps: 'ډېر ښه تمرکز!', ur: 'زبردست توجہ!', en: 'Great focus!' })}</p>
           <p className="text-gray-600 mb-4">{tr({ ps: 'ستاسو باغ ته یو څاڅکی اوبه ورزیاتې شوې.', ur: 'آپ کے باغ کے لیے پانی کا ایک قطرہ مل گیا۔', en: 'Your garden earned a water drop.' })}</p>
           <div className="flex justify-center gap-2">
-            <button onClick={() => { setWon(false); setPlaying((p) => p + 1); }} className="bg-calm-600 text-white rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Again' })}</button>
-            <button onClick={() => setPlaying(0)} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'بله لوبه', ur: 'دوسرا کھیل', en: 'Other game' })}</button>
+            <button onClick={() => { setWon(false); setPlaying((p) => p + 1); }} className="bg-ocean-700 text-white rounded-full px-6 py-3 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Again' })}</button>
+            <button onClick={() => setPlaying(0)} className="bg-white border border-[#e4e6dd] text-ocean-700 rounded-full px-6 py-3 font-bold">{tr({ ps: 'بله لوبه', ur: 'دوسرا کھیل', en: 'Other game' })}</button>
           </div>
         </div>
       ) : (

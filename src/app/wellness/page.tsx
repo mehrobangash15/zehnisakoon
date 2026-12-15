@@ -13,6 +13,7 @@ export default function WellnessHub() {
         en: 'A few minutes for yourself each day. Small steps count.',
       }}
       items={HUBS.wellness}
+      icon={s.icon}
     />
   );
 }

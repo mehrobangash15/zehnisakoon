@@ -14,45 +14,53 @@ export type TileItem = {
 };
 
 // A consistent accent colour per kind of feature, so cards are easy to tell apart
-const ACCENTS: Record<string, string> = {
+export const ACCENTS: Record<string, string> = {
   support: 'accent-teal', heart: 'accent-plum', puzzle: 'accent-green', sun: 'accent-sand', book: 'accent-sand',
   path: 'accent-plum', clipboard: 'accent-sky', flower: 'accent-plum', sparkle: 'accent-sky', mountain: 'accent-green',
   map: 'accent-stone', user: 'accent-stone', wind: 'accent-teal', eye: 'accent-sky', grid: 'accent-green',
   sprout: 'accent-green', music: 'accent-sky', chart: 'accent-teal', search: 'accent-stone', mail: 'accent-plum',
   pen: 'accent-sand', headphones: 'accent-sky', shield: 'accent-teal', users: 'accent-teal', check: 'accent-teal',
 };
+// Soft tint behind each card, matching its icon accent
+const TINTS: Record<string, string> = {
+  'accent-teal': '#e0ece8', 'accent-green': '#e3ede0', 'accent-sand': '#f4ecdb', 'accent-sky': '#e2ecef',
+  'accent-plum': '#eee8ee', 'accent-stone': '#ebede7', 'accent-clay': '#f8e4dc',
+};
 
-export default function SectionTile({ item, compact = false }: { item: TileItem; compact?: boolean }) {
-  const { tr, dir } = useLanguage();
+/** One card style for every feature link in the app: icon, title, short description and a clear action. */
+export default function SectionTile({ item, compact = false, action }: { item: TileItem; compact?: boolean; action?: L }) {
+  const { tr } = useLanguage();
   const emergency = item.tone === 'emergency';
+  const accent = emergency ? 'accent-clay' : ACCENTS[item.icon] ?? 'accent-teal';
   return (
     <Link
       href={item.href}
-      className={`group lift block h-full rounded-3xl border p-4 ${
-        emergency
-          ? 'bg-red-50 border-red-100 hover:border-red-200'
-          : 'glass-card hover:border-calm-200'
-      }`}
+      className={`feature-card group ${emergency ? 'is-urgent' : ''} ${compact ? '!p-4' : ''}`}
+      style={{ ['--card-tint' as string]: TINTS[accent] }}
     >
-      <div className={`flex ${compact ? 'flex-col items-start' : 'items-center'} gap-3`}>
-        <div className={`chip flex-shrink-0 w-12 h-12 ${emergency ? 'bg-white text-red-500' : ACCENTS[item.icon] ?? 'accent-teal'}`}>
-          <Icon name={item.icon} className="w-6 h-6" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <h3 className={`font-extrabold ${compact ? 'text-base' : 'text-lg'} ${emergency ? 'text-red-500' : 'text-ocean-700'}`}>
-            {tr(item.title)}
-            {item.badge && (
-              <span className="ms-2 align-middle inline-block rounded-full bg-sunset-100 text-[11px] px-2 py-0.5 text-gray-600 font-semibold">{tr(item.badge)}</span>
-            )}
-          </h3>
-          <p className={`text-sm leading-relaxed ${emergency ? 'text-red-600' : 'text-gray-500'}`}>{tr(item.desc)}</p>
-        </div>
-        {!compact && (
-          <svg className={`nudge w-5 h-5 flex-shrink-0 ${dir === 'rtl' ? 'rotate-180' : ''} ${emergency ? 'text-red-400' : 'text-calm-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
+      <div className="flex items-start justify-between gap-3">
+        <span className={`chip flex-shrink-0 ${compact ? 'w-11 h-11' : 'w-12 h-12 sm:w-14 sm:h-14'} ${emergency ? 'bg-white text-red-500 shadow-[var(--zs-shadow-xs)]' : accent}`}>
+          <Icon name={item.icon} className={compact ? 'w-5 h-5' : 'w-6 h-6 sm:w-7 sm:h-7'} />
+        </span>
+        {item.badge && (
+          <span className="inline-block rounded-full bg-sunset-100 border border-sunset-200 text-[11px] px-2.5 py-0.5 text-gray-700 font-bold">{tr(item.badge)}</span>
+        )}
+        {emergency && !item.badge && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-white border border-red-200 text-[11px] px-2.5 py-0.5 text-red-600 font-bold">
+            <Icon name="alert" className="w-3 h-3" />{tr({ ps: 'بیړنی', ur: 'فوری', en: 'Urgent' })}
+          </span>
         )}
       </div>
+      <h3 className={`mt-4 font-bold ${compact ? 'text-base' : 'text-lg sm:text-xl'} ${emergency ? 'text-red-600' : 'text-ocean-700'}`}>
+        {tr(item.title)}
+      </h3>
+      <p className={`mt-1 text-sm leading-relaxed flex-1 ${emergency ? 'text-red-700' : 'text-gray-600'}`}>{tr(item.desc)}</p>
+      {!compact && (
+        <span className={`mt-4 inline-flex items-center gap-1.5 text-sm font-bold ${emergency ? 'text-red-600' : 'text-calm-600'}`}>
+          {tr(action ?? (emergency ? { ps: 'اوس مرسته ترلاسه کړئ', ur: 'ابھی مدد لیں', en: 'Get help now' } : { ps: 'پرانیزئ', ur: 'کھولیں', en: 'Open' }))}
+          <Icon name="arrow" className="nudge w-4 h-4 rtl:rotate-180" />
+        </span>
+      )}
     </Link>
   );
 }

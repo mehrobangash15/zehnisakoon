@@ -39,7 +39,7 @@ export default function AboutPage() {
     <div className="max-w-3xl mx-auto px-5 py-6" dir={dir}>
       <PageHeader title={{ ps: 'زموږ په اړه', ur: 'ہمارے بارے میں', en: 'About ZehniSakoon' }} />
       <Prose sections={SECTIONS} />
-      <Link href="/partners" className="inline-block mt-6 rounded-2xl bg-white border border-[#dcebe2] px-4 py-2 font-bold text-ocean-700">
+      <Link href="/partners" className="inline-block mt-6 rounded-full bg-white border border-[#e4e6dd] px-4 py-2 font-bold text-ocean-700">
         {tr({ ps: 'ملګرتیا', ur: 'شراکت داری', en: 'Partnerships' })}
       </Link>
     </div>

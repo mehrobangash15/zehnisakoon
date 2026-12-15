@@ -13,6 +13,7 @@ export default function GamesHub() {
         en: 'Calm, free games. No clocks, no pressure, no competition. They work offline too.',
       }}
       items={HUBS.games}
+      icon={s.icon}
       note={{
         ps: 'دا لوبې د آرامۍ، بوختیا او پاملرنې تمرین لپاره دي. دا طبي درملنه نه ده.',
         ur: 'یہ گیمز سکون، دلچسپی اور توجہ کی مشق کے لیے ہیں۔ یہ طبی علاج نہیں ہیں۔',

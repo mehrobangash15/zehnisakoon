@@ -96,7 +96,7 @@ function ActivityCard({ a, done, onDone, featured }: { a: DailyActivity; done: b
           data-testid={featured ? 'daily-done' : undefined}
           onClick={onDone}
           disabled={done}
-          className={`rounded-2xl px-5 py-3 font-bold ${done ? 'bg-calm-50 text-calm-700 border border-calm-200' : 'bg-calm-600 hover:bg-calm-700 text-white'}`}
+          className={`rounded-full px-5 py-3 font-bold ${done ? 'bg-calm-50 text-calm-700 border border-calm-200' : 'bg-ocean-700 hover:bg-ocean-800 text-white'} shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}
         >
           {done ? tr({ ps: '✓ نن مو وکړ', ur: '✓ آج ہو گیا', en: '✓ Done today' }) : tr({ ps: 'ما وکړ', ur: 'میں نے کر لیا', en: 'I did it' })}
         </button>

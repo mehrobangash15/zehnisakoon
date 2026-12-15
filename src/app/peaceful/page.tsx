@@ -43,15 +43,15 @@ function GuidedPlayer({ g, onClose }: { g: Guided; onClose: () => void }) {
           <p className="text-2xl leading-relaxed text-gray-800 min-h-[6rem]" aria-live="polite">{tr(g.steps[i].text)}</p>
           <div className="w-full h-1.5 bg-gray-100 rounded-full mt-4 overflow-hidden"><div className="h-full bg-calm-400 transition-all duration-1000" style={{ width: `${100 - (left / g.steps[i].secs) * 100}%` }} /></div>
           <div className="flex gap-2 mt-5">
-            <button onClick={() => setPaused(!paused)} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-5 py-2.5 font-bold">{paused ? tr({ ps: 'دوام', ur: 'جاری', en: 'Resume' }) : tr({ ps: 'ودروئ', ur: 'وقفہ', en: 'Pause' })}</button>
-            <button onClick={() => { const n = i + 1; setI(n); if (n < g.steps.length) setLeft(g.steps[n].secs); }} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-5 py-2.5 font-bold">{tr({ ps: 'بل', ur: 'اگلا', en: 'Next' })}</button>
+            <button onClick={() => setPaused(!paused)} className="bg-white border border-[#e4e6dd] text-ocean-700 rounded-full px-5 py-2.5 font-bold">{paused ? tr({ ps: 'دوام', ur: 'جاری', en: 'Resume' }) : tr({ ps: 'ودروئ', ur: 'وقفہ', en: 'Pause' })}</button>
+            <button onClick={() => { const n = i + 1; setI(n); if (n < g.steps.length) setLeft(g.steps[n].secs); }} className="bg-white border border-[#e4e6dd] text-ocean-700 rounded-full px-5 py-2.5 font-bold">{tr({ ps: 'بل', ur: 'اگلا', en: 'Next' })}</button>
             <button onClick={onClose} className="text-gray-500 px-3">{tr({ ps: 'بس', ur: 'بند', en: 'Stop' })}</button>
           </div>
         </>
       ) : (
         <>
           <p className="text-lg text-gray-700 my-4">{tr({ ps: 'مننه چې د ځان لپاره مو وخت وایست.', ur: 'اپنے لیے وقت نکالنے کا شکریہ۔', en: 'Thank you for taking this time for yourself.' })}</p>
-          <button onClick={onClose} className="bg-calm-600 text-white rounded-2xl px-6 py-3 font-bold">{tr({ ps: 'بېرته', ur: 'واپس', en: 'Back' })}</button>
+          <button onClick={onClose} className="bg-ocean-700 text-white rounded-full px-6 py-3 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'بېرته', ur: 'واپس', en: 'Back' })}</button>
         </>
       )}
     </div>
@@ -100,7 +100,7 @@ export default function PeacefulPage() {
             </div>
             <label className="flex items-center gap-3 mb-3">
               <span className="text-gray-700 w-20">{tr({ ps: 'غږ', ur: 'آواز', en: 'Volume' })}</span>
-              <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => { const v = +e.target.value; setVolume(v); engine.current?.setVolume(v); }} className="flex-1 accent-[#0a7f45]" />
+              <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => { const v = +e.target.value; setVolume(v); engine.current?.setVolume(v); }} className="flex-1 accent-[#245c48]" />
             </label>
             <Choice label={tr({ ps: 'خپله ودرېږي وروسته له', ur: 'خود بند ہو جائے بعد از', en: 'Stop automatically after' })} value={timer} onChange={setTimer}
               options={[5, 10, 20, 0].map((m) => ({ value: m, label: m ? tr({ ps: `${m} دقیقې`, ur: `${m} منٹ`, en: `${m} min` }) : tr({ ps: 'هېڅکله', ur: 'کبھی نہیں', en: 'Never' }) }))} />
