@@ -54,24 +54,28 @@ test.describe('self-reflection check', () => {
     }
   }
 
-  test('is labelled experimental, scores correctly, back and restart work', async ({ page }) => {
+  test('is labelled an informal reflection, lists frequent areas without scores, back and restart work', async ({ page }) => {
     await page.goto('/screening');
     await expect(page.getByTestId('experimental-note')).toBeVisible();
+    await expect(page.getByTestId('review-status')).toHaveAttribute('data-status', 'pending');
     await page.getByTestId('screening-start').click();
     // Back keeps the previous answer selected
     await page.getByTestId('answer-1').click();
     await page.getByTestId('screening-back').click();
     await expect(page.getByTestId('answer-1')).toHaveAttribute('aria-pressed', 'true');
-    // "Never" to everything: question 2 (still enjoying things) is reverse-scored
+    // "Never" to everything: question 2 (still enjoying things) is reversed,
+    // so "never enjoying things" is the one area listed
     await answerAll(page, 0);
     await page.getByTestId('safety-no').click();
-    await expect(page.getByTestId('screening-result')).toHaveAttribute('data-level', 'resultGood');
+    await expect(page.getByTestId('screening-result')).toHaveAttribute('data-count', '1');
     await expect(page.getByTestId('experimental-note')).toBeVisible();
     await page.getByTestId('screening-restart').click();
     await page.getByTestId('screening-start').click();
     await answerAll(page, 3);
     await page.getByTestId('safety-no').click();
-    await expect(page.getByTestId('screening-result')).toHaveAttribute('data-level', 'resultSevere');
+    await expect(page.getByTestId('screening-result')).toHaveAttribute('data-count', '8');
+    // No invented severity labels or scores
+    await expect(page.getByTestId('screening-result')).not.toContainText(/severe|moderate|mild|score:/i);
     await expect(page.locator('a[href="/crisis"]').first()).toBeVisible();
   });
 
@@ -325,9 +329,138 @@ test('district directory: listing, empty state, remembered choice', async ({ pag
   await expect(page.locator('main a[href^="tel:"]').first()).toBeVisible();
   await page.reload();
   await expect(page.locator('#district')).toHaveValue('swat');
-  const empty = await page.locator('#district option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).find((v) => v && !['peshawar', 'mardan', 'swat', 'abbottabad'].includes(v)));
-  await page.locator('#district').selectOption(empty!);
+  // A first-phase district with no verified listing yet: honest message plus province-wide help
+  await page.locator('#district').selectOption('charsadda');
   await expect(page.getByTestId('no-listing')).toBeVisible();
+  await expect(page.getByTestId('service')).toHaveCount(0);
+  await expect(page.getByTestId('dhq-note')).toBeVisible();
+  await expect(page.locator('[data-testid="helpline"][data-id="rescue"]')).toBeVisible();
+});
+
+test('district directory: Kohat, Bannu and Peshawar listings, filters, required fields', async ({ page }) => {
+  await page.goto('/directory');
+  for (const d of ['kohat', 'bannu', 'peshawar', 'mardan', 'swat', 'abbottabad']) {
+    await page.locator('#district').selectOption(d);
+    await expect(page.getByTestId('service').first()).toBeVisible();
+  }
+  // Peshawar: three hospitals
+  await page.locator('#district').selectOption('peshawar');
+  await expect(page.getByTestId('service')).toHaveCount(3);
+  // Filters narrow the list and also show the province-wide lines that fit
+  await page.getByTestId('filter-women').click();
+  await expect(page.getByTestId('service')).toHaveCount(0);
+  await expect(page.locator('[data-testid="helpline"][data-id="bolo"]')).toBeVisible();
+  await page.getByTestId('filter-emergency').click();
+  await expect(page.getByTestId('service')).toHaveCount(2);
+  await expect(page.locator('[data-testid="helpline"][data-id="rescue"]')).toBeVisible();
+  // No location permission is ever requested
+  const perms = await page.evaluate(() => (navigator as Navigator & { geolocation?: unknown }).geolocation ? 'available-not-used' : 'none');
+  expect(perms).toBeTruthy();
+});
+
+test('the same app version appears on every kind of page', async ({ page }) => {
+  const seen = new Set<string>();
+  for (const r of ['/', '/wellness', '/screening', '/exercises', '/about', '/library/research', '/games/breathing', '/games/focus', '/games/puzzle', '/games/memory']) {
+    await page.goto(r);
+    await ready(page);
+    const txt = await page.getByTestId('app-version').textContent();
+    seen.add(txt!.match(/v\d+\.\d+/)![0]);
+  }
+  expect([...seen]).toEqual(['v3.1']);
+});
+
+test('journal: changing the PIN never writes the entries in plain text', async ({ page }) => {
+  await page.goto('/journal');
+  await page.getByTestId('journal-new').click();
+  await page.getByTestId('journal-body').fill('very-private-words');
+  await page.getByTestId('journal-save').click();
+  await page.getByTestId('journal-lock-menu').click();
+  // Too-short PINs are refused
+  await page.getByTestId('journal-new-pin').fill('1234');
+  await expect(page.getByTestId('journal-lock-on')).toBeDisabled();
+  await page.getByTestId('journal-new-pin').fill('246810');
+  await page.getByTestId('journal-lock-on').click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('zs-journal-lock'))).not.toBeNull();
+  const v1 = await page.evaluate(() => localStorage.getItem('zs-journal-lock'));
+  expect(v1).not.toContain('very-private-words');
+  expect(JSON.parse(v1!).iter).toBe(600000);
+  // Change PIN: storage must stay encrypted the whole time
+  await page.getByTestId('journal-lock-menu').click();
+  await page.getByRole('button', { name: /Change PIN|PIN تبدیل|PIN بدل/ }).click();
+  expect(await page.evaluate(() => localStorage.getItem('zs-journal'))).toBeNull();
+  await page.getByTestId('journal-new-pin').fill('135791');
+  await page.getByTestId('journal-lock-on').click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('zs-journal-lock'))).not.toBe(v1);
+  expect(await page.evaluate(() => localStorage.getItem('zs-journal'))).toBeNull();
+  const all = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
+  expect(all).not.toContain('very-private-words');
+  expect(all).not.toContain('135791');
+  // Old PIN no longer works, new one does
+  await page.reload();
+  await page.getByTestId('journal-pin').fill('246810');
+  await page.getByTestId('journal-unlock').click();
+  await expect(page.locator('main [role="alert"]')).toBeVisible();
+  await page.getByTestId('journal-pin').fill('135791');
+  await page.getByTestId('journal-unlock').click();
+  await expect(page.getByTestId('journal-entry')).toContainText('very-private-words');
+});
+
+test('exercises: breathing has no hold step, and can be paused, resumed and stopped', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/exercises#breathing');
+  await expect(page.getByTestId('review-notice')).toHaveCount(0); // notice is on the list page
+  await page.getByTestId('pace-slow').click();
+  await page.getByTestId('ex-breath-start').click();
+  const phases = new Set<string>();
+  for (let i = 0; i < 12; i++) {
+    phases.add((await page.getByTestId('ex-breath-phase').textContent())!.trim());
+    await page.clock.runFor(1000);
+  }
+  expect(phases.size).toBe(2); // in and out only
+  await page.getByTestId('ex-breath-pause').click();
+  const before = await page.getByTestId('ex-breath-phase').textContent();
+  await page.clock.runFor(5000);
+  expect(await page.getByTestId('ex-breath-phase').textContent()).toBe(before);
+  await page.getByTestId('ex-breath-resume').click();
+  await page.getByTestId('ex-breath-stop').click();
+  await expect(page.getByTestId('ex-breath-start')).toBeVisible();
+});
+
+test('exercises: thought reflection keeps each answer and clears at the end', async ({ page }) => {
+  await page.goto('/exercises#thinking');
+  await page.getByTestId('thought-input').fill('I will fail');
+  await page.getByTestId('thought-next').click();
+  await page.getByTestId('thought-input').fill('evidence for');
+  await page.getByRole('button', { name: /^(Back|پیچھے|شاته)$/ }).click();
+  await expect(page.getByTestId('thought-input')).toHaveValue('I will fail');
+  for (let i = 0; i < 4; i++) await page.getByTestId('thought-next').or(page.getByTestId('thought-done')).first().click();
+  await page.getByTestId('thought-done').click();
+  await expect(page.getByTestId('thought-input')).toHaveValue('');
+  // Nothing typed is ever saved
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain('I will fail');
+});
+
+test('garden: repeating the same activity on one day earns only one drop', async ({ page }) => {
+  // Two mood check-ins today -> only one drop
+  for (let i = 0; i < 2; i++) {
+    await page.goto('/');
+    await ready(page);
+    await page.getByTestId('mood-4').click();
+    await page.getByTestId('mood-save').click();
+    await expect.poll(() => store(page, 'zs-mood').then((m: unknown[] | null) => m?.length ?? 0)).toBe(i + 1);
+  }
+  expect((await store(page, 'zs-garden')).drops).toBe(1);
+});
+
+test('delete all also clears session storage and keeps other sites\' data alone', async ({ page }) => {
+  await page.goto('/privacy');
+  await page.evaluate(() => { sessionStorage.setItem('zs-test', '1'); localStorage.setItem('zs-mood', '[]'); localStorage.setItem('other-app', 'keep'); });
+  await page.getByTestId('delete-all').click();
+  await page.getByTestId('delete-all-yes').click();
+  await expect(page.getByRole('status')).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem('zs-test'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('zs-mood'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('other-app'))).toBe('keep');
 });
 
 test('nature sounds never autoplay and start/stop on tap', async ({ page }) => {

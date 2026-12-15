@@ -3,6 +3,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
+import ReviewNotice from '@/components/ReviewNotice';
+import { logActivity } from '@/lib/activity';
+import { L } from '@/lib/LanguageContext';
 
 type Exercise = 'breathing' | 'grounding' | 'muscle' | 'thinking';
 
@@ -36,7 +39,7 @@ const BrainIcon = () => (
 );
 
 export default function ExercisesPage() {
-  const { t, dir } = useLanguage();
+  const { t, tr, dir } = useLanguage();
   const [active, setActiveState] = useState<Exercise | null>(null);
 
   // Allow links such as /exercises#breathing
@@ -65,6 +68,12 @@ export default function ExercisesPage() {
   return (
     <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
       <PageHeader titleKey="menuExercises" />
+      <ReviewNotice area="exercises" updated="2026-12-15" />
+      <p className="text-gray-600 leading-relaxed">{tr({
+        ps: 'دا تمرینونه کېدای شي له ځینو خلکو سره د آرامۍ یا تمرکز مرسته وکړي. هر چا ته یو شان اغېز نه کوي. که ناارامه شوئ، هر وخت ودرېږئ. دا د درملنې ځای نه نیسي.',
+        ur: 'یہ مشقیں کچھ لوگوں کو سکون یا توجہ میں مدد دے سکتی ہیں۔ ہر کسی پر ایک جیسا اثر نہیں ہوتا۔ بے آرامی ہو تو کسی بھی وقت رک جائیں۔ یہ علاج کا متبادل نہیں۔',
+        en: 'These exercises may help some people feel calmer or more focused. They do not work the same way for everyone. Stop at any time if you feel uncomfortable. They are not a replacement for treatment.',
+      })}</p>
 
       <div className="space-y-3 mt-6 stagger-children">
         {exercises.map((ex) => (
@@ -90,424 +99,316 @@ export default function ExercisesPage() {
   );
 }
 
-/* ===== BREATHING EXERCISE ===== */
+/* ===== Shared bits ===== */
+const BTN = 'bg-ocean-700 hover:bg-ocean-800 text-white px-8 py-3.5 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]';
+const BTN_LIGHT = 'bg-white border border-[#e4e6dd] text-ocean-700 px-6 py-3 rounded-full text-base font-bold';
+
+function BackLink({ onBack }: { onBack: () => void }) {
+  const { tr, dir } = useLanguage();
+  return (
+    <div className="text-center mt-8">
+      <button onClick={onBack} className="text-calm-700 text-base font-semibold hover:text-calm-800 inline-flex items-center gap-1 min-h-[44px]">
+        <span aria-hidden="true">{dir === 'rtl' ? '→' : '←'}</span> {tr({ ps: 'ټول تمرینونه', ur: 'تمام مشقیں', en: 'All exercises' })}
+      </button>
+    </div>
+  );
+}
+
+function StopNote({ text }: { text: L }) {
+  const { tr } = useLanguage();
+  return <p className="mt-6 text-sm text-gray-600 text-center max-w-sm mx-auto leading-relaxed">{tr(text)}</p>;
+}
+
+/* ===== BREATHING EXERCISE =====
+ * No breath-holding. The pace is a gentle suggestion: in, then a slightly
+ * longer out. Users can choose a slower or quicker pace, pause, resume and
+ * stop at any time, and are told to breathe naturally if counting feels hard.
+ */
+type Pace = { id: 'gentle' | 'slow' | 'quick'; inhale: number; exhale: number; label: L };
+const PACES: Pace[] = [
+  { id: 'quick', inhale: 3, exhale: 4, label: { ps: 'لنډ (۳ دننه، ۴ بهر)', ur: 'مختصر (۳ اندر، ۴ باہر)', en: 'Shorter (3 in, 4 out)' } },
+  { id: 'gentle', inhale: 4, exhale: 5, label: { ps: 'منځنی (۴ دننه، ۵ بهر)', ur: 'درمیانہ (۴ اندر، ۵ باہر)', en: 'Medium (4 in, 5 out)' } },
+  { id: 'slow', inhale: 4, exhale: 6, label: { ps: 'ورو (۴ دننه، ۶ بهر)', ur: 'آہستہ (۴ اندر، ۶ باہر)', en: 'Slower (4 in, 6 out)' } },
+];
+
 function BreathingExercise({ onBack }: { onBack: () => void }) {
   const { t, tr, dir } = useLanguage();
-  const [phase, setPhase] = useState<'idle' | 'inhale' | 'hold' | 'exhale'>('idle');
+  const [pace, setPace] = useState<Pace>(PACES[1]);
+  const [status, setStatus] = useState<'idle' | 'running' | 'paused'>('idle');
+  const [phase, setPhase] = useState<'inhale' | 'exhale'>('inhale');
   const [count, setCount] = useState(0);
   const [rounds, setRounds] = useState(0);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const st = useRef({ phase: 'inhale' as 'inhale' | 'exhale', left: 0 });
+  const logged = useRef(false);
 
-  const phaseLabels = {
-    idle: t('exBreathing'),
-    inhale: t('breatheIn') || 'سانس اندر لیں',
-    hold: t('holdBreath') || 'روکیں',
-    exhale: t('breatheOut') || 'سانس باہر نکالیں',
-  };
+  const clear = () => { if (timerRef.current) clearInterval(timerRef.current); timerRef.current = null; };
+
+  function tick() {
+    const s = st.current;
+    s.left -= 1;
+    if (s.left <= 0) {
+      if (s.phase === 'inhale') { s.phase = 'exhale'; s.left = pace.exhale; }
+      else {
+        s.phase = 'inhale'; s.left = pace.inhale;
+        setRounds((r) => {
+          const n = r + 1;
+          if (n >= 3 && !logged.current) { logged.current = true; logActivity('exercise'); }
+          return n;
+        });
+      }
+    }
+    setPhase(s.phase); setCount(s.left);
+  }
 
   function start() {
-    setRounds(0);
-    runCycle();
+    clear();
+    st.current = { phase: 'inhale', left: pace.inhale };
+    setPhase('inhale'); setCount(pace.inhale); setRounds(0); setStatus('running');
+    timerRef.current = setInterval(tick, 1000);
   }
+  function pause() { clear(); setStatus('paused'); }
+  function resume() { clear(); setStatus('running'); timerRef.current = setInterval(tick, 1000); }
+  function stop() { clear(); setStatus('idle'); setCount(0); }
 
-  function runCycle() {
-    setPhase('inhale');
-    setCount(4);
+  useEffect(() => clear, []);
 
-    const phases = [
-      { name: 'inhale' as const, duration: 4 },
-      { name: 'hold' as const, duration: 4 },
-      { name: 'exhale' as const, duration: 4 },
-    ];
-
-    if (timerRef.current) clearInterval(timerRef.current);
-
-    let elapsed = 0;
-    let currentPhaseIdx = 0;
-    setPhase(phases[0].name);
-    setCount(phases[0].duration);
-
-    timerRef.current = setInterval(() => {
-      elapsed++;
-      let totalBefore = 0;
-      for (let i = 0; i <= currentPhaseIdx; i++) totalBefore += phases[i].duration;
-
-      if (elapsed >= totalBefore) {
-        currentPhaseIdx++;
-        if (currentPhaseIdx >= phases.length) {
-          setRounds((r) => r + 1);
-          currentPhaseIdx = 0;
-          elapsed = 0;
-        }
-        setPhase(phases[currentPhaseIdx].name);
-        setCount(phases[currentPhaseIdx].duration);
-      } else {
-        let phaseElapsed = elapsed;
-        for (let i = 0; i < currentPhaseIdx; i++) phaseElapsed -= phases[i].duration;
-        setCount(phases[currentPhaseIdx].duration - phaseElapsed);
-      }
-    }, 1000);
-  }
-
-  function stop() {
-    if (timerRef.current) clearInterval(timerRef.current);
-    setPhase('idle');
-    setCount(0);
-  }
-
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
-
-  const phaseColors = {
-    idle: 'bg-lavender-100',
-    inhale: 'bg-ocean-200',
-    hold: 'bg-sunset-200',
-    exhale: 'bg-calm-200',
-  };
+  const big = status !== 'idle' && phase === 'inhale';
+  const label = status === 'idle' ? t('exBreathing') : status === 'paused' ? tr({ ps: 'درول شوی', ur: 'رکا ہوا', en: 'Paused' }) : phase === 'inhale' ? t('breatheIn') : t('breatheOut');
 
   return (
     <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
-      <PageHeader titleKey="exBreathing" />
+      <PageHeader titleKey="exBreathing" backHref="/exercises" />
+      <p className="text-gray-600 leading-relaxed mb-4">{tr({
+        ps: 'په پوزه یا خوله، هر ډول چې ستاسو لپاره اسانه وي، ورو ساه واخلئ او بیا یې په لږ اوږده توګه پرېږدئ. ساه مه بندوئ. که شمېرل ګران وي، په خپل طبیعي ډول ساه واخلئ او یوازې دایرې ته وګورئ.',
+        ur: 'ناک یا منہ سے، جیسے آپ کو آسان لگے، آہستہ سانس اندر لیں اور پھر تھوڑا لمبا باہر نکالیں۔ سانس نہ روکیں۔ اگر گننا مشکل لگے تو اپنے قدرتی انداز میں سانس لیں اور بس دائرے کو دیکھیں۔',
+        en: 'Breathe in gently through your nose or mouth, whichever is easier, then breathe out a little more slowly. Do not hold your breath. If counting feels hard, just breathe naturally and watch the circle.',
+      })}</p>
 
-      <div className="flex flex-col items-center justify-center mt-10 animate-fade-in">
-        {/* Breathing circle */}
-        <div className="relative">
-          <div className={`absolute inset-0 rounded-full blur-2xl transition-all duration-1000 ${phaseColors[phase]} ${phase !== 'idle' ? 'opacity-60 scale-110' : 'opacity-0'}`} />
-          <div
-            className={`relative w-48 h-48 rounded-full flex items-center justify-center text-3xl font-bold transition-all duration-1000 ${phaseColors[phase]} ${
-              phase === 'inhale' ? 'scale-125' :
-              phase === 'hold' ? 'scale-125' :
-              phase === 'exhale' ? 'scale-100' :
-              'scale-100'
-            }`}
-          >
-            {phase === 'idle' ? (
-              <svg className="w-16 h-16 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
-                <path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10z" />
-                <path d="M8 12s1-3 4-3 4 3 4 3-1 3-4 3-4-3-4-3z" />
-              </svg>
-            ) : (
-              <span className={`${
-                phase === 'inhale' ? 'text-ocean-700' :
-                phase === 'hold' ? 'text-sunset-700' :
-                'text-calm-700'
-              }`}>
-                {count}
-              </span>
-            )}
+      {status === 'idle' && (
+        <fieldset className="mb-4">
+          <legend className="font-bold text-ocean-700 mb-2">{tr({ ps: 'سرعت وټاکئ', ur: 'رفتار چنیں', en: 'Choose a pace' })}</legend>
+          <div className="flex flex-wrap gap-2">
+            {PACES.map((p) => (
+              <button key={p.id} data-testid={`pace-${p.id}`} aria-pressed={pace.id === p.id} onClick={() => setPace(p)}
+                className={`rounded-full px-4 py-2 text-sm font-semibold border ${pace.id === p.id ? 'bg-ocean-700 text-white border-ocean-700' : 'bg-white text-ocean-700 border-[#e4e6dd]'}`}>{tr(p.label)}</button>
+            ))}
           </div>
+        </fieldset>
+      )}
+
+      <div className="flex flex-col items-center justify-center mt-6 animate-fade-in">
+        <div
+          className={`breath-ex-circle relative w-44 h-44 rounded-full flex items-center justify-center text-3xl font-bold bg-ocean-100 border-4 border-ocean-200 ${big ? 'scale-125' : 'scale-100'}`}
+          style={{ transition: `transform ${status === 'running' ? (big ? pace.inhale : pace.exhale) : 0.3}s ease-in-out` }}
+          aria-hidden="true"
+        >
+          {status !== 'idle' && <span className="text-ocean-700">{count}</span>}
+        </div>
+        <p className="text-xl font-semibold mt-10 text-gray-700" aria-live="polite" data-testid="ex-breath-phase">{label}</p>
+        {rounds > 0 && <p className="text-sm text-gray-500 mt-2">{rounds} {t('rounds')}</p>}
+
+        <div className="flex flex-wrap justify-center gap-3 mt-8">
+          {status === 'idle' && <button data-testid="ex-breath-start" onClick={start} className={BTN}>{t('start')}</button>}
+          {status === 'running' && <button data-testid="ex-breath-pause" onClick={pause} className={BTN_LIGHT}>{tr({ ps: 'ودروئ', ur: 'روکیں', en: 'Pause' })}</button>}
+          {status === 'paused' && <button data-testid="ex-breath-resume" onClick={resume} className={BTN}>{tr({ ps: 'بیا پیل', ur: 'دوبارہ شروع', en: 'Resume' })}</button>}
+          {status !== 'idle' && <button data-testid="ex-breath-stop" onClick={stop} className={BTN_LIGHT}>{tr({ ps: 'پای', ur: 'ختم کریں', en: 'Stop' })}</button>}
         </div>
 
-        <p className="text-xl font-semibold mt-8 text-gray-700">
-          {phaseLabels[phase]}
-        </p>
-
-        {rounds > 0 && (
-          <p className="text-sm text-gray-400 mt-2">
-            {rounds} {t('rounds') || 'مرتبہ'}
-          </p>
-        )}
-
-        <div className="flex gap-3 mt-8">
-          {phase === 'idle' ? (
-            <button
-              onClick={start}
-              className="bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-4 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"
-            >
-              {t('start') || 'شروع کریں'}
-            </button>
-          ) : (
-            <button
-              onClick={stop}
-              className="bg-red-500 hover:bg-red-600 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300"
-            >
-              {t('stop') || 'رکیں'}
-            </button>
-          )}
-        </div>
-
-        <p className="mt-6 text-sm text-gray-500 text-center max-w-xs">
-          {tr({
-            ps: 'که سر مو وګرځي یا ناارامه شئ، ودرېږئ او عادي ساه واخلئ. د ساه ساتلو برخه پرېښودل هم سمه ده.',
-            ur: 'اگر چکر آئے یا بے چینی ہو تو رک جائیں اور عام طریقے سے سانس لیں۔ سانس روکنے والا حصہ چھوڑ دینا بھی ٹھیک ہے۔',
-            en: 'If you feel dizzy or uncomfortable, stop and breathe normally. It is fine to skip the hold.',
-          })}
-        </p>
-
-        <button onClick={onBack} className="mt-8 text-calm-600 text-base font-medium hover:text-calm-800 transition-colors">
-          ← {t('back') || 'واپس'}
-        </button>
+        <StopNote text={{
+          ps: 'که سر مو وګرځي، ساه مو تنګه شي یا ناارامه شئ، ودرېږئ او په عادي ډول ساه واخلئ. د ساه یا زړه ناروغي لرونکي کسان دې خپل ډاکټر ته غوږ ونیسي.',
+          ur: 'اگر چکر آئے، سانس تنگ ہو یا بے آرامی ہو تو رک جائیں اور معمول کے مطابق سانس لیں۔ سانس یا دل کی بیماری والے افراد اپنے ڈاکٹر کی ہدایت پر عمل کریں۔',
+          en: 'If you feel dizzy, short of breath or uncomfortable, stop and breathe normally. If you have a breathing or heart condition, follow your doctor’s advice.',
+        }} />
       </div>
+      <BackLink onBack={onBack} />
     </div>
   );
 }
 
 /* ===== GROUNDING EXERCISE (5-4-3-2-1) ===== */
 function GroundingExercise({ onBack }: { onBack: () => void }) {
-  const { t, dir, lang } = useLanguage();
-  const [step, setStep] = useState(0);
+  const { tr, dir } = useLanguage();
+  const [step, setStep] = useState(-1);
 
-  const senseIcons = [
-    <svg key="eye" className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>,
-    <svg key="touch" className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 9.5V6a2 2 0 0 0-4 0v8l-1.3-1.3a2 2 0 0 0-2.8 2.8L6 19.5A6 6 0 0 0 11.5 22h1A6.5 6.5 0 0 0 19 15.5v-4a2 2 0 0 0-4 0"/></svg>,
-    <svg key="ear" className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>,
-    <svg key="nose" className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M12 2v10M12 12c-2 2-4 4-4 6a4 4 0 0 0 8 0c0-2-2-4-4-6z"/></svg>,
-    <svg key="taste" className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10zM8 14s1.5 2 4 2 4-2 4-2"/></svg>,
-  ];
-
-  const gradients = [
-    'from-ocean-400 to-ocean-600',
-    'from-calm-500 to-calm-700',
-    'from-lavender-400 to-lavender-600',
-    'from-sunset-400 to-sunset-600',
-    'from-lavender-400 to-lavender-600',
-  ];
-
-  const steps = [
-    { count: 5, label: lang === 'ps' ? '۵ شیان وګورئ چې لیدلی شئ' : lang === 'ur' ? '۵ چیزیں دیکھیں جو آپ کو نظر آ رہی ہیں' : '5 things you can SEE around you' },
-    { count: 4, label: lang === 'ps' ? '۴ شیان ولمس کړئ' : lang === 'ur' ? '۴ چیزیں چھوئیں' : '4 things you can TOUCH' },
-    { count: 3, label: lang === 'ps' ? '۳ آوازونه واورئ' : lang === 'ur' ? '۳ آوازیں سنیں' : '3 things you can HEAR' },
-    { count: 2, label: lang === 'ps' ? '۲ بوئونه سونګیئ' : lang === 'ur' ? '۲ چیزیں سونگھیں' : '2 things you can SMELL' },
-    { count: 1, label: lang === 'ps' ? '۱ شی خوند وکړئ' : lang === 'ur' ? '۱ چیز کا ذائقہ لیں' : '1 thing you can TASTE' },
+  const steps: { count: number; label: L; alt: L }[] = [
+    { count: 5, label: { ps: 'شاوخوا ۵ شیان وګورئ او په زړه کې یې نومونه واخلئ', ur: 'اردگرد ۵ چیزیں دیکھیں اور دل میں ان کے نام لیں', en: 'Look around and name 5 things you can see' }, alt: { ps: 'که نه شئ لیدلی، د ۵ شیانو په اړه فکر وکړئ چې د خپلې کوټې په اړه پېژنئ.', ur: 'اگر دیکھ نہیں سکتے تو اپنے کمرے کی ۵ چیزوں کے بارے میں سوچیں۔', en: 'If you cannot see, think of 5 things you know are in the room.' } },
+    { count: 4, label: { ps: '۴ شیان ولمس کړئ او احساس یې کړئ (کالي، مېز، ځمکه)', ur: '۴ چیزیں چھوئیں اور محسوس کریں (کپڑے، میز، فرش)', en: 'Notice 4 things you can touch or feel (clothes, a table, the floor)' }, alt: { ps: 'دا هم سمه ده چې یوازې خپلو پښو ته پام وکړئ چې پر ځمکه دي.', ur: 'بس اپنے پاؤں کو فرش پر محسوس کرنا بھی ٹھیک ہے۔', en: 'Simply noticing your feet on the floor is fine too.' } },
+    { count: 3, label: { ps: '۳ آوازونه واورئ', ur: '۳ آوازیں سنیں', en: 'Listen for 3 sounds' }, alt: { ps: 'که چوپتیا وي، خپله ساه یا د پکې غږ هم حسابیږي.', ur: 'اگر خاموشی ہو تو اپنی سانس یا پنکھے کی آواز بھی شمار ہوتی ہے۔', en: 'If it is quiet, your own breathing or a fan counts too.' } },
+    { count: 2, label: { ps: '۲ بوی وپېژنئ', ur: '۲ خوشبوئیں یا بو پہچانیں', en: 'Notice 2 things you can smell' }, alt: { ps: 'که هېڅ بوی نه احساسوئ، د دوو خوښو بویونو په اړه فکر وکړئ.', ur: 'اگر کوئی بو محسوس نہ ہو تو دو پسندیدہ خوشبوؤں کے بارے میں سوچیں۔', en: 'If you cannot smell anything, think of two smells you like.' } },
+    { count: 1, label: { ps: '۱ خوند وپېژنئ', ur: '۱ ذائقہ پہچانیں', en: 'Notice 1 thing you can taste' }, alt: { ps: 'یو ګوټ اوبه هم کافي دي، یا یوازې د خولې خوند ته پام وکړئ.', ur: 'پانی کا ایک گھونٹ بھی کافی ہے، یا بس منہ کے ذائقے پر توجہ دیں۔', en: 'A sip of water is enough, or just notice the taste in your mouth.' } },
   ];
 
   return (
     <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
-      <PageHeader titleKey="exGrounding" />
+      <PageHeader titleKey="exGrounding" backHref="/exercises" />
 
-      {step < 5 ? (
-        <div className="mt-8 text-center animate-fade-in" key={step}>
-          <div className={`inline-flex w-24 h-24 rounded-3xl bg-lavender-100 items-center justify-center text-ocean-700 mb-6`}>
-            {senseIcons[step]}
-          </div>
-          <div className="text-7xl font-bold text-ocean-700 mb-4">
-            {steps[step].count}
-          </div>
-          <p className="text-xl leading-relaxed text-gray-600 mb-8 px-4">
-            {steps[step].label}
-          </p>
-
-          <div className="flex justify-center gap-2 mb-8">
-            {steps.map((_, i) => (
-              <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i <= step ? `w-8 bg-calm-600` : 'w-2 bg-gray-200'}`} />
-            ))}
-          </div>
-
-          <button
-            onClick={() => setStep(step + 1)}
-            className="bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-4 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"
-          >
-            {lang === 'ps' ? 'بل' : lang === 'ur' ? 'اگلا' : 'Next'}
-          </button>
-        </div>
-      ) : (
-        <div className="mt-8 text-center animate-fade-in">
-          <div className="inline-flex w-24 h-24 rounded-3xl bg-lavender-100 items-center justify-center text-ocean-700 mb-6">
-            <svg className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-              <polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-          </div>
-          <h2 className="text-2xl font-bold text-ocean-700 mb-3">
-            {lang === 'ps' ? 'ښه وشوه! تاسو اوس حاضر یاست' : lang === 'ur' ? 'بہت اچھا! آپ اب یہاں موجود ہیں' : 'Well done! You are present now'}
-          </h2>
-          <p className="text-gray-500 mb-6">
-            {lang === 'ps' ? 'تاسو اوس خپل ځان سره یاست' : lang === 'ur' ? 'آپ اب اپنے ساتھ ہیں' : 'You are with yourself now'}
-          </p>
-          <button
-            onClick={() => setStep(0)}
-            className="bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-4 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"
-          >
-            {lang === 'ps' ? 'بیا وکړئ' : lang === 'ur' ? 'دوبارہ کریں' : 'Try Again'}
-          </button>
+      {step === -1 && (
+        <div className="glass-card rounded-3xl p-6 animate-fade-in">
+          <p className="text-gray-700 leading-relaxed mb-4">{tr({
+            ps: 'کله چې فکرونه یا احساسات ډېر شي، دا تمرین ښايي له ځینو خلکو سره مرسته وکړي چې خپل شاوخوا ته بېرته پام واړوي. دا وېره له منځه نه وړي، خو کېدای شي لږ ځای درکړي. په خپل وخت یې وکړئ؛ هېڅ ګړندۍ اړتیا نشته.',
+            ur: 'جب خیالات یا جذبات بہت زیادہ ہو جائیں تو یہ مشق کچھ لوگوں کو اپنے اردگرد سے دوبارہ جڑنے میں مدد دے سکتی ہے۔ یہ ڈر کو ختم نہیں کرتی، لیکن تھوڑی گنجائش دے سکتی ہے۔ اپنے وقت پر کریں؛ کوئی جلدی نہیں۔',
+            en: 'When thoughts or feelings get overwhelming, this exercise may help some people reconnect with their surroundings. It will not make fear disappear, but it can give a little space. Go at your own pace; there is no rush.',
+          })}</p>
+          <button data-testid="ground-start" onClick={() => setStep(0)} className={BTN}>{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Begin' })}</button>
         </div>
       )}
 
-      <div className="text-center mt-8">
-        <button onClick={onBack} className="text-calm-600 text-base font-medium hover:text-calm-800 transition-colors">
-          ← {t('back') || 'واپس'}
-        </button>
-      </div>
+      {step >= 0 && step < 5 && (
+        <div className="mt-4 text-center animate-fade-in" key={step}>
+          <div className="text-7xl font-bold text-ocean-700 mb-4" aria-hidden="true">{steps[step].count}</div>
+          <p className="text-xl leading-relaxed text-gray-700 mb-2 px-2" aria-live="polite" data-testid="ground-step">{tr(steps[step].label)}</p>
+          <p className="text-sm text-gray-500 mb-6 px-2">{tr(steps[step].alt)}</p>
+          <div className="flex justify-center gap-2 mb-8" aria-hidden="true">
+            {steps.map((_, i) => <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i <= step ? 'w-8 bg-calm-600' : 'w-2 bg-gray-200'}`} />)}
+          </div>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button onClick={() => setStep(step - 1)} className={BTN_LIGHT}>{tr({ ps: 'شاته', ur: 'پیچھے', en: 'Back' })}</button>
+            <button data-testid="ground-next" onClick={() => { if (step === 4) logActivity('exercise'); setStep(step + 1); }} className={BTN}>{tr({ ps: 'بل', ur: 'اگلا', en: 'Next' })}</button>
+          </div>
+        </div>
+      )}
+
+      {step === 5 && (
+        <div className="mt-4 text-center animate-fade-in glass-card rounded-3xl p-6" data-testid="ground-done">
+          <h2 className="text-2xl font-bold text-ocean-700 mb-3">{tr({ ps: 'تاسو تمرین پای ته ورساوه', ur: 'آپ نے مشق مکمل کر لی', en: 'You finished the exercise' })}</h2>
+          <p className="text-gray-600 mb-6 leading-relaxed">{tr({
+            ps: 'یوه شېبه وګورئ چې اوس څنګه احساس کوئ. که لږ توپیر وي یا هېڅ توپیر نه وي، دواړه سم دي. که وېره ډېره پاتې شي، له یو باوري کس یا ماهر سره خبرې وکړئ.',
+            ur: 'ایک لمحہ دیکھیں کہ اب کیسا محسوس ہو رہا ہے۔ تھوڑا فرق ہو یا کوئی فرق نہ ہو، دونوں ٹھیک ہیں۔ اگر ڈر بہت زیادہ رہے تو کسی قابلِ اعتماد شخص یا ماہر سے بات کریں۔',
+            en: 'Take a moment to notice how you feel now. A small difference, or none, are both okay. If fear stays very strong, talk to someone you trust or a professional.',
+          })}</p>
+          <button onClick={() => setStep(0)} className={BTN}>{tr({ ps: 'بیا وکړئ', ur: 'دوبارہ کریں', en: 'Do it again' })}</button>
+        </div>
+      )}
+      <BackLink onBack={onBack} />
     </div>
   );
 }
 
-/* ===== MUSCLE RELAXATION ===== */
+/* ===== PROGRESSIVE MUSCLE RELAXATION ===== */
 function MuscleExercise({ onBack }: { onBack: () => void }) {
-  const { t, dir, lang } = useLanguage();
-  const [step, setStep] = useState(0);
+  const { tr, dir } = useLanguage();
+  const [step, setStep] = useState(-1);
 
-  const bodyIcons = [
-    <svg key="fist" className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 9.5V6a2 2 0 0 0-4 0v8"/><path d="M6 14l-1.3-1.3a2 2 0 0 0-2.8 2.8L6 19.5A6 6 0 0 0 11.5 22h1A6.5 6.5 0 0 0 19 15.5v-4a2 2 0 0 0-4 0"/></svg>,
-    <svg key="arm" className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1"/><path d="M4 10s1-1 4-1 5 2 8 2 4-1 4-1"/></svg>,
-    <svg key="face" className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9" strokeWidth={3}/><line x1="15" y1="9" x2="15.01" y2="9" strokeWidth={3}/></svg>,
-    <svg key="shoulder" className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M12 22V8M5 12l7-10 7 10"/></svg>,
-    <svg key="leg" className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M12 2v8M9 22l3-12 3 12"/></svg>,
-  ];
-
-  const bodyParts = [
-    { label: lang === 'ps' ? 'لاسونه ټینګ کړئ... اوس خلاص کړئ' : lang === 'ur' ? 'ہاتھ مٹھی بنائیں... اب چھوڑ دیں' : 'Make fists... now let go' },
-    { label: lang === 'ps' ? 'بازوګان ټینګ کړئ... اوس خلاص کړئ' : lang === 'ur' ? 'بازو سخت کریں... اب ڈھیلے چھوڑیں' : 'Tighten arms... now relax' },
-    { label: lang === 'ps' ? 'مخ ټینګ کړئ... اوس خلاص کړئ' : lang === 'ur' ? 'چہرہ سکیڑیں... اب ڈھیلا چھوڑیں' : 'Scrunch face... now relax' },
-    { label: lang === 'ps' ? 'اوږي پورته کړئ... اوس ښکته کړئ' : lang === 'ur' ? 'کندھے اوپر اٹھائیں... اب نیچے گرائیں' : 'Raise shoulders... now drop them' },
-    { label: lang === 'ps' ? 'پښې ټینګ کړئ... اوس خلاص کړئ' : lang === 'ur' ? 'ٹانگیں سخت کریں... اب ڈھیلی چھوڑیں' : 'Tighten legs... now relax' },
-  ];
-
-  const gradients = [
-    'from-lavender-400 to-lavender-600',
-    'from-ocean-400 to-ocean-600',
-    'from-calm-500 to-calm-700',
-    'from-sunset-400 to-sunset-600',
-    'from-lavender-400 to-lavender-600',
+  const parts: L[] = [
+    { ps: 'لاسونه: موټي په نرمۍ ټینګ کړئ، شاوخوا ۵ ثانیې... بیا یې خلاص کړئ او ۱۰ ثانیې د خلاصېدو احساس ته پام وکړئ.', ur: 'ہاتھ: مٹھیاں نرمی سے بند کریں، تقریباً ۵ سیکنڈ... پھر کھول دیں اور ۱۰ سیکنڈ ڈھیلے پن کو محسوس کریں۔', en: 'Hands: gently make fists for about 5 seconds... then let go, and notice the loosening for about 10 seconds.' },
+    { ps: 'مټې: مټې په نرمۍ ټینګې کړئ... بیا یې سستې پرېږدئ.', ur: 'بازو: بازوؤں کو نرمی سے سخت کریں... پھر ڈھیلا چھوڑ دیں۔', en: 'Arms: gently tense your arms... then let them go loose.' },
+    { ps: 'اوږې: اوږې غوږونو ته پورته کړئ... بیا یې ورو ښکته کړئ.', ur: 'کندھے: کندھے کانوں کی طرف اٹھائیں... پھر آہستہ نیچے گرا دیں۔', en: 'Shoulders: lift your shoulders towards your ears... then slowly let them drop.' },
+    { ps: 'مخ: سترګې او تندی په نرمۍ ټینګ کړئ... بیا یې آرام پرېږدئ.', ur: 'چہرہ: آنکھیں اور ماتھا نرمی سے سکیڑیں... پھر ڈھیلا چھوڑ دیں۔', en: 'Face: gently scrunch your eyes and forehead... then let your face soften.' },
+    { ps: 'پښې: د پښو ګوتې ښکته کړئ او پنډۍ ټینګې کړئ... بیا یې خلاصې کړئ.', ur: 'ٹانگیں: پاؤں کی انگلیاں نیچے موڑیں اور پنڈلیاں سخت کریں... پھر ڈھیلا چھوڑ دیں۔', en: 'Legs: curl your toes and tense your calves... then release.' },
   ];
 
   return (
     <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
-      <PageHeader titleKey="exMuscle" />
+      <PageHeader titleKey="exMuscle" backHref="/exercises" />
 
-      {step < bodyParts.length ? (
-        <div className="mt-8 text-center animate-fade-in" key={step}>
-          <div className={`inline-flex w-24 h-24 rounded-3xl bg-lavender-100 items-center justify-center text-ocean-700 mb-6`}>
-            {bodyIcons[step]}
-          </div>
-          <p className="text-xl leading-relaxed text-gray-600 mb-8 px-4">
-            {bodyParts[step].label}
-          </p>
-
-          <div className="flex justify-center gap-2 mb-8">
-            {bodyParts.map((_, i) => (
-              <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i <= step ? `w-8 bg-calm-600` : 'w-2 bg-gray-200'}`} />
-            ))}
-          </div>
-
-          <button
-            onClick={() => setStep(step + 1)}
-            className="bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-4 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"
-          >
-            {lang === 'ps' ? 'بل' : lang === 'ur' ? 'اگلا' : 'Next'}
-          </button>
-        </div>
-      ) : (
-        <div className="mt-8 text-center animate-fade-in">
-          <div className="inline-flex w-24 h-24 rounded-3xl bg-lavender-100 items-center justify-center text-ocean-700 mb-6">
-            <svg className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-              <polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-          </div>
-          <h2 className="text-2xl font-bold text-ocean-700 mb-3">
-            {lang === 'ps' ? 'بس! جسم آرام شو' : lang === 'ur' ? 'بس! جسم آرام میں ہے' : 'Done! Your body is relaxed'}
-          </h2>
-          <button
-            onClick={() => setStep(0)}
-            className="mt-4 bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-4 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"
-          >
-            {lang === 'ps' ? 'بیا وکړئ' : lang === 'ur' ? 'دوبارہ کریں' : 'Try Again'}
-          </button>
+      {step === -1 && (
+        <div className="glass-card rounded-3xl p-6 animate-fade-in">
+          <p className="text-gray-700 leading-relaxed mb-3">{tr({
+            ps: 'په دې تمرین کې هر ځل د بدن یوه برخه په نرمۍ ټینګوئ او بیا یې خلاصوئ، او د دواړو احساسونو توپیر ته پام کوئ. ځینې خلک وروسته آرامه احساسوي؛ نور لږ توپیر احساسوي.',
+            ur: 'اس مشق میں ہر بار جسم کا ایک حصہ نرمی سے سخت کرتے ہیں اور پھر ڈھیلا چھوڑتے ہیں، اور دونوں احساسات کے فرق پر توجہ دیتے ہیں۔ کچھ لوگ بعد میں زیادہ پرسکون محسوس کرتے ہیں؛ کچھ کو کم فرق محسوس ہوتا ہے۔',
+            en: 'In this exercise you gently tense one part of the body at a time, then release it, noticing the difference between the two. Some people feel more relaxed afterwards; others notice less change.',
+          })}</p>
+          <ul className="list-disc ps-6 text-sm text-gray-600 space-y-1 mb-4">
+            <li>{tr({ ps: 'یوازې نیم زور وکاروئ. درد باید نه وي.', ur: 'صرف آدھی طاقت لگائیں۔ درد نہیں ہونا چاہیے۔', en: 'Use only about half your strength. It should never hurt.' })}</li>
+            <li>{tr({ ps: 'که د بدن کومه برخه ټپي یا دردناکه وي، هغه پرېږدئ.', ur: 'اگر جسم کا کوئی حصہ زخمی یا دردناک ہو تو اسے چھوڑ دیں۔', en: 'Skip any part that is injured or painful.' })}</li>
+            <li>{tr({ ps: 'ساه مه بندوئ؛ عادي ساه واخلئ.', ur: 'سانس نہ روکیں؛ معمول کے مطابق سانس لیتے رہیں۔', en: 'Keep breathing normally; do not hold your breath.' })}</li>
+          </ul>
+          <button data-testid="pmr-start" onClick={() => setStep(0)} className={BTN}>{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Begin' })}</button>
         </div>
       )}
 
-      <div className="text-center mt-8">
-        <button onClick={onBack} className="text-calm-600 text-base font-medium hover:text-calm-800 transition-colors">
-          ← {t('back') || 'واپس'}
-        </button>
-      </div>
+      {step >= 0 && step < parts.length && (
+        <div className="mt-4 text-center animate-fade-in" key={step}>
+          <p className="text-xl leading-relaxed text-gray-700 mb-8 px-2" aria-live="polite" data-testid="pmr-step">{tr(parts[step])}</p>
+          <div className="flex justify-center gap-2 mb-8" aria-hidden="true">
+            {parts.map((_, i) => <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i <= step ? 'w-8 bg-calm-600' : 'w-2 bg-gray-200'}`} />)}
+          </div>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button onClick={() => setStep(step - 1)} className={BTN_LIGHT}>{tr({ ps: 'شاته', ur: 'پیچھے', en: 'Back' })}</button>
+            <button data-testid="pmr-next" onClick={() => { if (step === parts.length - 1) logActivity('exercise'); setStep(step + 1); }} className={BTN}>{tr({ ps: 'بل', ur: 'اگلا', en: 'Next' })}</button>
+          </div>
+        </div>
+      )}
+
+      {step === parts.length && (
+        <div className="mt-4 text-center animate-fade-in glass-card rounded-3xl p-6" data-testid="pmr-done">
+          <h2 className="text-2xl font-bold text-ocean-700 mb-3">{tr({ ps: 'تمرین پای ته ورسېد', ur: 'مشق مکمل ہو گئی', en: 'Exercise complete' })}</h2>
+          <p className="text-gray-600 mb-6">{tr({ ps: 'وګورئ چې ستاسو بدن اوس څنګه احساس کوي. هر ځواب سم دی.', ur: 'دیکھیں کہ اب آپ کا جسم کیسا محسوس کر رہا ہے۔ ہر جواب ٹھیک ہے۔', en: 'Notice how your body feels now. Any answer is okay.' })}</p>
+          <button onClick={() => setStep(0)} className={BTN}>{tr({ ps: 'بیا وکړئ', ur: 'دوبارہ کریں', en: 'Do it again' })}</button>
+        </div>
+      )}
+      <BackLink onBack={onBack} />
     </div>
   );
 }
 
-/* ===== THINKING EXERCISE (Simple CBT) ===== */
+/* ===== THOUGHT REFLECTION (CBT-informed) =====
+ * Not "replace bad thoughts with good ones": the person writes the thought,
+ * looks at evidence for and against it, and writes a balanced alternative.
+ * Answers live only in memory while the page is open and are never saved.
+ */
 function ThinkingExercise({ onBack }: { onBack: () => void }) {
-  const { t, dir, lang } = useLanguage();
+  const { tr, dir } = useLanguage();
   const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<string[]>(['', '', '', '', '']);
 
-  const stepIcons = [
-    <svg key="worry" className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9" strokeWidth={3}/><line x1="15" y1="9" x2="15.01" y2="9" strokeWidth={3}/></svg>,
-    <svg key="think" className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17" strokeWidth={3}/></svg>,
-    <svg key="light" className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M9 18h6M10 22h4M12 2v1M4.22 4.22l.71.71M1 12h1M4.22 19.78l.71-.71M18.36 18.36l.71.71M23 12h-1M19.78 4.22l-.71.71"/><path d="M18 12a6 6 0 1 0-12 0 6 6 0 0 0 12 0z"/></svg>,
-    <svg key="star" className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+  const steps: { title: L; desc: L }[] = [
+    { title: { ps: 'کوم فکر تاسو ځوروي؟', ur: 'کون سا خیال آپ کو پریشان کر رہا ہے؟', en: 'What thought is troubling you?' }, desc: { ps: 'فکر لکه څنګه چې ستاسو په ذهن کې دی، ولیکئ. د مثال په توګه: «زه به په امتحان کې ناکام شم.»', ur: 'خیال کو ویسے ہی لکھیں جیسے ذہن میں آیا۔ مثال: «میں امتحان میں فیل ہو جاؤں گا۔»', en: 'Write it the way it sounds in your mind. For example: “I will fail the exam.”' } },
+    { title: { ps: 'کوم شواهد دا فکر ملاتړ کوي؟', ur: 'کون سے ثبوت اس خیال کے حق میں ہیں؟', en: 'What supports this thought?' }, desc: { ps: 'هغه حقایق ولیکئ چې دا فکر رښتیا ښيي. ستاسو اندېښنه مهمه ده.', ur: 'وہ حقائق لکھیں جو اس خیال کو سچ دکھاتے ہیں۔ آپ کی فکر اہم ہے۔', en: 'Write the facts that make it feel true. Your concern matters.' } },
+    { title: { ps: 'کوم شواهد دا فکر نه ملاتړ کوي؟', ur: 'کون سے ثبوت اس خیال کے خلاف ہیں؟', en: 'What does not fit this thought?' }, desc: { ps: 'ایا داسې څه شته چې دا فکر په بشپړه توګه رښتیا نه ښيي؟ پخوا څه پېښ شوي؟', ur: 'کیا کچھ ایسا ہے جو دکھائے کہ یہ خیال پوری طرح سچ نہیں؟ پہلے کیا ہوا تھا؟', en: 'Is there anything that shows it may not be completely true? What happened in the past?' } },
+    { title: { ps: 'یو ملګري ته به مو څه ویل؟', ur: 'آپ کسی دوست سے کیا کہتے؟', en: 'What would you say to a friend?' }, desc: { ps: 'که ستاسو ملګري همدا فکر درلودای، تاسو به ورته څه ویلي وای؟', ur: 'اگر آپ کے دوست کو یہی خیال آتا تو آپ اس سے کیا کہتے؟', en: 'If a friend had this same thought, what would you tell them?' } },
+    { title: { ps: 'یو متوازن فکر', ur: 'ایک متوازن خیال', en: 'A more balanced thought' }, desc: { ps: 'دواړه اړخونه په پام کې ونیسئ. دا باید «مثبت» نه وي، یوازې ډېر رښتینی او منصفانه. مثال: «امتحان ګران دی، خو ما تیاری کړې او پخوا مې هم ګران امتحانونه تېر کړي.»', ur: 'دونوں پہلوؤں کو سامنے رکھیں۔ اسے «مثبت» ہونا ضروری نہیں، بس زیادہ حقیقی اور منصفانہ۔ مثال: «امتحان مشکل ہے، لیکن میں نے تیاری کی ہے اور پہلے بھی مشکل امتحان پاس کیے ہیں۔»', en: 'Take both sides into account. It does not have to be “positive”, just more realistic and fair. For example: “The exam is hard, but I have prepared and I have passed hard exams before.”' } },
   ];
-
-  const gradients = [
-    'from-sunset-400 to-sunset-600',
-    'from-ocean-400 to-ocean-600',
-    'from-calm-500 to-calm-700',
-    'from-lavender-400 to-lavender-600',
-  ];
-
-  const steps = [
-    {
-      title: lang === 'ps' ? 'ستاسو فکر څه دی؟' : lang === 'ur' ? 'آپ کا فکر کیا ہے؟' : 'What is worrying you?',
-      desc: lang === 'ps' ? 'هغه خیال ولیکئ چې تاسو پریشانوي' : lang === 'ur' ? 'وہ خیال لکھیں جو آپ کو پریشان کر رہا ہے' : 'Write down the thought that is bothering you',
-    },
-    {
-      title: lang === 'ps' ? 'ایا دا رښتیا ده؟' : lang === 'ur' ? 'کیا یہ سچ ہے؟' : 'Is this really true?',
-      desc: lang === 'ps' ? 'سوچ وکړئ - ایا ثبوت شته؟' : lang === 'ur' ? 'سوچیں - کیا اس کا ثبوت ہے؟' : 'Think - is there proof for this thought?',
-    },
-    {
-      title: lang === 'ps' ? 'بل لاره سوچ وکړئ' : lang === 'ur' ? 'دوسرا نظریہ سوچیں' : 'Think of another way to see it',
-      desc: lang === 'ps' ? 'ایا بله لاره شته چې دا وګورئ؟' : lang === 'ur' ? 'کیا اس کو دوسری طرف سے دیکھ سکتے ہیں؟' : 'Can you look at this differently?',
-    },
-    {
-      title: lang === 'ps' ? 'نوی فکر' : lang === 'ur' ? 'نیا خیال' : 'New thought',
-      desc: lang === 'ps' ? 'اوس یو ښه او رښتونی فکر ولیکئ' : lang === 'ur' ? 'اب ایک اچھا اور حقیقی خیال لکھیں' : 'Now write a kinder, more realistic thought',
-    },
-  ];
+  const last = steps.length - 1;
 
   return (
     <div className="max-w-lg mx-auto px-5 py-8 min-h-screen" dir={dir}>
-      <PageHeader titleKey="exThinking" />
+      <PageHeader titleKey="exThinking" backHref="/exercises" />
+      {step === 0 && (
+        <p className="text-gray-600 leading-relaxed mb-4">{tr({
+          ps: 'موخه دا نه ده چې بد فکر په زور «ښه» فکر ته بدل کړئ. موخه دا ده چې فکر په ارامۍ وڅېړئ، شواهد وګورئ او یو متوازن نظر پیدا کړئ. ځینې ستونزې رښتیا هم سختې دي. ستاسو ځوابونه چېرته نه خوندي کیږي.',
+          ur: 'مقصد یہ نہیں کہ بری سوچ کو زبردستی «اچھی» سوچ میں بدلیں۔ مقصد یہ ہے کہ خیال کا سکون سے جائزہ لیں، ثبوت دیکھیں اور ایک متوازن نظریہ تلاش کریں۔ کچھ مسائل واقعی مشکل ہوتے ہیں۔ آپ کے جوابات کہیں محفوظ نہیں ہوتے۔',
+          en: 'The aim is not to force a “bad” thought into a “good” one. It is to look at the thought calmly, check the evidence and find a more balanced view. Some problems really are hard. Your answers are not saved anywhere.',
+        })}</p>
+      )}
 
-      <div className="mt-8 text-center animate-fade-in" key={step}>
-        <div className={`inline-flex w-20 h-20 rounded-3xl bg-lavender-100 items-center justify-center text-ocean-700 mb-6`}>
-          {stepIcons[step]}
-        </div>
-        <h2 className="text-xl font-bold text-gray-800 mb-2">{steps[step].title}</h2>
-        <p className="text-gray-500 mb-6 px-4">{steps[step].desc}</p>
-
+      <div className="mt-2 animate-fade-in" key={step}>
+        <p className="text-sm text-gray-500 mb-1">{step + 1} / {steps.length}</p>
+        <h2 className="text-xl font-bold text-gray-800 mb-2">{tr(steps[step].title)}</h2>
+        <p className="text-gray-600 mb-4 leading-relaxed">{tr(steps[step].desc)}</p>
+        {step > 0 && answers[0] && (
+          <p className="text-sm rounded-xl bg-lavender-50 border border-[#e4e6dd] px-3 py-2 mb-3 text-gray-700">
+            <span className="font-semibold">{tr({ ps: 'فکر:', ur: 'خیال:', en: 'Thought:' })}</span> {answers[0]}
+          </p>
+        )}
         <textarea
-          className="w-full glass-card rounded-2xl p-4 text-lg min-h-[100px] focus:ring-2 focus:ring-calm-400 focus:outline-none resize-none transition-all"
+          data-testid="thought-input"
+          aria-label={tr(steps[step].title)}
+          value={answers[step]}
+          onChange={(e) => setAnswers(answers.map((a, i) => (i === step ? e.target.value : a)))}
+          className="w-full glass-card rounded-2xl p-4 text-lg min-h-[110px] focus:ring-2 focus:ring-calm-400 focus:outline-none resize-none"
           dir={dir}
-          placeholder="..."
         />
-
-        <div className="flex justify-center gap-2 my-6">
-          {steps.map((_, i) => (
-            <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i <= step ? `w-8 bg-calm-600` : 'w-2 bg-gray-200'}`} />
-          ))}
+        <div className="flex justify-center gap-2 my-6" aria-hidden="true">
+          {steps.map((_, i) => <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i <= step ? 'w-8 bg-calm-600' : 'w-2 bg-gray-200'}`} />)}
         </div>
-
-        <div className="flex gap-3 justify-center">
-          {step > 0 && (
-            <button
-              onClick={() => setStep(step - 1)}
-              className="glass-card text-gray-600 px-6 py-3 rounded-2xl text-lg font-medium transition-all"
-            >
-              {lang === 'ps' ? 'مخکی' : lang === 'ur' ? 'پچھلا' : 'Back'}
-            </button>
-          )}
-          {step < steps.length - 1 ? (
-            <button
-              onClick={() => setStep(step + 1)}
-              className={`bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-3 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}
-            >
-              {lang === 'ps' ? 'بل' : lang === 'ur' ? 'اگلا' : 'Next'}
-            </button>
+        <div className="flex flex-wrap gap-3 justify-center">
+          {step > 0 && <button onClick={() => setStep(step - 1)} className={BTN_LIGHT}>{tr({ ps: 'شاته', ur: 'پیچھے', en: 'Back' })}</button>}
+          {step < last ? (
+            <button data-testid="thought-next" onClick={() => setStep(step + 1)} className={BTN}>{tr({ ps: 'بل', ur: 'اگلا', en: 'Next' })}</button>
           ) : (
-            <button
-              onClick={() => setStep(0)}
-              className="bg-ocean-700 hover:bg-ocean-800 text-white px-10 py-3 rounded-full text-lg font-bold transition-all duration-300 active:scale-95 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"
-            >
-              {lang === 'ps' ? 'بشپړ شو' : lang === 'ur' ? 'مکمل' : 'Done'}
-            </button>
+            <button data-testid="thought-done" onClick={() => { logActivity('exercise'); setAnswers(['', '', '', '', '']); setStep(0); }} className={BTN}>{tr({ ps: 'پای ته ورسوئ او پاک یې کړئ', ur: 'مکمل کریں اور صاف کریں', en: 'Finish and clear' })}</button>
           )}
         </div>
       </div>
 
-      <div className="text-center mt-8">
-        <button onClick={onBack} className="text-calm-600 text-base font-medium hover:text-calm-800 transition-colors">
-          ← {t('back') || 'واپس'}
-        </button>
-      </div>
+      <StopNote text={{
+        ps: 'که فکرونه د ځان د زیان په اړه وي، دا تمرین مه کوئ: همدا اوس له یو چا سره خبرې وکړئ یا ۱۱۲۲ ته زنګ ووهئ.',
+        ur: 'اگر خیالات خود کو نقصان پہنچانے کے بارے میں ہوں تو یہ مشق نہ کریں: ابھی کسی سے بات کریں یا ۱۱۲۲ پر کال کریں۔',
+        en: 'If your thoughts are about harming yourself, please do not use this exercise: talk to someone now or call 1122.',
+      }} />
+      <BackLink onBack={onBack} />
     </div>
   );
 }

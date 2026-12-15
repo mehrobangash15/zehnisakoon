@@ -2,6 +2,7 @@
  * - On install: caches every page and asset listed in /precache.json (made at build time).
  * - Pages: network first, falls back to the cached copy when offline.
  * - Static assets (JS, CSS, fonts, images): cache first.
+ * - When a new version activates, open pages are told so they can offer a reload.
  * Personal data lives in localStorage and is never put in these caches.
  */
 const VERSION = '__BUILD_ID__';
@@ -15,7 +16,9 @@ self.addEventListener('install', (event) => {
       const urls = await res.json();
       // Add in small batches so one failure does not stop the rest
       for (let i = 0; i < urls.length; i += 20) {
-        await Promise.all(urls.slice(i, i + 20).map((u) => cache.add(u).catch(() => {})));
+        // cache: 'reload' skips the browser's HTTP cache, so a new version never
+        // stores an older copy of a page
+        await Promise.all(urls.slice(i, i + 20).map((u) => cache.add(new Request(u, { cache: 'reload' })).catch(() => {})));
       }
     } catch (e) { /* offline during install: runtime caching still works */ }
     await self.skipWaiting();
@@ -26,7 +29,11 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names.filter((n) => n.startsWith('zs-app-') && n !== CACHE).map((n) => caches.delete(n)));
+    const hadOld = names.some((n) => n.startsWith('zs-app-') && n !== CACHE);
     await self.clients.claim();
+    if (hadOld) {
+      for (const c of await self.clients.matchAll({ type: 'window' })) c.postMessage({ type: 'zs-updated', version: VERSION });
+    }
   })());
 });
 

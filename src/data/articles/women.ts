@@ -47,7 +47,7 @@ export const WOMEN: Article[] = [
     },
   },
   {
-    ...base, id: 'domestic-violence', refs: [WHO.vaw],
+    ...base, id: 'domestic-violence', updated: '2026-12-15', refs: [WHO.vaw],
     title: { ps: 'کورني تاوتریخوالی', ur: 'گھریلو تشدد', en: 'Domestic violence' },
     summary: {
       ps: 'وهل، ټکول، جنسي زور یا د ژوند ګواښ جرم دی. تاسو د خوندیتوب حق لرئ. که همدا اوس په خطر کې یاست، ۱۵ یا ۱۱۲۲ ته زنګ ووهئ.',
@@ -55,18 +55,18 @@ export const WOMEN: Article[] = [
       en: 'Hitting, sexual force or threats to your life are crimes. You have a right to be safe. If you are in danger now, call 15 or 1122.',
     },
     tips: {
-      ps: '• یو خوندي پلان جوړ کړئ: که اړتیا شوه چېرته ځئ، او څوک مرسته کوي.\n• مهم اسناد (شناختي کارت)، لږې پیسې او ټیلیفون نمبرونه په یو ځای کې وساتئ.\n• بولو هیلپ لاین (KP) قانوني مرسته، مشوره او پناه ځای ته لېږل وړاندې کوي.',
-      ur: '• حفاظتی منصوبہ بنائیں: ضرورت ہو تو کہاں جائیں گی اور کون مدد کرے گا۔\n• اہم کاغذات (شناختی کارڈ)، کچھ پیسے اور فون نمبر ایک جگہ رکھیں۔\n• بولو ہیلپ لائن (کے پی) قانونی مدد، مشاورت اور پناہ گاہ تک رہنمائی دیتی ہے۔',
-      en: '• Make a safety plan: where you would go and who would help.\n• Keep key documents (ID card), some money and phone numbers in one place.\n• Bolo Helpline (KP) offers legal aid, counselling and shelter referral.',
+      ps: '• یو خوندي پلان جوړ کړئ: که اړتیا شوه چېرته ځئ، او څوک مرسته کوي.\n• مهم اسناد (شناختي کارت)، لږې پیسې او ټیلیفون نمبرونه په یو ځای کې وساتئ.\n• بولو هیلپ لاین (KP) قانوني مرسته، مشوره او پناه ځای ته لېږل وړاندې کوي.\n• که څوک ستاسو ټیلیفون ګوري، د «ژر وتل» تڼۍ وکاروئ او وروسته د براوزر تاریخ پاک کړئ.',
+      ur: '• حفاظتی منصوبہ بنائیں: ضرورت ہو تو کہاں جائیں گی اور کون مدد کرے گا۔\n• اہم کاغذات (شناختی کارڈ)، کچھ پیسے اور فون نمبر ایک جگہ رکھیں۔\n• بولو ہیلپ لائن (کے پی) قانونی مدد، مشاورت اور پناہ گاہ تک رہنمائی دیتی ہے۔\n• اگر کوئی آپ کا فون دیکھتا ہے تو «فوری باہر نکلیں» بٹن استعمال کریں اور بعد میں براؤزر کی ہسٹری صاف کریں۔',
+      en: '• Make a safety plan: where you would go and who would help.\n• Keep key documents (ID card), some money and phone numbers in one place.\n• Bolo Helpline (KP) offers legal aid, counselling and shelter referral.\n• If someone checks your phone, use the Quick Exit button and clear your browser history afterwards.',
     },
   },
   {
-    ...base, id: 'postpartum', refs: [WHO.maternal, WHO.thinkingHealthy],
+    ...base, id: 'postpartum', updated: '2026-12-15', refs: [WHO.maternal, WHO.thinkingHealthy],
     title: { ps: 'له زېږون وروسته احساسات', ur: 'زچگی کے بعد جذباتی صحت', en: 'Emotional wellbeing after childbirth' },
     summary: {
-      ps: 'له زېږون وروسته څو ورځې ژړا او بدلېدونکی مزاج عام دي. خو که خپګان له دوو اونیو زیات دوام وکړي، یا د ماشوم پاملرنه ګرانه شي، دا یوه درملېدونکې ستونزه کېدای شي. په پاکستان کې جوړ شوی "د روغ فکر پروګرام" میندو سره مرسته کړې.',
-      ur: 'زچگی کے بعد چند دن رونا اور موڈ بدلنا عام ہے۔ لیکن اگر اداسی دو ہفتوں سے زیادہ رہے، یا بچے کی دیکھ بھال مشکل ہو جائے تو یہ قابلِ علاج مسئلہ ہو سکتا ہے۔ پاکستان میں بنے "سوچ صحت مند پروگرام" نے ماؤں کی مدد کی ہے۔',
-      en: 'Tears and mood swings for a few days after birth are common. But if sadness lasts more than two weeks, or caring for the baby becomes very hard, it may be a treatable condition. The Thinking Healthy Programme, developed in Pakistan, has helped mothers.',
+      ps: 'له زېږون وروسته څو ورځې ژړا او بدلېدونکی مزاج عام دي. خو که خپګان له دوو اونیو زیات دوام وکړي، یا د ماشوم پاملرنه ګرانه شي، دا یوه درملېدونکې ستونزه کېدای شي. په کلیوالي پاکستان کې په یوه څېړنه کې، "د روغ فکر پروګرام" چې لیډي هیلټ ورکرانو وړاندې کړ، د ډېرو میندو خفګان کم کړ.',
+      ur: 'زچگی کے بعد چند دن رونا اور موڈ بدلنا عام ہے۔ لیکن اگر اداسی دو ہفتوں سے زیادہ رہے، یا بچے کی دیکھ بھال مشکل ہو جائے تو یہ قابلِ علاج مسئلہ ہو سکتا ہے۔ دیہی پاکستان کی ایک تحقیق میں لیڈی ہیلتھ ورکرز کے ذریعے دیے گئے "سوچ صحت مند پروگرام" سے بہت سی ماؤں کا ڈپریشن کم ہوا۔',
+      en: 'Tears and mood swings for a few days after birth are common. But if sadness lasts more than two weeks, or caring for the baby becomes very hard, it may be a treatable condition. In a study in rural Pakistan, the Thinking Healthy Programme, delivered by Lady Health Workers, reduced depression for many mothers.',
     },
     tips: {
       ps: '• کله چې ماشوم ویده وي، تاسو هم آرام وکړئ.\n• له کورنۍ څخه د ماشوم او کور په کارونو کې مرسته وغواړئ.\n• له لیډي هیلټ ورکر یا ډاکټر سره خپل احساسات شریک کړئ.',

@@ -28,9 +28,9 @@ export default function DeleteDataButton() {
       <div className="rounded-2xl bg-red-50 border border-red-100 p-4" role="alertdialog" aria-labelledby="del-q">
         <p id="del-q" className="text-red-700 font-semibold mb-3">
           {tr({
-            ps: 'ډاډه یاست؟ ستاسو د مزاج یادښتونه، ډایري، لیکونه، باغ او پرمختګ به د تل لپاره پاک شي. دا بېرته نه راګرځي.',
-            ur: 'کیا آپ کو یقین ہے؟ آپ کی موڈ ڈائری، جرنل، خطوط، باغ اور پیش رفت ہمیشہ کے لیے حذف ہو جائے گی۔ یہ واپس نہیں آ سکتا۔',
-            en: 'Are you sure? Your mood diary, journal, letters, garden and progress will be deleted for good. This cannot be undone.',
+            ps: 'ډاډه یاست؟ ستاسو د مزاج یادښتونه، ډایري (کوډ شوې هم)، لیکونه، باغ، د لوبو پرمختګ، یادونې، د ډاکټر د لیدنې یادښتونه او ټاکل شوې ولسوالۍ به د تل لپاره پاک شي. دا بېرته نه راګرځي. یوازې ستاسو ژبه او د ایپ آفلاین نسخه (چې شخصي معلومات نه لري) پاتې کیږي.',
+            ur: 'کیا آپ کو یقین ہے؟ آپ کی موڈ ڈائری، جرنل (انکرپٹ شدہ بھی)، خطوط، باغ، گیمز کی پیش رفت، یاد دہانیاں، ڈاکٹر کی ملاقات کے نوٹس اور منتخب ضلع ہمیشہ کے لیے حذف ہو جائیں گے۔ یہ واپس نہیں آ سکتا۔ صرف آپ کی زبان اور ایپ کی آف لائن کاپی (جس میں ذاتی ڈیٹا نہیں) باقی رہیں گی۔',
+            en: 'Are you sure? Your mood diary, journal (including an encrypted one), letters, garden, game progress, reminders, doctor-visit notes and chosen district will be deleted for good. This cannot be undone. Only your language choice and the offline copy of the app (which holds no personal data) are kept.',
           })}
         </p>
         <div className="flex gap-2">

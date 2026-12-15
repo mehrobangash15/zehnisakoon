@@ -59,9 +59,9 @@ export const YOUTH: Article[] = [
     tips: { ps: '• په آرام وخت کې په درناوي خبرې وکړئ.\n• خپل دلیلونه او پلان ښکاره کړئ.\n• یو مشر یا ښوونکی وغواړئ چې مرسته وکړي.', ur: '• پرسکون وقت میں احترام سے بات کریں۔\n• اپنی وجوہات اور منصوبہ واضح بتائیں۔\n• کسی بزرگ یا استاد سے مدد مانگیں۔', en: '• Talk respectfully at a calm moment.\n• Explain your reasons and your plan.\n• Ask an elder or teacher to help the conversation.' },
   },
   {
-    ...base, id: 'healthy-sleep',
+    ...base, id: 'healthy-sleep', updated: '2026-12-15',
     title: { ps: 'روغ خوب', ur: 'صحت مند نیند', en: 'Healthy sleep' },
-    summary: { ps: 'ځوانان هره شپه شاوخوا ۸ ساعته خوب ته اړتیا لري. کم خوب مزاج، تمرکز او روغتیا کمزوري کوي.', ur: 'نوجوانوں کو ہر رات تقریباً ۸ گھنٹے نیند چاہیے۔ کم نیند موڈ، توجہ اور صحت کمزور کرتی ہے۔', en: 'Young people need about 8 hours of sleep a night. Too little sleep weakens mood, focus and health.' },
+    summary: { ps: 'تنکي ځوانان (۱۳ تر ۱۸ کلن) عموماً هره شپه ۸ تر ۱۰ ساعته خوب ته اړتیا لري، او لویان ۷ یا ډېر ساعته. کم خوب مزاج، تمرکز او روغتیا کمزوري کوي.', ur: 'نوعمروں (۱۳ سے ۱۸ سال) کو عموماً ہر رات ۸ سے ۱۰ گھنٹے نیند چاہیے، اور بالغوں کو ۷ یا زیادہ گھنٹے۔ کم نیند موڈ، توجہ اور صحت کمزور کرتی ہے۔', en: 'Teenagers (13 to 18) usually need 8 to 10 hours of sleep a night, and adults 7 hours or more. Too little sleep weakens mood, focus and health.' },
     tips: { ps: '• هره ورځ په یو وخت ویده او ویښ شئ.\n• د ماښام وروسته چای او انرژي څښاک کم کړئ.\n• په بستر کې ټیلیفون مه کاروئ.', ur: '• روزانہ ایک ہی وقت سوئیں اور جاگیں۔\n• شام کے بعد چائے اور انرجی ڈرنک کم کریں۔\n• بستر پر فون استعمال نہ کریں۔', en: '• Sleep and wake at the same time daily.\n• Cut down tea and energy drinks after evening.\n• Keep your phone out of bed.' },
   },
   {

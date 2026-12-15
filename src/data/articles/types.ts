@@ -18,8 +18,10 @@ export type Article = {
   /** When to seek professional support (falls back to a general message) */
   help?: L;
   refs?: Ref[];
-  /** Date written or last reviewed (ISO) */
+  /** Date first written (ISO) */
   date: string;
+  /** Date of the last content change (ISO), if changed since it was written */
+  updated?: string;
   /** True only after a qualified clinician has reviewed it */
   clinicallyReviewed: boolean;
   /** Optional recorded audio per language (URL under /audio). None recorded yet. */

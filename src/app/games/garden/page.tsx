@@ -111,9 +111,9 @@ export default function GardenPage() {
         </ul>
         <p className="text-sm text-gray-500 mt-3 leading-relaxed">
           {tr({
-            ps: `تر ${DROPS_PER_DAY} څاڅکو پورې په ورځ. ستاسو باغ هېڅکله نه وچېږي. که څو ورځې رانه شئ، هېڅ خبره نه ده: باغ به ستاسو انتظار کوي.`,
-            ur: `روزانہ زیادہ سے زیادہ ${DROPS_PER_DAY} قطرے۔ آپ کا باغ کبھی نہیں مرجھاتا۔ اگر کچھ دن نہ آ سکیں تو کوئی بات نہیں: باغ آپ کا انتظار کرے گا۔`,
-            en: `Up to ${DROPS_PER_DAY} drops a day. Your garden never wilts. If you miss some days, that is completely fine: it will be waiting for you.`,
+            ps: `هر ډول فعالیت په ورځ کې یو څاڅکی ورکوي، تر ${DROPS_PER_DAY} څاڅکو پورې. ستاسو باغ هېڅکله نه وچېږي. که څو ورځې رانه شئ، هېڅ خبره نه ده: باغ به ستاسو انتظار کوي.`,
+            ur: `ہر قسم کی سرگرمی روزانہ ایک قطرہ دیتی ہے، زیادہ سے زیادہ ${DROPS_PER_DAY} قطرے۔ آپ کا باغ کبھی نہیں مرجھاتا۔ اگر کچھ دن نہ آ سکیں تو کوئی بات نہیں: باغ آپ کا انتظار کرے گا۔`,
+            en: `Each kind of activity gives one drop a day, up to ${DROPS_PER_DAY} drops a day. Your garden never wilts. If you miss some days, that is completely fine: it will be waiting for you.`,
           })}
         </p>
       </section>

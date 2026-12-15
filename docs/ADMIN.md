@@ -1,5 +1,33 @@
 # Backend, admin and professional services: design
 
+## Content maintenance today (v3.1)
+
+There is no web admin panel yet, on purpose: an admin page without a real
+login server would be fake security. Today, content is maintained through
+the GitHub repository, which already gives **authentication** (GitHub
+login, 2FA recommended) and **role-based access** (repository roles:
+only collaborators with *Write* can propose changes; turn on branch
+protection so `main` needs a pull request and one approving review).
+Vercel deploys `main` automatically.
+
+| What | Where (one place each) | Notes |
+|---|---|---|
+| Helplines | `src/data/helplines.ts` | org, coverage, hours, contact, source, status, lastChecked |
+| District services | `src/data/directory.ts` | tags drive the filters; never guess fields |
+| Professional listings | `src/data/professionals.ts` | empty until real, verified people agree |
+| Articles | `src/data/articles/*.ts` | `updated`, `clinicallyReviewed` |
+| Library topics | `src/app/library/page.tsx` | |
+| Review status / dates | `src/data/review-status.ts` | drives the "review pending" notices |
+| Translations (UI) | `src/lib/translations.ts` + inline `{ ps, ur, en }` | |
+| App version | `package.json` → shown everywhere via `src/lib/app-config.ts` | |
+
+`tests/e2e/content.spec.ts` checks these files on every test run (all three
+languages present, https sources, valid dates, known districts, verification
+status set, no duplicate ids), so a broken edit fails before it ships.
+
+Journals, letters and mood records are never on any server, so no admin can
+see them in any version of this design.
+
 Today ZehniSakoon is a static app. Everything personal stays in the browser
 (localStorage keys starting `zs-`). The features below need a backend and real,
 verified people. They are designed here so they can be built safely later.

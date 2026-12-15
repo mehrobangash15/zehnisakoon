@@ -96,3 +96,28 @@ create policy "professional updates own requests" on appointment_requests for up
 -- Note: no admin policy on appointment_requests: admins cannot read them.
 create policy "admin reads audit" on audit_log for select using (has_role('admin'));
 create policy "admin reads counts" on daily_counts for select using (has_role('admin'));
+
+-- v3.1: content with review tracking (for a future admin panel).
+-- Content reviewers may change only review fields; admins edit content.
+create type review_state as enum ('pending','in-review','reviewed');
+create table articles (
+  id text primary key,
+  category text not null,
+  title jsonb not null,            -- { ps, ur, en }
+  body jsonb not null,             -- { ps, ur, en }
+  refs jsonb not null default '[]',
+  review_status review_state not null default 'pending',
+  reviewer text,                   -- name + qualification, with permission
+  reviewed_at date,
+  translation_reviewed_ps boolean not null default false,
+  translation_reviewed_ur boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+alter table articles enable row level security;
+create policy "read reviewed or all articles" on articles for select using (true);
+create policy "admin edits articles" on articles for all using (has_role('admin'));
+create policy "reviewer updates review fields" on articles for update using (has_role('content_reviewer'));
+-- Column-level limit for reviewers: grant update only on the review columns.
+revoke update on articles from authenticated;
+grant update (review_status, reviewer, reviewed_at, translation_reviewed_ps, translation_reviewed_ur) on articles to authenticated;
+-- (admins write through a server function running as the owner)
