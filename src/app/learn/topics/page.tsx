@@ -29,7 +29,7 @@ export default function TopicsPage() {
             key={c}
             aria-pressed={cat === c}
             onClick={() => setCat(c)}
-            className={`rounded-full px-3 py-1.5 text-sm font-semibold border ${cat === c ? 'bg-ocean-700 text-white border-ocean-700' : 'bg-white border-[#dcebe2] text-gray-700'}`}
+            className={`rounded-full px-3 py-1.5 text-sm font-semibold border ${cat === c ? 'bg-ocean-700 text-white border-ocean-700' : 'bg-white border-[#e4e6dd] text-gray-700'} shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}
           >
             {c === 'all' ? tr({ ps: 'ټول', ur: 'سب', en: 'All' }) : tr(CATEGORY_NAMES[c])}
           </button>

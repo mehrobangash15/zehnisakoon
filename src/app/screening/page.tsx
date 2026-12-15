@@ -84,7 +84,7 @@ export default function ScreeningPage() {
             <li className="flex gap-2"><Icon name="lock" className="w-5 h-5 text-calm-600 flex-shrink-0" />{tr({ ps: 'ستاسو ځوابونه چېرته نه خوندي کیږي او نه لېږل کیږي', ur: 'آپ کے جوابات کہیں محفوظ یا بھیجے نہیں جاتے', en: 'Your answers are not saved or sent anywhere' })}</li>
             <li className="flex gap-2"><Icon name="alert" className="w-5 h-5 text-calm-600 flex-shrink-0" />{tr({ ps: 'دا تشخیص نه دی. یوازې ډاکټر یا رواني ماهر تشخیص کولی شي.', ur: 'یہ تشخیص نہیں ہے۔ تشخیص صرف ڈاکٹر یا ماہرِ نفسیات کر سکتا ہے۔', en: 'This is not a diagnosis. Only a doctor or psychologist can diagnose.' })}</li>
           </ul>
-          <button data-testid="screening-start" onClick={() => setStage('questions')} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">
+          <button data-testid="screening-start" onClick={() => setStage('questions')} className="w-full bg-ocean-700 hover:bg-ocean-800 text-white py-4 rounded-full text-lg font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">
             {t('start')}
           </button>
         </div>
@@ -140,7 +140,7 @@ export default function ScreeningPage() {
             </p>
             <div className="flex flex-wrap gap-2">
               <a href="tel:1122" className="inline-flex items-center gap-2 bg-red-500 text-white rounded-2xl px-5 py-2.5 font-bold"><Icon name="phone" className="w-5 h-5" /><span dir="ltr">1122</span></a>
-              <Link href="/crisis" className="inline-flex items-center bg-white border border-red-200 text-red-600 rounded-2xl px-5 py-2.5 font-bold">{tr({ ps: 'مرسته او شمېرې', ur: 'مدد اور نمبر', en: 'Help and numbers' })}</Link>
+              <Link href="/crisis" className="inline-flex items-center bg-white border border-red-200 text-red-600 rounded-full px-5 py-2.5 font-bold">{tr({ ps: 'مرسته او شمېرې', ur: 'مدد اور نمبر', en: 'Help and numbers' })}</Link>
             </div>
           </div>
         )}
@@ -157,7 +157,7 @@ export default function ScreeningPage() {
         <h3 className="font-bold text-ocean-700 mt-6 mb-2">{tr({ ps: 'بل ګام', ur: 'اگلا قدم', en: 'Next steps' })}</h3>
         <div className="grid gap-2">
           {urgent && !safetyFlag && (
-            <Link href="/crisis" className="rounded-2xl bg-red-500 text-white px-5 py-3 font-bold">{t('menuCrisis')}</Link>
+            <Link href="/crisis" className="rounded-full bg-red-500 text-white px-5 py-3 font-bold">{t('menuCrisis')}</Link>
           )}
           {level !== 'resultGood' && (
             <Link href="/professional" className="glass-card rounded-2xl px-5 py-3 font-semibold text-ocean-700">{tr({ ps: 'له ماهر سره د خبرو لارې', ur: 'ماہر سے بات کرنے کے طریقے', en: 'Ways to talk to a professional' })}</Link>
@@ -166,7 +166,7 @@ export default function ScreeningPage() {
           <Link href="/library" className="glass-card rounded-2xl px-5 py-3 font-semibold text-ocean-700">{tr({ ps: 'نور زده کړئ', ur: 'مزید جانیں', en: 'Learn more' })}</Link>
         </div>
 
-        <button data-testid="screening-restart" onClick={restart} className="w-full mt-5 bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">{t('tryAgain')}</button>
+        <button data-testid="screening-restart" onClick={restart} className="w-full mt-5 bg-ocean-700 hover:bg-ocean-800 text-white py-4 rounded-full text-lg font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{t('tryAgain')}</button>
       </div>
     );
   }
@@ -178,7 +178,7 @@ export default function ScreeningPage() {
         <div className="flex justify-between text-sm mb-2">
           <span className="font-bold text-ocean-700">{current + 1} / {total + 1}</span>
         </div>
-        <div className="w-full h-2.5 bg-white rounded-full overflow-hidden border border-[#dcebe2]" role="progressbar" aria-valuemin={0} aria-valuemax={total + 1} aria-valuenow={current + 1}>
+        <div className="w-full h-2.5 bg-white rounded-full overflow-hidden border border-[#e4e6dd]" role="progressbar" aria-valuemin={0} aria-valuemax={total + 1} aria-valuenow={current + 1}>
           <div className="h-full bg-calm-600 rounded-full transition-all duration-500" style={{ width: `${((current + 1) / (total + 1)) * 100}%` }} />
         </div>
       </div>

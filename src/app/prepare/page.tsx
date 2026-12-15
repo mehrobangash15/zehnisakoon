@@ -57,7 +57,7 @@ export default function PreparePage() {
         {FIELDS.map((f) => (
           <div key={f.id}>
             <label htmlFor={`p-${f.id}`} className="block font-bold text-ocean-700 mb-1">{tr(f.label)}</label>
-            <textarea id={`p-${f.id}`} rows={2} value={notes[f.id] ?? ''} onChange={(e) => set(f.id, e.target.value)} placeholder={tr(f.hint)} className="w-full rounded-2xl border border-[#dcebe2] bg-white px-4 py-2.5 print:border-0 print:p-0" />
+            <textarea id={`p-${f.id}`} rows={2} value={notes[f.id] ?? ''} onChange={(e) => set(f.id, e.target.value)} placeholder={tr(f.hint)} className="w-full rounded-2xl border border-[#e4e6dd] bg-white px-4 py-2.5 print:border-0 print:p-0" />
           </div>
         ))}
       </div>
@@ -82,8 +82,8 @@ export default function PreparePage() {
       <p className="text-xs text-gray-500 mt-6">{tr({ ps: 'دا تشخیص نه دی. ډاکټر به خپله ارزونه وکړي.', ur: 'یہ تشخیص نہیں ہے۔ ڈاکٹر اپنا جائزہ خود لے گا۔', en: 'This is not a diagnosis. The doctor will make their own assessment.' })}</p>
 
       <div className="flex flex-wrap gap-2 mt-5 print:hidden">
-        <button onClick={() => window.print()} className="rounded-2xl bg-ocean-700 text-white px-5 py-2.5 font-bold">{tr({ ps: 'چاپ / PDF', ur: 'پرنٹ / PDF', en: 'Print / save as PDF' })}</button>
-        <button onClick={() => { setNotes({}); writeJSON(KEY, {}); }} className="rounded-2xl bg-white border border-[#dcebe2] px-5 py-2.5 font-bold">{tr({ ps: 'پاک یې کړئ', ur: 'صاف کریں', en: 'Clear' })}</button>
+        <button onClick={() => window.print()} className="rounded-full bg-ocean-700 text-white px-5 py-2.5 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'چاپ / PDF', ur: 'پرنٹ / PDF', en: 'Print / save as PDF' })}</button>
+        <button onClick={() => { setNotes({}); writeJSON(KEY, {}); }} className="rounded-full bg-white border border-[#e4e6dd] px-5 py-2.5 font-bold">{tr({ ps: 'پاک یې کړئ', ur: 'صاف کریں', en: 'Clear' })}</button>
       </div>
     </div>
   );

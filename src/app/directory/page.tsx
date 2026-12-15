@@ -32,7 +32,7 @@ export default function DirectoryPage() {
       </p>
 
       <label className="block font-bold text-ocean-700 mb-2" htmlFor="district">{tr({ ps: 'ولسوالۍ', ur: 'ضلع', en: 'District' })}</label>
-      <select id="district" value={district} onChange={(e) => choose(e.target.value)} className="w-full rounded-2xl border border-[#dcebe2] bg-white px-4 py-3 mb-6">
+      <select id="district" value={district} onChange={(e) => choose(e.target.value)} className="w-full rounded-2xl border border-[#e4e6dd] bg-white px-4 py-3 mb-6">
         <option value="">{tr({ ps: 'یوه ولسوالۍ وټاکئ', ur: 'ضلع منتخب کریں', en: 'Select a district' })}</option>
         {DISTRICTS.map((d) => (
           <option key={d.id} value={d.id}>{tr(d.name)}{withListings.has(d.id) ? ' ✓' : ''}</option>
@@ -47,7 +47,7 @@ export default function DirectoryPage() {
             ur: 'اس ضلع کی سروسز کی ہم نے ابھی تصدیق نہیں کی۔ ضلعی ہیڈکوارٹر ہسپتال (DHQ) جائیں اور نفسیات یا جنرل او پی ڈی کا پوچھیں۔ ہنگامی حالت میں ۱۱۲۲۔',
             en: 'We have not verified services for this district yet. Visit your District Headquarters (DHQ) hospital and ask for the psychiatry or general outpatient clinic. In an emergency, call 1122.',
           })}</p>
-          <a href="tel:1122" className="inline-flex items-center gap-2 mt-3 rounded-2xl bg-red-500 text-white px-4 py-2 font-bold"><Icon name="phone" className="w-4 h-4" /><span dir="ltr">1122</span></a>
+          <a href="tel:1122" className="inline-flex items-center gap-2 mt-3 rounded-full bg-red-500 text-white px-4 py-2 font-bold"><Icon name="phone" className="w-4 h-4" /><span dir="ltr">1122</span></a>
         </div>
       )}
 
@@ -63,7 +63,7 @@ export default function DirectoryPage() {
             {s.address && <p className="text-sm text-gray-600 mt-1"><b>{tr({ ps: 'پته:', ur: 'پتہ:', en: 'Address:' })}</b> {tr(s.address)}</p>}
             {s.phone ? (
               <div className="mt-3">
-                <a href={`tel:${s.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2 rounded-2xl bg-ocean-700 text-white px-4 py-2 font-bold"><Icon name="phone" className="w-4 h-4" /><span dir="ltr">{s.phone}</span></a>
+                <a href={`tel:${s.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2 rounded-full bg-ocean-700 text-white px-4 py-2 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"><Icon name="phone" className="w-4 h-4" /><span dir="ltr">{s.phone}</span></a>
                 {s.phoneNote && <p className="text-xs text-gray-500 mt-1">{tr(s.phoneNote)}</p>}
               </div>
             ) : (

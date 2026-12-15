@@ -101,9 +101,9 @@ export default function JournalPage() {
           <Icon name="lock" className="w-8 h-8 text-ocean-700 mb-2" />
           <p className="text-gray-700 mb-3">{tr({ ps: 'ستاسو ډایري قلف ده. خپل PIN ولیکئ.', ur: 'آپ کا جرنل لاک ہے۔ اپنا PIN درج کریں۔', en: 'Your journal is locked. Enter your PIN.' })}</p>
           <input data-testid="journal-pin" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && tryUnlock()} dir="ltr"
-            aria-label={tr({ ps: 'PIN کوډ', ur: 'PIN کوڈ', en: 'PIN' })} className="w-full rounded-2xl border border-[#dcebe2] px-4 py-3 text-lg tracking-widest mb-2" />
+            aria-label={tr({ ps: 'PIN کوډ', ur: 'PIN کوڈ', en: 'PIN' })} className="w-full rounded-2xl border border-[#e4e6dd] px-4 py-3 text-lg tracking-widest mb-2" />
           {pinErr && <p role="alert" className="text-red-600 text-sm mb-2">{tr({ ps: 'PIN سم نه دی.', ur: 'PIN درست نہیں۔', en: 'That PIN is not right.' })}</p>}
-          <button data-testid="journal-unlock" onClick={tryUnlock} className="w-full bg-calm-600 text-white rounded-2xl py-3 font-bold">{tr({ ps: 'پرانیزئ', ur: 'کھولیں', en: 'Unlock' })}</button>
+          <button data-testid="journal-unlock" onClick={tryUnlock} className="w-full bg-ocean-700 text-white rounded-full py-3 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'پرانیزئ', ur: 'کھولیں', en: 'Unlock' })}</button>
           {!forgot ? (
             <button onClick={() => setForgot(true)} className="mt-3 text-sm text-gray-500 underline">{tr({ ps: 'PIN مې هېر شوی', ur: 'PIN بھول گیا', en: 'I forgot my PIN' })}</button>
           ) : (
@@ -119,8 +119,8 @@ export default function JournalPage() {
         <>
           <p className="text-gray-600 mb-4 leading-relaxed">{tr({ ps: 'دلته هر څه ولیکئ چې په زړه کې مو دي. دا یوازې ستاسو په ټیلیفون کې پاتې کیږي او چېرته نه لېږل کیږي.', ur: 'یہاں جو دل میں ہے لکھیں۔ یہ صرف آپ کے فون پر رہتا ہے اور کہیں نہیں بھیجا جاتا۔', en: 'Write whatever is on your mind. It stays only on your phone and is never sent anywhere.' })}</p>
           <div className="flex flex-wrap gap-2 mb-4">
-            <button data-testid="journal-new" onClick={startNew} className="bg-calm-600 hover:bg-calm-700 text-white rounded-2xl px-5 py-3 font-bold inline-flex items-center gap-2"><Icon name="pen" className="w-5 h-5" />{tr({ ps: 'نوې لیکنه', ur: 'نیا اندراج', en: 'New entry' })}</button>
-            <button data-testid="journal-lock-menu" onClick={() => setShowLock(!showLock)} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-5 py-3 font-bold inline-flex items-center gap-2"><Icon name="lock" className="w-5 h-5" />{k ? tr({ ps: 'قلف فعال دی', ur: 'لاک آن ہے', en: 'Lock is on' }) : tr({ ps: 'PIN قلف', ur: 'PIN لاک', en: 'PIN lock' })}</button>
+            <button data-testid="journal-new" onClick={startNew} className="bg-ocean-700 hover:bg-ocean-800 text-white rounded-full px-5 py-3 font-bold inline-flex items-center gap-2 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]"><Icon name="pen" className="w-5 h-5" />{tr({ ps: 'نوې لیکنه', ur: 'نیا اندراج', en: 'New entry' })}</button>
+            <button data-testid="journal-lock-menu" onClick={() => setShowLock(!showLock)} className="bg-white border border-[#e4e6dd] text-ocean-700 rounded-full px-5 py-3 font-bold inline-flex items-center gap-2"><Icon name="lock" className="w-5 h-5" />{k ? tr({ ps: 'قلف فعال دی', ur: 'لاک آن ہے', en: 'Lock is on' }) : tr({ ps: 'PIN قلف', ur: 'PIN لاک', en: 'PIN lock' })}</button>
           </div>
 
           {showLock && (
@@ -138,8 +138,8 @@ export default function JournalPage() {
                 <>
                   <p className="text-gray-700 mb-2">{tr({ ps: 'لږ تر لږه ۴ عددي PIN وټاکئ. ډایري به کوډ شي. که PIN هېر شي، لیکنې نه شي لوستل کېدای.', ur: 'کم از کم ۴ ہندسوں کا PIN چنیں۔ جرنل انکرپٹ ہو جائے گا۔ PIN بھولنے پر اندراجات پڑھے نہیں جا سکیں گے۔', en: 'Choose a PIN of at least 4 digits. Your journal will be encrypted. If you forget the PIN, the entries cannot be read.' })}</p>
                   <div className="flex gap-2">
-                    <input data-testid="journal-new-pin" type="password" inputMode="numeric" autoComplete="new-password" value={newPin} onChange={(e) => setNewPin(e.target.value)} dir="ltr" aria-label={tr({ ps: 'PIN کوډ', ur: 'PIN کوڈ', en: 'PIN' })} className="flex-1 rounded-xl border border-[#dcebe2] px-3 py-2" />
-                    <button data-testid="journal-lock-on" onClick={turnOnLock} disabled={newPin.length < 4} className={`rounded-xl px-4 py-2 font-bold text-white ${newPin.length < 4 ? 'bg-gray-300' : 'bg-calm-600'}`}>{tr({ ps: 'فعال کړئ', ur: 'آن کریں', en: 'Turn on' })}</button>
+                    <input data-testid="journal-new-pin" type="password" inputMode="numeric" autoComplete="new-password" value={newPin} onChange={(e) => setNewPin(e.target.value)} dir="ltr" aria-label={tr({ ps: 'PIN کوډ', ur: 'PIN کوڈ', en: 'PIN' })} className="flex-1 rounded-xl border border-[#e4e6dd] px-3 py-2" />
+                    <button data-testid="journal-lock-on" onClick={turnOnLock} disabled={newPin.length < 4} className={`rounded-full px-4 py-2 font-bold text-white ${newPin.length < 4 ? 'bg-gray-300' : 'bg-ocean-700'} shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}>{tr({ ps: 'فعال کړئ', ur: 'آن کریں', en: 'Turn on' })}</button>
                   </div>
                 </>
               )}
@@ -148,7 +148,7 @@ export default function JournalPage() {
 
           {entries.length > 0 && (
             <input type="search" aria-label={tr({ ps: 'لټون', ur: 'تلاش', en: 'Search' })} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr({ ps: 'لټون...', ur: 'تلاش کریں...', en: 'Search your entries...' })}
-              className="w-full rounded-2xl border border-[#dcebe2] bg-white px-4 py-3 mb-4" dir={dir} />
+              className="w-full rounded-2xl border border-[#e4e6dd] bg-white px-4 py-3 mb-4" dir={dir} />
           )}
 
           {entries.length === 0 && <p className="text-gray-500">{tr({ ps: 'لا هیڅ لیکنه نشته.', ur: 'ابھی کوئی اندراج نہیں۔', en: 'No entries yet.' })}</p>}
@@ -185,10 +185,10 @@ export default function JournalPage() {
         <div className="glass-card rounded-3xl p-5">
           <input aria-label={tr({ ps: 'سرلیک', ur: 'عنوان', en: 'Title' })} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} dir={dir}
             placeholder={tr({ ps: 'سرلیک (اختیاري)', ur: 'عنوان (اختیاری)', en: 'Title (optional)' })}
-            className="w-full rounded-2xl border border-[#dcebe2] px-4 py-3 mb-3 font-bold" />
+            className="w-full rounded-2xl border border-[#e4e6dd] px-4 py-3 mb-3 font-bold" />
           <textarea data-testid="journal-body" aria-label={tr({ ps: 'لیکنه', ur: 'تحریر', en: 'Entry' })} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} rows={10} dir={dir} autoFocus
             placeholder={tr({ ps: 'څه درباندې تېرېږي؟', ur: 'آپ کے ساتھ کیا ہو رہا ہے؟', en: 'What is on your mind?' })}
-            className="w-full rounded-2xl border border-[#dcebe2] bg-lavender-50 p-4 mb-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-calm-400" />
+            className="w-full rounded-2xl border border-[#e4e6dd] bg-lavender-50 p-4 mb-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-calm-400" />
           <p className="text-sm text-gray-600 mb-2">{tr({ ps: 'مزاج (اختیاري)', ur: 'موڈ (اختیاری)', en: 'Mood (optional)' })}</p>
           <div className="flex gap-2 mb-4">
             {[5, 4, 3, 2, 1].map((s) => (
@@ -197,8 +197,8 @@ export default function JournalPage() {
             ))}
           </div>
           <div className="flex gap-2">
-            <button data-testid="journal-save" onClick={saveDraft} disabled={!draft.body.trim()} className={`rounded-2xl px-6 py-3 font-bold text-white ${draft.body.trim() ? 'bg-calm-600 hover:bg-calm-700' : 'bg-gray-300'}`}>{tr({ ps: 'خوندي کړئ', ur: 'محفوظ کریں', en: 'Save' })}</button>
-            <button onClick={() => { setDraft(null); setView('list'); }} className="rounded-2xl px-6 py-3 font-bold bg-white border border-[#dcebe2] text-ocean-700">{tr({ ps: 'لغوه', ur: 'منسوخ', en: 'Cancel' })}</button>
+            <button data-testid="journal-save" onClick={saveDraft} disabled={!draft.body.trim()} className={`rounded-full px-6 py-3 font-bold text-white ${draft.body.trim() ? 'bg-ocean-700 hover:bg-ocean-800' : 'bg-gray-300'} shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}>{tr({ ps: 'خوندي کړئ', ur: 'محفوظ کریں', en: 'Save' })}</button>
+            <button onClick={() => { setDraft(null); setView('list'); }} className="rounded-full px-6 py-3 font-bold bg-white border border-[#e4e6dd] text-ocean-700">{tr({ ps: 'لغوه', ur: 'منسوخ', en: 'Cancel' })}</button>
           </div>
         </div>
       )}

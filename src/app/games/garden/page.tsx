@@ -34,7 +34,7 @@ function GardenScene({ w }: { w: number }) {
   const { tr } = useLanguage();
   const stage = w >= 6 ? 4 : w >= 3 ? 3 : w >= 1 ? 2 : 1;
   return (
-    <svg viewBox="0 0 400 320" className="w-full rounded-3xl border border-[#dcebe2]" role="img" aria-label={tr({ ps: 'ستاسو باغ', ur: 'آپ کا باغ', en: 'Your garden' })}>
+    <svg viewBox="0 0 400 320" className="w-full rounded-3xl border border-[#e4e6dd]" role="img" aria-label={tr({ ps: 'ستاسو باغ', ur: 'آپ کا باغ', en: 'Your garden' })}>
       <rect width="400" height="320" fill="#e3f3f8" />
       <circle cx="340" cy="56" r="26" fill="#fff1b8" />
       {w >= 80 && <><path d="M90 60 q5 -6 10 0 q5 -6 10 0" stroke="#33524c" strokeWidth="2.5" fill="none" /><path d="M120 44 q5 -6 10 0 q5 -6 10 0" stroke="#33524c" strokeWidth="2.5" fill="none" /></>}
@@ -87,7 +87,7 @@ export default function GardenPage() {
       <GardenScene w={g.watered} />
 
       <div className="flex items-center gap-3 mt-4">
-        <button data-testid="garden-water" onClick={water} disabled={g.drops < 1} className={`rounded-2xl px-6 py-3 font-bold text-white ${g.drops < 1 ? 'bg-gray-300' : 'bg-ocean-600 hover:bg-ocean-700'}`}>
+        <button data-testid="garden-water" onClick={water} disabled={g.drops < 1} className={`rounded-full px-6 py-3 font-bold text-white ${g.drops < 1 ? 'bg-gray-300' : 'bg-ocean-600 hover:bg-ocean-700'} shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}>
           💧 {tr({ ps: 'اوبه ورکړئ', ur: 'پانی دیں', en: 'Water' })}
         </button>
         <p className="text-gray-700" data-testid="garden-drops" data-drops={g.drops} data-watered={g.watered}>{tr({ ps: `${g.drops} څاڅکي لرئ`, ur: `آپ کے پاس ${g.drops} قطرے ہیں`, en: `You have ${g.drops} drops` })}</p>
@@ -122,7 +122,7 @@ export default function GardenPage() {
         <h2 className="font-bold text-ocean-700 mb-2">{tr({ ps: 'ستاسو باغ', ur: 'آپ کا باغ', en: 'Your garden so far' })}</h2>
         <ul className="grid grid-cols-2 gap-2">
           {UNLOCKS.map((u) => (
-            <li key={u.at} className={`rounded-2xl px-3 py-2 text-sm border ${g.watered >= u.at ? 'bg-calm-50 border-calm-200 text-calm-800' : 'bg-white border-[#dcebe2] text-gray-400'}`}>
+            <li key={u.at} className={`rounded-2xl px-3 py-2 text-sm border ${g.watered >= u.at ? 'bg-calm-50 border-calm-200 text-calm-800' : 'bg-white border-[#e4e6dd] text-gray-400'}`}>
               {g.watered >= u.at ? '✓ ' : '○ '}{tr(u.name)}
             </li>
           ))}

@@ -18,7 +18,7 @@ export default function HelplineCard({ h }: { h: Helpline }) {
         </div>
         <a
           href={`tel:${h.dial}`}
-          className={`self-start flex-shrink-0 inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 font-bold text-white ${urgent ? 'bg-red-500 hover:bg-red-600' : 'bg-ocean-700 hover:bg-ocean-800'}`}
+          className={`self-start flex-shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2.5 font-bold text-white ${urgent ? 'bg-red-500 hover:bg-red-600' : 'bg-ocean-700 hover:bg-ocean-800'} shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}
           aria-label={`${tr({ ps: 'زنګ ووهئ', ur: 'کال کریں', en: 'Call' })} ${h.number}`}
         >
           <Icon name="phone" className="w-4 h-4" />

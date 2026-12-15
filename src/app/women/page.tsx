@@ -49,8 +49,8 @@ export default function WomenPage() {
           en: 'You have the right to ask for a female doctor or psychologist. Ask for this when you visit a hospital. Our professional directory will offer this choice once verified professionals are added.',
         })}</p>
         <div className="flex flex-wrap gap-2 mt-3">
-          <Link href="/journal" className="rounded-2xl bg-ocean-700 text-white px-4 py-2 font-bold">{tr({ ps: 'شخصي ډایري', ur: 'ذاتی جرنل', en: 'Private journal' })}</Link>
-          <Link href="/directory" className="rounded-2xl bg-white border border-[#dcebe2] px-4 py-2 font-bold text-ocean-700">{tr({ ps: 'د ولسوالۍ خدمتونه', ur: 'ضلعی سروسز', en: 'District services' })}</Link>
+          <Link href="/journal" className="rounded-full bg-ocean-700 text-white px-4 py-2 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'شخصي ډایري', ur: 'ذاتی جرنل', en: 'Private journal' })}</Link>
+          <Link href="/directory" className="rounded-full bg-white border border-[#e4e6dd] px-4 py-2 font-bold text-ocean-700">{tr({ ps: 'د ولسوالۍ خدمتونه', ur: 'ضلعی سروسز', en: 'District services' })}</Link>
         </div>
       </div>
     </div>

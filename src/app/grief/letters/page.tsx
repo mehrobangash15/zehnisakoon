@@ -51,7 +51,7 @@ export default function LettersPage() {
         <div className="rounded-3xl bg-[#fdfbf6] border border-sunset-200 p-5">
           <label htmlFor="letter-to" className="block text-sm text-gray-600 mb-1">{tr({ ps: 'ګرانه/ګران...', ur: 'پیارے/پیاری...', en: 'Dear...' })}</label>
           <input data-testid="letter-to" id="letter-to" value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} dir={dir}
-            className="w-full rounded-xl border border-sunset-200 bg-white px-4 py-2 mb-3 font-bold" />
+            className="w-full rounded-full border border-sunset-200 bg-white px-4 py-2 mb-3 font-bold" />
           <div className="flex flex-wrap gap-2 mb-3">
             {LETTER_PROMPTS.map((p, i) => (
               <button key={i} onClick={() => setDraft({ ...draft, body: (draft.body ? draft.body + '\n\n' : '') + tr(p) + ' ' })}
@@ -61,7 +61,7 @@ export default function LettersPage() {
           <textarea data-testid="letter-body" aria-label={tr({ ps: 'لیک', ur: 'خط', en: 'Letter' })} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} rows={14} dir={dir} autoFocus
             className="w-full rounded-2xl border border-sunset-200 bg-white p-4 leading-loose focus:outline-none focus:ring-2 focus:ring-sunset-300" />
           <p data-testid="letter-saved" className="text-xs text-gray-500 mt-2" aria-live="polite">{savedAt && tr({ ps: `په ټیلیفون کې خوندي شو ${savedAt}`, ur: `فون پر محفوظ ہو گیا ${savedAt}`, en: `Saved on this phone ${savedAt}` })}</p>
-          <button data-testid="letter-done" onClick={() => setDraft(null)} className="mt-3 rounded-2xl px-6 py-3 font-bold bg-calm-600 text-white">{tr({ ps: 'بس دی', ur: 'مکمل', en: 'Done' })}</button>
+          <button data-testid="letter-done" onClick={() => setDraft(null)} className="mt-3 rounded-full px-6 py-3 font-bold bg-ocean-700 text-white shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'بس دی', ur: 'مکمل', en: 'Done' })}</button>
         </div>
       ) : (
         <>
@@ -70,7 +70,7 @@ export default function LettersPage() {
             ur: 'جسے آپ نے کھویا ہے، اسے خط لکھیں۔ وہ باتیں کہیں جو کہی نہ جا سکیں۔ یہ خط صرف آپ کے فون پر رہتے ہیں اور کبھی شائع یا بھیجے نہیں جاتے۔',
             en: 'Write to someone you have lost. Say what was left unsaid. These letters stay only on your phone and are never published or sent.',
           })}</p>
-          <button data-testid="letter-new" onClick={startNew} className="bg-calm-600 hover:bg-calm-700 text-white rounded-2xl px-5 py-3 font-bold mb-5">{tr({ ps: 'نوی لیک', ur: 'نیا خط', en: 'Write a letter' })}</button>
+          <button data-testid="letter-new" onClick={startNew} className="bg-ocean-700 hover:bg-ocean-800 text-white rounded-full px-5 py-3 font-bold mb-5 shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'نوی لیک', ur: 'نیا خط', en: 'Write a letter' })}</button>
           <div className="space-y-2">
             {letters.map((l) => (
               <article key={l.id} data-testid="letter" className="rounded-2xl bg-[#fdfbf6] border border-sunset-200 p-4">

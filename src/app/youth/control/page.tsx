@@ -62,7 +62,7 @@ export default function ControlPage() {
               maxLength={140}
               aria-label={tr({ ps: 'اندېښنه', ur: 'پریشانی', en: 'Worry' })}
               placeholder={tr({ ps: 'لکه: د سبا ازموینه', ur: 'مثلاً: کل کا امتحان', en: 'e.g. tomorrow’s exam' })}
-              className="flex-1 min-w-0 rounded-2xl border border-[#dcebe2] bg-white px-4 py-2.5"
+              className="flex-1 min-w-0 rounded-2xl border border-[#e4e6dd] bg-white px-4 py-2.5"
             />
             <button onClick={add} disabled={!draft.trim()} className={`${btn} bg-ocean-700 text-white disabled:opacity-40`}>{tr({ ps: 'زیات کړئ', ur: 'شامل کریں', en: 'Add' })}</button>
           </div>
@@ -91,7 +91,7 @@ export default function ControlPage() {
                       key={s}
                       aria-pressed={w.side === s}
                       onClick={() => update(w.id, { side: s })}
-                      className={`rounded-2xl px-3 py-2 text-sm font-bold border ${w.side === s ? 'bg-ocean-700 text-white border-ocean-700' : 'bg-white border-[#dcebe2] text-gray-700'}`}
+                      className={`rounded-full px-3 py-2 text-sm font-bold border ${w.side === s ? 'bg-ocean-700 text-white border-ocean-700' : 'bg-white border-[#e4e6dd] text-gray-700'} shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}
                     >
                       {s === 'can'
                         ? tr({ ps: 'زه پرې اغېز کولی شم', ur: 'میں اثر ڈال سکتا/سکتی ہوں', en: 'I can influence this' })
@@ -103,7 +103,7 @@ export default function ControlPage() {
             ))}
           </ul>
           <div className="flex gap-2">
-            <button onClick={() => setStage('list')} className={`${btn} bg-white border border-[#dcebe2]`}>{tr({ ps: 'شاته', ur: 'واپس', en: 'Back' })}</button>
+            <button onClick={() => setStage('list')} className={`${btn} bg-white border border-[#e4e6dd]`}>{tr({ ps: 'شاته', ur: 'واپس', en: 'Back' })}</button>
             <button onClick={() => setStage('plan')} disabled={!allSorted} className={`${btn} bg-calm-600 text-white disabled:opacity-40`}>{tr({ ps: 'بل ګام', ur: 'اگلا قدم', en: 'Next step' })}</button>
           </div>
         </section>
@@ -119,7 +119,7 @@ export default function ControlPage() {
                 {can.map((w) => (
                   <li key={w.id} className="glass-card rounded-2xl p-3">
                     <label className="block font-semibold mb-2" htmlFor={`s-${w.id}`}>{w.text}</label>
-                    <input id={`s-${w.id}`} value={w.step ?? ''} maxLength={140} onChange={(e) => update(w.id, { step: e.target.value })} className="w-full rounded-2xl border border-[#dcebe2] bg-white px-3 py-2" placeholder={tr({ ps: 'لکه: ۳۰ دقیقې لوست', ur: 'مثلاً: ۳۰ منٹ پڑھائی', en: 'e.g. study for 30 minutes' })} />
+                    <input id={`s-${w.id}`} value={w.step ?? ''} maxLength={140} onChange={(e) => update(w.id, { step: e.target.value })} className="w-full rounded-2xl border border-[#e4e6dd] bg-white px-3 py-2" placeholder={tr({ ps: 'لکه: ۳۰ دقیقې لوست', ur: 'مثلاً: ۳۰ منٹ پڑھائی', en: 'e.g. study for 30 minutes' })} />
                   </li>
                 ))}
               </ul>
@@ -133,7 +133,7 @@ export default function ControlPage() {
             </div>
           )}
           <div className="flex gap-2">
-            <button onClick={() => setStage('sort')} className={`${btn} bg-white border border-[#dcebe2]`}>{tr({ ps: 'شاته', ur: 'واپس', en: 'Back' })}</button>
+            <button onClick={() => setStage('sort')} className={`${btn} bg-white border border-[#e4e6dd]`}>{tr({ ps: 'شاته', ur: 'واپس', en: 'Back' })}</button>
             <button onClick={finish} className={`${btn} bg-calm-600 text-white`}>{tr({ ps: 'زما پلان خوندي کړئ', ur: 'میرا پلان محفوظ کریں', en: 'Save my plan' })}</button>
           </div>
         </section>
@@ -149,7 +149,7 @@ export default function ControlPage() {
             {can.length === 0 && <li className="text-gray-600">{tr({ ps: 'نن یوازې ځان ته مهربان اوسئ.', ur: 'آج بس اپنے ساتھ نرمی کریں۔', en: 'Today, simply be kind to yourself.' })}</li>}
           </ul>
           <div className="flex flex-wrap gap-2">
-            <button onClick={restart} className={`${btn} bg-white border border-[#dcebe2]`}>{tr({ ps: 'بیا پیل کړئ', ur: 'دوبارہ شروع کریں', en: 'Start again' })}</button>
+            <button onClick={restart} className={`${btn} bg-white border border-[#e4e6dd]`}>{tr({ ps: 'بیا پیل کړئ', ur: 'دوبارہ شروع کریں', en: 'Start again' })}</button>
             <Link href="/games/breathing" className={`${btn} bg-ocean-700 text-white`}>{tr({ ps: 'لږ آرامه ساه', ur: 'تھوڑی پرسکون سانس', en: 'A few calm breaths' })}</Link>
           </div>
         </section>

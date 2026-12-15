@@ -99,17 +99,17 @@ export default function ListenPlayer({ text, audioUrl }: { text: string; audioUr
   return (
     <div className="glass-card rounded-2xl p-3 flex flex-wrap items-center gap-2" data-testid="listen">
       {state === 'playing' ? (
-        <button onClick={pause} className="inline-flex items-center gap-2 rounded-2xl bg-ocean-700 text-white px-4 py-2 font-bold">
+        <button onClick={pause} className="inline-flex items-center gap-2 rounded-full bg-ocean-700 text-white px-4 py-2 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">
           <span aria-hidden="true">❚❚</span>{tr({ ps: 'ودروئ', ur: 'روکیں', en: 'Pause' })}
         </button>
       ) : (
-        <button onClick={play} className="inline-flex items-center gap-2 rounded-2xl bg-ocean-700 text-white px-4 py-2 font-bold">
+        <button onClick={play} className="inline-flex items-center gap-2 rounded-full bg-ocean-700 text-white px-4 py-2 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">
           <Icon name="headphones" className="w-4 h-4" />
           {state === 'paused' ? tr({ ps: 'دوام', ur: 'جاری رکھیں', en: 'Resume' }) : tr({ ps: 'واورئ', ur: 'سنیں', en: 'Listen' })}
         </button>
       )}
       {state !== 'idle' && (
-        <button onClick={stop} className="rounded-2xl border border-[#dcebe2] bg-white px-3 py-2 text-sm">
+        <button onClick={stop} className="rounded-2xl border border-[#e4e6dd] bg-white px-3 py-2 text-sm">
           {tr({ ps: 'بس', ur: 'بند کریں', en: 'Stop' })}
         </button>
       )}
@@ -118,7 +118,7 @@ export default function ListenPlayer({ text, audioUrl }: { text: string; audioUr
         <select
           value={rate}
           onChange={(e) => { setRate(Number(e.target.value)); if (state !== 'idle') stop(); }}
-          className="rounded-xl border border-[#dcebe2] bg-white px-2 py-1"
+          className="rounded-xl border border-[#e4e6dd] bg-white px-2 py-1"
         >
           {SPEEDS.map((s) => <option key={s} value={s}>{s}×</option>)}
         </select>

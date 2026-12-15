@@ -357,7 +357,7 @@ test('reduced motion turns animations off', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   // The floating logo, the drifting background colour and the logo mark all stop
-  for (const sel of ['.logo-float', '.zs-sky .b1', '.brand-breathe', '.logo-halo']) {
+  for (const sel of ['.hero-art .logo', '.zs-sky .b1', '.brand-breathe', '.hero-art .orb-2', '.breath-ring']) {
     const anim = await page.locator(sel).first().evaluate((e) => getComputedStyle(e).animationName);
     expect(anim, sel).toBe('none');
   }

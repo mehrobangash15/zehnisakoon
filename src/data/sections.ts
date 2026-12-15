@@ -6,7 +6,7 @@ import type { TileItem } from '@/components/SectionTile';
 export const SECTIONS: (TileItem & { id: string })[] = [
   {
     id: 'support', href: '/support', icon: 'support',
-    title: { ps: 'مرسته ترلاسه کړئ', ur: 'مدد حاصل کریں', en: 'Get Support' },
+    title: { ps: 'مرسته ترلاسه کړئ', ur: 'مدد حاصل کریں', en: 'Get Help' },
     desc: { ps: 'خپل حال وګورئ، ماهر یا خدمتونه ومومئ', ur: 'اپنا حال جانیں، ماہر یا سروسز تلاش کریں', en: 'Check in, find experts and services' },
   },
   {
@@ -40,7 +40,7 @@ export const HUBS: Record<string, TileItem[]> = {
   support: [
     {
       href: '/talk', icon: 'heart',
-      title: { ps: 'تاسو یوازې نه یاست', ur: 'بات کریں', en: 'You Are Not Alone' },
+      title: { ps: 'موږ ستاسو سره یو', ur: 'ہم آپ کے ساتھ ہیں', en: 'We Are With You' },
       desc: { ps: 'ډایري، اورېدونکي او ماهران', ur: 'جرنل، سننے والے اور ماہرین', en: 'Journal, listeners and professionals' },
     },
     {

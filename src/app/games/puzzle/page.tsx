@@ -50,20 +50,20 @@ export default function PeacefulPuzzle() {
           <p className="text-gray-700 mb-4">{tr({ ps: 'یوه ټوټه وټاکئ، بیا بله، او ځایونه یې بدل کړئ تر څو انځور بشپړ شي.', ur: 'ایک ٹکڑا چنیں، پھر دوسرا، اور ان کی جگہ بدلیں یہاں تک کہ تصویر مکمل ہو جائے۔', en: 'Tap a piece, then another, to swap them until the picture is whole.' })}</p>
           <Choice label={tr({ ps: 'انځور', ur: 'تصویر', en: 'Picture' })} value={sceneId} onChange={setSceneId}
             options={LANDSCAPES.map((l) => ({ value: l.id, label: tr(l.name) }))} />
-          <div className="w-40 h-40 rounded-2xl mb-4 border border-[#dcebe2]" style={{ backgroundImage: bg, backgroundSize: 'cover' }} role="img" aria-label={tr(scene.name)} />
+          <div className="w-40 h-40 rounded-2xl mb-4 border border-[#e4e6dd]" style={{ backgroundImage: bg, backgroundSize: 'cover' }} role="img" aria-label={tr(scene.name)} />
           <Choice label={tr({ ps: 'کچه', ur: 'سطح', en: 'Level' })} value={size} onChange={setSize}
             options={[
               { value: 3, label: tr({ ps: 'اسانه (۹)', ur: 'آسان (۹)', en: 'Easy (9)' }) },
               { value: 4, label: tr({ ps: 'منځنۍ (۱۶)', ur: 'درمیانہ (۱۶)', en: 'Medium (16)' }) },
               { value: 5, label: tr({ ps: 'ګرانه (۲۵)', ur: 'مشکل (۲۵)', en: 'Harder (25)' }) },
             ]} />
-          <button data-testid="puzzle-start" onClick={start} className="w-full bg-calm-600 hover:bg-calm-700 text-white py-4 rounded-2xl text-lg font-bold">{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}</button>
+          <button data-testid="puzzle-start" onClick={start} className="w-full bg-ocean-700 hover:bg-ocean-800 text-white py-4 rounded-full text-lg font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}</button>
         </div>
       ) : (
         <>
           <div className="relative mx-auto w-full max-w-[420px] aspect-square">
             {/* The picture always reads left to right, even in Urdu and Pashto, so pieces must too */}
-            <div dir="ltr" data-testid="puzzle-grid" className="grid w-full h-full gap-[2px] bg-[#dcebe2] rounded-2xl overflow-hidden" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
+            <div dir="ltr" data-testid="puzzle-grid" className="grid w-full h-full gap-[2px] bg-[#e4e6dd] rounded-2xl overflow-hidden" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
               {order.map((piece, i) => {
                 const r = Math.floor(piece / size), c = piece % size;
                 return (
@@ -89,11 +89,11 @@ export default function PeacefulPuzzle() {
           </div>
           <div className="flex flex-wrap gap-2 mt-4">
             <button onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)} onClick={() => { setPeek(true); setTimeout(() => setPeek(false), 1500); }}
-              className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-4 py-2 font-semibold">
+              className="bg-white border border-[#e4e6dd] text-ocean-700 rounded-2xl px-4 py-2 font-semibold">
               {tr({ ps: 'بشپړ انځور وګورئ', ur: 'پوری تصویر دیکھیں', en: 'Peek at the picture' })}
             </button>
-            <button data-testid="puzzle-shuffle" onClick={start} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-4 py-2 font-semibold">{tr({ ps: 'بیا ګډوډ کړئ', ur: 'دوبارہ ملائیں', en: 'Shuffle again' })}</button>
-            <button onClick={() => setOrder([])} className="bg-white border border-[#dcebe2] text-ocean-700 rounded-2xl px-4 py-2 font-semibold">{tr({ ps: 'بل انځور', ur: 'دوسری تصویر', en: 'Another picture' })}</button>
+            <button data-testid="puzzle-shuffle" onClick={start} className="bg-white border border-[#e4e6dd] text-ocean-700 rounded-2xl px-4 py-2 font-semibold">{tr({ ps: 'بیا ګډوډ کړئ', ur: 'دوبارہ ملائیں', en: 'Shuffle again' })}</button>
+            <button onClick={() => setOrder([])} className="bg-white border border-[#e4e6dd] text-ocean-700 rounded-2xl px-4 py-2 font-semibold">{tr({ ps: 'بل انځور', ur: 'دوسری تصویر', en: 'Another picture' })}</button>
           </div>
           {solved && (
             <div className="glass-card rounded-3xl p-5 mt-4 text-center pop-in" role="status" data-testid="puzzle-solved">

@@ -13,6 +13,7 @@ export default function LearnHub() {
         en: 'Simple, reliable information about mental health. It does not replace a doctor.',
       }}
       items={HUBS.learn}
+      icon={s.icon}
       note={{
         ps: 'دا مطالب لا تر اوسه د مسلکي ماهر له خوا نه دي کتل شوي. کتنه یې روانه ده.',
         ur: 'یہ مواد ابھی کسی ماہرِ نفسیات سے جانچا نہیں گیا۔ جانچ جاری ہے۔',

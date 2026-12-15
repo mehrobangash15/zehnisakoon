@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Nunito, Noto_Nastaliq_Urdu, Noto_Naskh_Arabic } from 'next/font/google';
+import { Plus_Jakarta_Sans, Fraunces, Noto_Nastaliq_Urdu, Noto_Naskh_Arabic } from 'next/font/google';
 import './globals.css';
 import { LanguageProvider } from '@/lib/LanguageContext';
 import SiteHeader from '@/components/SiteHeader';
@@ -16,11 +16,20 @@ import FancyCursor from '@/components/FancyCursor';
 // scripts have fully loaded and the app still has not started (a real error), or after 30 s.
 const LANG_BOOT = `(function(){var d=document.documentElement;d.classList.add('js');try{var l=localStorage.getItem('zs-lang');if(l==='ps'||l==='en'){d.lang=l;d.dir=l==='en'?'ltr':'rtl';d.classList.add('zs-lang-pending');var show=function(){d.classList.remove('zs-lang-pending')};window.addEventListener('load',function(){setTimeout(show,5000)});setTimeout(show,30000);}}catch(e){}})();`;
 
-// English: Nunito, rounded like the letters in the logo
-const nunito = Nunito({
+// English body: Plus Jakarta Sans, clear and modern at small sizes
+const body = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '600', '700', '800'],
-  variable: '--font-nunito',
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-body',
+  display: 'swap',
+});
+
+// English headings: Fraunces, a soft and warm serif (headings only)
+const display = Fraunces({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-display-en',
   display: 'swap',
 });
 
@@ -54,7 +63,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#005852',
+  themeColor: '#f8f7f1',
   viewportFit: 'cover',
 };
 
@@ -64,7 +73,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ur" dir="rtl" translate="no" className={`${nunito.variable} ${nastaliq.variable} ${naskh.variable}`} suppressHydrationWarning>
+    <html lang="ur" dir="rtl" translate="no" className={`${body.variable} ${display.variable} ${nastaliq.variable} ${naskh.variable}`} suppressHydrationWarning>
       <head>
         {/* The app has its own Pashto/Urdu/English switch: stop browser auto-translate from changing the chosen language */}
         <meta name="google" content="notranslate" />

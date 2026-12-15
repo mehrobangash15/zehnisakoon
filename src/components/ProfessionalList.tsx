@@ -24,8 +24,8 @@ export default function ProfessionalList({ items = PROFESSIONALS }: { items?: Pr
   return (
     <section className="mb-6">
       <div className="flex flex-wrap gap-2 mb-3">
-        <button aria-pressed={female} onClick={() => setFemale(!female)} className={`rounded-full px-3 py-1.5 text-sm border ${female ? 'bg-ocean-700 text-white' : 'bg-white'}`}>{tr({ ps: 'ښځینه ماهره', ur: 'خاتون ماہر', en: 'Female professional' })}</button>
-        <button aria-pressed={online} onClick={() => setOnline(!online)} className={`rounded-full px-3 py-1.5 text-sm border ${online ? 'bg-ocean-700 text-white' : 'bg-white'}`}>{tr({ ps: 'آنلاین', ur: 'آن لائن', en: 'Online' })}</button>
+        <button aria-pressed={female} onClick={() => setFemale(!female)} className={`rounded-full px-3 py-1.5 text-sm border ${female ? 'bg-ocean-700 text-white' : 'bg-white'} shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}>{tr({ ps: 'ښځینه ماهره', ur: 'خاتون ماہر', en: 'Female professional' })}</button>
+        <button aria-pressed={online} onClick={() => setOnline(!online)} className={`rounded-full px-3 py-1.5 text-sm border ${online ? 'bg-ocean-700 text-white' : 'bg-white'} shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]`}>{tr({ ps: 'آنلاین', ur: 'آن لائن', en: 'Online' })}</button>
         <select value={district} onChange={(e) => setDistrict(e.target.value)} aria-label={tr({ ps: 'ولسوالۍ', ur: 'ضلع', en: 'District' })} className="rounded-full px-3 py-1.5 text-sm border bg-white">
           <option value="">{tr({ ps: 'ټولې ولسوالۍ', ur: 'تمام اضلاع', en: 'All districts' })}</option>
           {DISTRICTS.map((d) => <option key={d.id} value={d.id}>{tr(d.name)}</option>)}

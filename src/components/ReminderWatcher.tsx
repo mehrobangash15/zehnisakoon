@@ -42,7 +42,7 @@ export default function ReminderWatcher() {
   return (
     <div dir={dir} role="status" className="fixed bottom-20 inset-x-3 z-50 mx-auto max-w-md rounded-2xl bg-white border border-calm-300 shadow-lg px-4 py-3 flex items-center gap-3">
       <span className="flex-1 text-gray-700 text-sm">{tr({ ps: 'یوه نرمه یادونه: نن د ځان لپاره پنځه دقیقې؟', ur: 'ایک ہلکی یاد دہانی: آج اپنے لیے پانچ منٹ؟', en: 'A gentle reminder: five minutes for yourself today?' })}</span>
-      <Link href="/daily" onClick={() => setShow(false)} className="bg-calm-600 text-white rounded-xl px-3 py-2 text-sm font-bold inline-flex items-center">{tr({ ps: 'پرانیزئ', ur: 'کھولیں', en: 'Open' })}</Link>
+      <Link href="/daily" onClick={() => setShow(false)} className="bg-ocean-700 text-white rounded-full px-3 py-2 text-sm font-bold inline-flex items-center shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'پرانیزئ', ur: 'کھولیں', en: 'Open' })}</Link>
       <button onClick={() => setShow(false)} className="text-gray-500 text-sm px-2">{tr({ ps: 'وروسته', ur: 'بعد میں', en: 'Later' })}</button>
     </div>
   );
