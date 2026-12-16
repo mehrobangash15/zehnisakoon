@@ -6,7 +6,7 @@ import PageHeader from '@/components/PageHeader';
 import MoodFace from '@/components/MoodFace';
 import Icon from '@/components/Icon';
 import { MOOD_LABELS } from '@/components/MoodCheckIn';
-import { newId } from '@/lib/storage';
+import { newId, STORAGE_KEYS } from '@/lib/storage';
 import { logActivity } from '@/lib/activity';
 import {
   JournalEntry, JournalKey, isLocked, loadPlain, savePlain, saveEncrypted, unlock, enableLock, disableLock, deleteJournal, changePin as reEncrypt, MIN_PIN_LENGTH,
@@ -56,6 +56,20 @@ export default function JournalPage() {
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
   }, [k]);
+
+  // If another tab deletes all data, turns the lock on/off or changes the
+  // journal, start again from what is stored now. Otherwise this tab could
+  // write deleted entries back on its next save, or keep showing them.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== null && e.key !== STORAGE_KEYS.journal && e.key !== STORAGE_KEYS.journalLock) return;
+      setK(null); setDraft(null); setQ(''); setShowLock(false); setChanging(false); setConfirmDel(null);
+      if (isLocked()) { setEntries([]); setView('locked'); }
+      else { setEntries(loadPlain()); setView('list'); }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   async function tryUnlock() {
     if (!pin) return;
