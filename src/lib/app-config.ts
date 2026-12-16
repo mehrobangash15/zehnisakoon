@@ -7,4 +7,4 @@
 export const APP_VERSION: string = process.env.NEXT_PUBLIC_APP_VERSION || '0.0.0';
 /** Short form for display, e.g. "v3.1" */
 export const APP_VERSION_LABEL = `v${APP_VERSION.split('.').slice(0, 2).join('.')}`;
-export const RELEASE_DATE = '2026-12-15';
+export const RELEASE_DATE = '2026-12-16';

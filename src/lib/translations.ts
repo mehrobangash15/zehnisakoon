@@ -299,21 +299,6 @@ export const translations = {
     ur: 'فون کریں',
     en: 'Call now',
   },
-  crisisHumraaz: {
-    ps: 'همراز — حکومتي مرسته (۱۱۶۶)',
-    ur: 'ہمراز — حکومتی مدد (۱۱۶۶)',
-    en: 'Humraaz — Government helpline (1166)',
-  },
-  crisisRozan: {
-    ps: 'روزن — د ښځو او ماشومانو مرسته',
-    ur: 'روزن — خواتین اور بچوں کی مدد',
-    en: 'Rozan — Help for women and children',
-  },
-  crisisEmergency: {
-    ps: 'ایمرجنسي (۱۱۲۲)',
-    ur: 'ایمرجنسی (۱۱۲۲)',
-    en: 'Emergency (1122)',
-  },
 
   // ========== PROFESSIONAL PORTAL ==========
   profTitle: {

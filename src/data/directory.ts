@@ -58,39 +58,40 @@ export type Service = {
   lastChecked: string;
 };
 
-const ur = (u: string, en: string): L => ({ ps: u, ur: u, en });
+/** District name in Pashto, Urdu and English (Pashto spelling differs from Urdu). */
+const d = (ps: string, ur: string, en: string): L => ({ ps, ur, en });
 
 export const DISTRICTS: { id: string; name: L }[] = [
-  { id: 'abbottabad', name: ur('ایبٹ آباد', 'Abbottabad') },
-  { id: 'bajaur', name: ur('باجوڑ', 'Bajaur') },
-  { id: 'bannu', name: ur('بنوں', 'Bannu') },
-  { id: 'battagram', name: ur('بٹگرام', 'Battagram') },
-  { id: 'buner', name: ur('بونیر', 'Buner') },
-  { id: 'charsadda', name: ur('چارسدہ', 'Charsadda') },
-  { id: 'chitral', name: ur('چترال', 'Chitral') },
-  { id: 'di-khan', name: ur('ڈیرہ اسماعیل خان', 'Dera Ismail Khan') },
-  { id: 'dir', name: ur('دیر', 'Dir (Upper and Lower)') },
-  { id: 'hangu', name: ur('ہنگو', 'Hangu') },
-  { id: 'haripur', name: ur('ہری پور', 'Haripur') },
-  { id: 'karak', name: ur('کرک', 'Karak') },
-  { id: 'khyber', name: ur('خیبر', 'Khyber') },
-  { id: 'kohat', name: ur('کوہاٹ', 'Kohat') },
-  { id: 'kurram', name: ur('کرم', 'Kurram') },
-  { id: 'lakki-marwat', name: ur('لکی مروت', 'Lakki Marwat') },
-  { id: 'malakand', name: ur('ملاکنڈ', 'Malakand') },
-  { id: 'mansehra', name: ur('مانسہرہ', 'Mansehra') },
-  { id: 'mardan', name: ur('مردان', 'Mardan') },
-  { id: 'mohmand', name: ur('مہمند', 'Mohmand') },
-  { id: 'north-waziristan', name: ur('شمالی وزیرستان', 'North Waziristan') },
-  { id: 'nowshera', name: ur('نوشہرہ', 'Nowshera') },
-  { id: 'orakzai', name: ur('اورکزئی', 'Orakzai') },
-  { id: 'peshawar', name: ur('پشاور', 'Peshawar') },
-  { id: 'shangla', name: ur('شانگلہ', 'Shangla') },
-  { id: 'south-waziristan', name: ur('جنوبی وزیرستان', 'South Waziristan') },
-  { id: 'swabi', name: ur('صوابی', 'Swabi') },
-  { id: 'swat', name: ur('سوات', 'Swat') },
-  { id: 'tank', name: ur('ٹانک', 'Tank') },
-  { id: 'torghar', name: ur('تورغر', 'Torghar') },
+  { id: 'abbottabad', name: d('ایبټ اباد', 'ایبٹ آباد', 'Abbottabad') },
+  { id: 'bajaur', name: d('باجوړ', 'باجوڑ', 'Bajaur') },
+  { id: 'bannu', name: d('بنو', 'بنوں', 'Bannu') },
+  { id: 'battagram', name: d('بټګرام', 'بٹگرام', 'Battagram') },
+  { id: 'buner', name: d('بونېر', 'بونیر', 'Buner') },
+  { id: 'charsadda', name: d('چارسده', 'چارسدہ', 'Charsadda') },
+  { id: 'chitral', name: d('چترال', 'چترال', 'Chitral') },
+  { id: 'di-khan', name: d('ډېره اسماعیل خان', 'ڈیرہ اسماعیل خان', 'Dera Ismail Khan') },
+  { id: 'dir', name: d('دیر', 'دیر', 'Dir (Upper and Lower)') },
+  { id: 'hangu', name: d('هنګو', 'ہنگو', 'Hangu') },
+  { id: 'haripur', name: d('هري پور', 'ہری پور', 'Haripur') },
+  { id: 'karak', name: d('کرک', 'کرک', 'Karak') },
+  { id: 'khyber', name: d('خیبر', 'خیبر', 'Khyber') },
+  { id: 'kohat', name: d('کوهاټ', 'کوہاٹ', 'Kohat') },
+  { id: 'kurram', name: d('کرم', 'کرم', 'Kurram') },
+  { id: 'lakki-marwat', name: d('لکي مروت', 'لکی مروت', 'Lakki Marwat') },
+  { id: 'malakand', name: d('ملاکنډ', 'ملاکنڈ', 'Malakand') },
+  { id: 'mansehra', name: d('مانسهره', 'مانسہرہ', 'Mansehra') },
+  { id: 'mardan', name: d('مردان', 'مردان', 'Mardan') },
+  { id: 'mohmand', name: d('مومند', 'مہمند', 'Mohmand') },
+  { id: 'north-waziristan', name: d('شمالي وزیرستان', 'شمالی وزیرستان', 'North Waziristan') },
+  { id: 'nowshera', name: d('نوښار', 'نوشہرہ', 'Nowshera') },
+  { id: 'orakzai', name: d('اورکزی', 'اورکزئی', 'Orakzai') },
+  { id: 'peshawar', name: d('پېښور', 'پشاور', 'Peshawar') },
+  { id: 'shangla', name: d('شانګله', 'شانگلہ', 'Shangla') },
+  { id: 'south-waziristan', name: d('جنوبي وزیرستان', 'جنوبی وزیرستان', 'South Waziristan') },
+  { id: 'swabi', name: d('صوابۍ', 'صوابی', 'Swabi') },
+  { id: 'swat', name: d('سوات', 'سوات', 'Swat') },
+  { id: 'tank', name: d('ټانک', 'ٹانک', 'Tank') },
+  { id: 'torghar', name: d('تورغر', 'تورغر', 'Torghar') },
 ];
 
 /** The ten districts the first release focuses on (shown first in the list). */
@@ -100,7 +101,7 @@ export const SERVICES: Service[] = [
   /* ===== Peshawar ===== */
   {
     id: 'lrh-psychiatry', district: 'peshawar', tags: ['government', 'psychiatry-dept', 'psychiatrists', 'emergency'],
-    name: ur('لیڈی ریڈنگ ہسپتال (MTI)، شعبہ نفسیات', 'MTI Lady Reading Hospital, Psychiatry'),
+    name: d('لیډي ریډنګ روغتون (MTI)، رواني څانګه', 'لیڈی ریڈنگ ہسپتال (MTI)، شعبہ نفسیات', 'MTI Lady Reading Hospital, Psychiatry'),
     services: {
       ps: '۳۰ بستره د لویانو وارډ، ۲۴ ساعته رواني بیړنی خدمت، OPD، د نشې درملنې مرکز (۱۲ بستره)، د رواني ټولنیز ملاتړ مرکز',
       ur: '۳۰ بستروں کا بالغ وارڈ، ۲۴ گھنٹے نفسیاتی ایمرجنسی، او پی ڈی، نشہ کے علاج کا مرکز (۱۲ بستر)، نفسیاتی و سماجی معاونت مرکز',
@@ -116,7 +117,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'hmc-psychiatry', district: 'peshawar', tags: ['government', 'psychiatry-dept', 'psychiatrists', 'emergency'],
-    name: ur('حیات آباد میڈیکل کمپلیکس (MTI)، شعبہ نفسیات', 'MTI Hayatabad Medical Complex, Psychiatry'),
+    name: d('حیات اباد میډیکل کمپلیکس (MTI)، رواني څانګه', 'حیات آباد میڈیکل کمپلیکس (MTI)، شعبہ نفسیات', 'MTI Hayatabad Medical Complex, Psychiatry'),
     services: {
       ps: 'OPD او داخل ناروغان (۲۰ بستره)، ۲۴/۷ رواني بیړنی او مشورتي خدمت، درمل، سایکوتراپي، ECT',
       ur: 'او پی ڈی اور داخل مریض (۲۰ بستر)، ۲۴/۷ نفسیاتی ایمرجنسی و مشاورتی سروس، ادویات، سائیکو تھراپی، ای سی ٹی',
@@ -125,21 +126,21 @@ export const SERVICES: Service[] = [
     hours: { ps: 'OPD: د کار په ورځو. بیړنی: ۲۴/۷', ur: 'او پی ڈی: کام کے دنوں میں۔ ایمرجنسی: ۲۴/۷', en: 'Outpatients: working days. Emergency: 24/7' },
     phone: '+92 91 9217140',
     phoneNote: { ps: 'د روغتون عمومي شمېره (۹۲۱۷۱۴۰ تر ۴۷)', ur: 'ہسپتال کا عمومی نمبر (۹۲۱۷۱۴۰ تا ۴۷)', en: 'Hospital main number (lines 9217140 to 47)' },
-    address: ur('فیز ۴، حیات آباد، پشاور', 'Phase 4, Hayatabad, Peshawar'),
+    address: d('فېز ۴، حیات اباد، پېښور', 'فیز ۴، حیات آباد، پشاور', 'Phase 4, Hayatabad, Peshawar'),
     source: 'https://www.hmckp.gov.pk/Department_Detail/23/1/0/1', verification: 'official', lastChecked: '2026-12-15',
   },
   {
     id: 'kth-psychiatry', district: 'peshawar', tags: ['government', 'psychiatry-dept', 'psychiatrists'],
-    name: ur('خیبر ٹیچنگ ہسپتال (MTI)، شعبہ نفسیات', 'MTI Khyber Teaching Hospital, Psychiatry'),
+    name: d('خیبر تدریسي روغتون (MTI)، رواني څانګه', 'خیبر ٹیچنگ ہسپتال (MTI)، شعبہ نفسیات', 'MTI Khyber Teaching Hospital, Psychiatry'),
     services: { ps: 'د رواني روغتیا څانګه، د ماشومانو رواني برخه هم لري', ur: 'شعبہ نفسیات، بچوں کے نفسیاتی سیکشن کے ساتھ', en: 'Psychiatry department, including a child psychiatry section' },
-    address: ur('یونیورسٹی روڈ، پشاور', 'University Road, Peshawar'),
+    address: d('پوهنتون سړک، پېښور', 'یونیورسٹی روڈ، پشاور', 'University Road, Peshawar'),
     source: 'https://tribune.com.pk/story/1196958/mental-health-facility-kth-establish-first-ever-child-psychiatry-department', verification: 'news', lastChecked: '2026-12-15',
   },
 
   /* ===== Mardan ===== */
   {
     id: 'mmc-psychiatry', district: 'mardan', tags: ['government', 'psychiatry-dept', 'psychiatrists', 'psychologists'],
-    name: ur('مردان میڈیکل کمپلیکس (MTI)، شعبہ نفسیات', 'MTI Mardan Medical Complex, Psychiatry'),
+    name: d('مردان میډیکل کمپلیکس (MTI)، رواني څانګه', 'مردان میڈیکل کمپلیکس (MTI)، شعبہ نفسیات', 'MTI Mardan Medical Complex, Psychiatry'),
     services: {
       ps: 'OPD، د نارینه او ښځو بېل وارډونه (۷ او ۸ بستره)، رواني ماهران، سایکوتراپي، EEG، ECT',
       ur: 'او پی ڈی، مرد و خواتین کے الگ وارڈ (۷ اور ۸ بستر)، ماہرینِ نفسیات، سائیکو تھراپی، ای ای جی، ای سی ٹی',
@@ -148,47 +149,47 @@ export const SERVICES: Service[] = [
     hours: { ps: 'OPD: دوشنبه تر جمعې', ur: 'او پی ڈی: پیر تا جمعہ', en: 'Outpatients: Mon–Fri' },
     phone: '+92 937 9230605',
     phoneNote: { ps: 'د رواني څانګې د بیړنۍ مرستې شمېره چې روغتون خپره کړې', ur: 'شعبہ نفسیات کا فوری مدد نمبر جو ہسپتال نے شائع کیا', en: 'Psychiatry urgent-help number published by the hospital' },
-    address: ur('مردان', 'Mardan'),
+    address: d('مردان', 'مردان', 'Mardan'),
     source: 'https://mmckp.gov.pk/specialities/speciality_details/psychiatry', verification: 'official', lastChecked: '2026-12-15',
   },
 
   /* ===== Swat ===== */
   {
     id: 'saidu-psychiatry', district: 'swat', tags: ['government', 'psychiatry-dept', 'psychiatrists'],
-    name: ur('سیدو ٹیچنگ ہسپتال، شعبہ نفسیات', 'Saidu Teaching Hospital, Psychiatry'),
+    name: d('سیدو تدریسي روغتون، رواني څانګه', 'سیدو ٹیچنگ ہسپتال، شعبہ نفسیات', 'Saidu Teaching Hospital, Psychiatry'),
     services: { ps: 'OPD، داخل ناروغان، د نشې درملنې څانګه، د روغتون نورو څانګو ته مشوره', ur: 'او پی ڈی، داخل مریض، نشہ چھڑانے کا یونٹ، ہسپتال کے دوسرے شعبوں کو مشاورت', en: 'Outpatients, inpatients, drug de-addiction unit, liaison with other hospital departments' },
     phone: '+92 946 9240132',
     phoneNote: { ps: 'د سیدو میډیکل کالج دفتر', ur: 'سیدو میڈیکل کالج کا دفتر', en: 'Saidu Medical College office' },
-    address: ur('سیدو میڈیکل کالج، سیدو شریف، سوات', 'Saidu Medical College, Saidu Sharif, Swat'),
+    address: d('سیدو میډیکل کالج، سیدو شریف، سوات', 'سیدو میڈیکل کالج، سیدو شریف، سوات', 'Saidu Medical College, Saidu Sharif, Swat'),
     source: 'https://smcswat.edu.pk/department/psychiatry', verification: 'official', lastChecked: '2026-12-15',
   },
 
   /* ===== Abbottabad ===== */
   {
     id: 'ath-psychiatry', district: 'abbottabad', tags: ['government', 'psychiatry-dept', 'psychiatrists'],
-    name: ur('ایوب ٹیچنگ ہسپتال (MTI)، شعبہ نفسیات', 'MTI Ayub Teaching Hospital, Psychiatry'),
+    name: d('ایوب تدریسي روغتون (MTI)، رواني څانګه', 'ایوب ٹیچنگ ہسپتال (MTI)، شعبہ نفسیات', 'MTI Ayub Teaching Hospital, Psychiatry'),
     services: { ps: 'د رواني روغتیا څانګه، د ماشومانو د ودې تشخیصي کلینیک', ur: 'شعبہ نفسیات، بچوں کی نشوونما کا تشخیصی کلینک', en: 'Psychiatry department, with a neurodevelopmental diagnostic clinic for children' },
-    address: ur('ایبٹ آباد', 'Abbottabad'),
+    address: d('ایبټ اباد', 'ایبٹ آباد', 'Abbottabad'),
     source: 'https://tribune.com.pk/story/2087327/ath-gets-psychiatric-diagnostic-clinic', verification: 'news', lastChecked: '2026-12-15',
   },
 
   /* ===== Bannu ===== */
   {
     id: 'kgnth-psychiatry', district: 'bannu', tags: ['government', 'psychiatry-dept', 'psychiatrists'],
-    name: ur('خلیفہ گل نواز ٹیچنگ ہسپتال (MTI بنوں)، شعبہ نفسیات', 'Khalifa Gul Nawaz Teaching Hospital (MTI Bannu), Psychiatry'),
+    name: d('خلیفه ګل نواز تدریسي روغتون (MTI بنو)، رواني څانګه', 'خلیفہ گل نواز ٹیچنگ ہسپتال (MTI بنوں)، شعبہ نفسیات', 'Khalifa Gul Nawaz Teaching Hospital (MTI Bannu), Psychiatry'),
     services: {
       ps: 'رواني او اروايي درملنه؛ د لویانو جدي رواني ناروغۍ، اندېښنه، خفګان، او د نشې ستونزې',
       ur: 'نفسیاتی علاج؛ بالغوں کی شدید ذہنی بیماریاں، پریشانی، ڈپریشن، اور نشے کے مسائل',
       en: 'Psychiatric and psychological treatment, including serious mental illness, anxiety, depression and drug and alcohol problems',
     },
-    address: ur('بنوں', 'Bannu'),
+    address: d('بنو', 'بنوں', 'Bannu'),
     source: 'https://mtibannu.edu.pk/psychiatry/', verification: 'official', lastChecked: '2026-12-15',
   },
 
   /* ===== Kohat ===== */
   {
     id: 'kohat-kims-psychiatry', district: 'kohat', tags: ['government', 'psychiatry-dept', 'psychiatrists'],
-    name: ur('KMU انسٹی ٹیوٹ آف میڈیکل سائنسز کوہاٹ، شعبہ نفسیات (KDA ٹیچنگ ہسپتال)', 'KMU Institute of Medical Sciences Kohat, Psychiatry (KDA Teaching Hospital)'),
+    name: d('KMU د طبي علومو انسټیټیوټ کوهاټ، رواني څانګه (KDA تدریسي روغتون)', 'KMU انسٹی ٹیوٹ آف میڈیکل سائنسز کوہاٹ، شعبہ نفسیات (KDA ٹیچنگ ہسپتال)', 'KMU Institute of Medical Sciences Kohat, Psychiatry (KDA Teaching Hospital)'),
     services: {
       ps: 'د KMU-IMS کوهاټ رواني څانګه. د دې تدریسي روغتون د KDA ډویژنل روغتون دی چې هره ورځ OPD او بیړنی خدمت لري.',
       ur: 'کے ایم یو آئی ایم ایس کوہاٹ کا شعبہ نفسیات۔ اس کا تدریسی ہسپتال KDA ڈویژنل ہیڈکوارٹر ہسپتال ہے جہاں روزانہ او پی ڈی اور ایمرجنسی ہوتی ہے۔',
@@ -205,7 +206,7 @@ export const SERVICES: Service[] = [
   /* ===== Swabi ===== */
   {
     id: 'bkmc-psychology', district: 'swabi', tags: ['government', 'psychologists', 'psychiatry-dept'],
-    name: ur('باچا خان میڈیکل کمپلیکس (MTI صوابی)، شعبہ نفسیات', 'MTI Bacha Khan Medical Complex Swabi, Psychology'),
+    name: d('باچا خان میډیکل کمپلیکس (MTI صوابۍ)، د ارواپوهنې څانګه', 'باچا خان میڈیکل کمپلیکس (MTI صوابی)، شعبہ نفسیات', 'MTI Bacha Khan Medical Complex Swabi, Psychology'),
     services: {
       ps: 'اروايي ارزونه، سایکوتراپي (CBT په ګډون)، ډله ییزه او کورنۍ درملنه. روغتون رواني څانګه هم لري.',
       ur: 'نفسیاتی جائزہ، سائیکو تھراپی (بشمول CBT)، گروپ اور فیملی تھراپی۔ ہسپتال میں شعبہ نفسیات (سائیکاٹری) بھی ہے۔',
@@ -213,7 +214,7 @@ export const SERVICES: Service[] = [
     },
     phone: '+92 938 280214',
     phoneNote: { ps: 'د روغتون شمېره', ur: 'ہسپتال کا نمبر', en: 'Hospital number' },
-    address: ur('شاہ منصور، صوابی', 'Shahmansoor, Swabi'),
+    address: d('شاه منصور، صوابۍ', 'شاہ منصور، صوابی', 'Shahmansoor, Swabi'),
     source: 'https://bkmcs.edu.pk/psychology/', verification: 'official', lastChecked: '2026-12-15',
   },
 ];

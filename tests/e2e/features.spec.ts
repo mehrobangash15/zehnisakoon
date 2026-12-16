@@ -1,5 +1,6 @@
 import { test, expect, ready } from './fixtures';
 import type { Page } from '@playwright/test';
+import pkg from '../../package.json';
 
 const store = (page: Page, key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), key);
 
@@ -366,7 +367,7 @@ test('the same app version appears on every kind of page', async ({ page }) => {
     const txt = await page.getByTestId('app-version').textContent();
     seen.add(txt!.match(/v\d+\.\d+/)![0]);
   }
-  expect([...seen]).toEqual(['v3.1']);
+  expect([...seen]).toEqual([`v${pkg.version.split('.').slice(0, 2).join('.')}`]);
 });
 
 test('journal: changing the PIN never writes the entries in plain text', async ({ page }) => {

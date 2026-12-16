@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
+import pkg from '../../package.json';
 import { HELPLINES } from '../../src/data/helplines';
 import { SERVICES, DISTRICTS, PRIORITY_DISTRICTS } from '../../src/data/directory';
 import { ARTICLES } from '../../src/data/articles';
@@ -80,4 +81,32 @@ test('one version number: no page hard-codes a version string', () => {
     // Look only at code, not comments
     .filter((f) => /ZehniSakoon v\d|سکون v\d|['"`]v[23]\.\d/.test(fs.readFileSync(f, 'utf8').replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, '')));
   expect(offenders).toEqual([]);
+});
+
+test('every built page shows the version from package.json, and only that one', () => {
+  const label = `v${pkg.version.split('.').slice(0, 2).join('.')}`;
+  const out = 'out';
+  const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
+  const pages = walk(out).filter((f) => f.endsWith('.html') && !/\/(404|_not-found)/.test(f));
+  expect(pages.length).toBeGreaterThan(70);
+  const wrong: string[] = [];
+  for (const f of pages) {
+    const html = fs.readFileSync(f, 'utf8');
+    const found = new Set([...html.matchAll(/(?:ZehniSakoon|سکون|سکون) (v\d+\.\d+)/g)].map((m) => m[1]));
+    if (found.size !== 1 || !found.has(label)) wrong.push(`${f}: ${[...found].join(', ') || 'no version'}`);
+  }
+  expect(wrong).toEqual([]);
+});
+
+test('PWA manifest: every icon exists, and the maskable icon has its own padded file', () => {
+  const m = JSON.parse(fs.readFileSync('public/manifest.json', 'utf8'));
+  for (const i of [...m.icons, ...m.shortcuts.flatMap((s: { icons: { src: string }[] }) => s.icons)]) {
+    expect(fs.existsSync(`public${i.src}`), i.src).toBe(true);
+  }
+  const maskable = m.icons.filter((i: { purpose: string }) => i.purpose.includes('maskable'));
+  expect(maskable.length).toBe(1);
+  expect(m.icons.some((i: { purpose: string; src: string }) => i.purpose === 'any' && i.src === maskable[0].src)).toBe(false);
+  expect(m.start_url).toBe('/');
+  expect(m.display).toBe('standalone');
 });
