@@ -39,18 +39,19 @@ export default function ProfessionalPage() {
 
       <ProfessionalList />
       {PROFESSIONALS.length === 0 && (
-      <div className="rounded-3xl bg-sunset-50 border border-sunset-200 p-5 mb-6">
-        <h2 className="text-lg font-bold text-ocean-700 mb-1">
-          {tr({ ps: 'دا خدمت لا جوړېږي', ur: 'یہ سروس ابھی تیار ہو رہی ہے', en: 'This service is still being developed' })}
+      <section className="rounded-3xl bg-[#edf3eb] border border-[#cfe0cb] p-5 mb-6" data-testid="coming-soon">
+        <p className="inline-block rounded-full bg-ocean-700 text-white text-sm font-bold px-3 py-1 mb-2">{tr({ ps: 'ژر راځي', ur: 'جلد آ رہا ہے', en: 'Coming soon' })}</p>
+        <h2 className="text-xl font-bold text-ocean-700 mb-1">
+          {tr({ ps: 'له تصدیق شویو ماهرانو سره خبرې', ur: 'تصدیق شدہ ماہرین سے بات', en: 'Talk with verified professionals' })}
         </h2>
         <p className="text-gray-700 leading-relaxed">
           {tr({
-            ps: 'تر اوسه هیڅ ماهر نه دی لیست شوی او ملاقاتونه نه شي بوک کېدای. موږ به یوازې هغه ماهران اضافه کړو چې اسناد یې تصدیق شوي وي. فیسونه به یوازې هغه وخت وښودل شي چې تایید شي.',
-            ur: 'ابھی کوئی ماہر درج نہیں ہے اور ملاقات بُک نہیں ہو سکتی۔ ہم صرف ان ماہرین کو شامل کریں گے جن کی اسناد کی تصدیق ہو چکی ہو۔ فیس صرف تصدیق کے بعد دکھائی جائے گی۔',
-            en: 'No professionals are listed yet and appointments cannot be booked. We will only add professionals whose credentials have been verified. Fees will only be shown once they are confirmed.',
+            ps: 'موږ له تصدیق شویو رواني پوهانو او رواني ډاکټرانو سره د خبرو خدمت جوړوو. تر اوسه هېڅ ماهر نه دی لیست شوی او ملاقاتونه نه شي بوک کېدای.',
+            ur: 'ہم تصدیق شدہ سائیکالوجسٹ اور سائیکاٹرسٹ سے بات کرنے کی سروس بنا رہے ہیں۔ ابھی کوئی ماہر درج نہیں اور ملاقات بُک نہیں ہو سکتی۔',
+            en: 'We are building a service to talk with verified psychologists and psychiatrists. No professionals are listed yet and appointments cannot be booked.',
           })}
         </p>
-      </div>
+      </section>
       )}
 
       <h2 className="text-lg font-bold text-ocean-700 mb-3">

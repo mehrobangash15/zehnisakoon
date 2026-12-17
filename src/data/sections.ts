@@ -71,7 +71,7 @@ export const HUBS: Record<string, TileItem[]> = {
     {
       href: '/professional', icon: 'user',
       title: { ps: 'مسلکي مرسته', ur: 'پیشہ ورانہ مدد', en: 'Professional help' },
-      desc: { ps: 'له ماهر سره اړیکه (جوړېږي)', ur: 'ماہر سے رابطہ (زیرِ تیاری)', en: 'Connecting with experts (in development)' },
+      desc: { ps: 'له ماهر سره اړیکه: ژر راځي', ur: 'ماہر سے رابطہ: جلد آ رہا ہے', en: 'Connecting with experts: coming soon' },
     },
     {
       href: '/assistant', icon: 'sparkle', tone: 'soon',

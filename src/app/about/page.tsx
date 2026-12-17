@@ -62,6 +62,42 @@ const STATE_LABEL: Record<Row['state'], { l: L; cls: string }> = {
   plan: { l: { ps: 'راتلونکی پلان', ur: 'آئندہ منصوبہ', en: 'Future plan' }, cls: 'bg-lavender-100 text-ocean-700 border-[#d9e2dc]' },
 };
 
+// Founder's note, approved by Faiza Mahreen Bangash on 17 Dec 2026 (English is
+// her approved text). Urdu and Pashto are DRAFT translations by Claude and need
+// a native speaker's review.
+const FOUNDER_NOTE: L[] = [
+  {
+    ps: 'زه فائزه مهرین بنګښ یم، له خیبر پښتونخوا څخه. ما ذهني سکون ځکه جوړ کړ چې زما د ولایت خلک د درد داسې بار وړي چې په اړه یې ډېر کم خبرې کېږي.',
+    ur: 'میں فائزہ مہرین بنگش ہوں، خیبر پختونخوا سے۔ میں نے ذہنی سکون اس لیے بنایا کیونکہ میرے صوبے کے لوگ دکھ کا ایسا بوجھ اٹھائے ہوئے ہیں جس کے بارے میں بہت کم بات ہوتی ہے۔',
+    en: 'I’m Faiza Mahreen Bangash, from Khyber Pakhtunkhwa. I built ZehniSakoon because the people of my province are carrying a weight of pain that is rarely spoken about.',
+  },
+  {
+    ps: 'د کلونو راهیسې د خیبر پښتونخوا کورنۍ له ترهګرۍ، چاودنو، هدفي وژنو، تاوتریخوالي او شکنجې سره ژوند کوي. ډېرو خپل عزیزان له لاسه ورکړي دي. ډېر له خپلو کورونو د وتلو ته اړ شوي او د بې ځایه کېدو درد یې ګاللی، او ځینو په سېلابونو کې خپل ټول شیان له لاسه ورکړي. سربېره پر دې، ځوانان له بې روزګارۍ او لوړو بیو سره مخ دي، پلرونه او وروڼه له کوره لرې کار کوي، ښځې دروند بار وړي او د خبرو لپاره لږ ځای لري، او زده کوونکي تل تر فشار لاندې دي.',
+    ur: 'برسوں سے خیبر پختونخوا کے خاندان دہشت گردی، بم دھماکوں، ٹارگٹ کلنگ، تشدد اور ظلم کے ساتھ جی رہے ہیں۔ بہت سوں نے اپنے پیاروں کو کھویا۔ بہت سے گھر چھوڑنے پر مجبور ہوئے اور نقل مکانی کا دکھ سہا، اور کچھ نے سیلاب میں سب کچھ کھو دیا۔ اس کے ساتھ نوجوان بے روزگاری اور بڑھتی مہنگائی کا سامنا کر رہے ہیں، باپ اور بھائی گھر سے دور کام کرتے ہیں، خواتین بھاری بوجھ اٹھاتی ہیں اور انہیں بات کرنے کی کم ہی جگہ ملتی ہے، اور طلبہ مسلسل دباؤ میں رہتے ہیں۔',
+    en: 'For years, families in KP have lived with terrorism, bomb blasts, target killings, violence and torture. Many have lost loved ones. Many have been forced from their homes and lived through displacement, and others lost everything in floods. On top of this, young people face unemployment and rising prices, fathers and brothers work far from home, women carry heavy burdens with little space to speak, and students live under constant pressure.',
+  },
+  {
+    ps: 'دا ټول په ذهن ژورې نښې پرېږدي: وېره، غم، غوسه، بې خوبه شپې او دوامداره اندېښنه. خو بیا هم مرستې ته رسېدل ګران دي. په ډېرو ولسوالیو کې رواني پوهان ډېر لږ دي، سفر اوږد او ګران دی، او د «خلک به څه وايي» وېره زموږ ډېر چوپ ساتي. ډېرې روغتیايي ایپونه حتی په پښتو یا اردو کې هم نشته.',
+    ur: 'یہ سب ذہن پر گہرے نشان چھوڑتا ہے: خوف، غم، غصہ، بے خواب راتیں اور مسلسل فکر۔ پھر بھی مدد تک پہنچنا مشکل ہے۔ کئی اضلاع میں ماہرینِ نفسیات بہت کم ہیں، سفر لمبا اور مہنگا ہے، اور «لوگ کیا کہیں گے» کا ڈر ہم میں سے بہت سوں کو خاموش رکھتا ہے۔ ذہنی صحت کی زیادہ تر ایپس پشتو یا اردو میں بھی نہیں ہیں۔',
+    en: 'All of this leaves deep marks on the mind: fear, grief, anger, sleepless nights and constant worry. Yet help is hard to reach. Many districts have very few psychologists, travel is long and costly, and the fear of “what will people say” keeps many of us silent. Most wellbeing apps are not even in Pashto or Urdu.',
+  },
+  {
+    ps: 'زما باور دی چې موږ ټولو ته، په ځانګړې توګه ځوانانو ته، داسې یو څوک پکار دی چې دا خبرې ورسره شریکې کړو. له همدې امله ما ذهني سکون جوړ کړ. دا په پښتو، اردو او انګرېزي کې یو وړیا او شخصي ځای دی. دلته تاسو کولی شئ ذهن آرام کړئ، خپل احساسات وپېژنئ، له غم څخه تېر شئ، او نږدې رښتینې مرسته ومومئ، حتی بې انټرنېټه او پرته له دې چې بل څوک خبر شي.',
+    ur: 'میرا یقین ہے کہ ہم سب کو، خاص طور پر نوجوانوں کو، کوئی ایسا چاہیے جس سے یہ سب کہہ سکیں۔ اسی لیے میں نے ذہنی سکون بنایا۔ یہ پشتو، اردو اور انگریزی میں ایک مفت اور نجی جگہ ہے۔ یہاں آپ ذہن کو پرسکون کر سکتے ہیں، اپنے احساسات کو سمجھ سکتے ہیں، غم سے گزر سکتے ہیں، اور قریب ہی حقیقی مدد تلاش کر سکتے ہیں، انٹرنیٹ کے بغیر بھی اور کسی کو بتائے بغیر بھی۔',
+    en: 'I believe every one of us, especially the young, needs someone to share this with. That is why I created ZehniSakoon (ذہنی سکون, “peace of mind”). It is a free and private space in Pashto, Urdu and English. You can calm your mind, understand what you’re feeling, work through grief, and find real help nearby, even without internet and without anyone else knowing.',
+  },
+  {
+    ps: 'ذهني سکون د ډاکټر یا مشاور ځای نه نیسي. دا لومړی ګام دی، د مرستې لاس. هیله لرم چې د ماهرانو او ملګرو سره یې پراخ کړم، ترڅو زموږ د خلکو له نورو ستونزو سره هم مرسته وکړي.',
+    ur: 'ذہنی سکون ڈاکٹر یا کاؤنسلر کی جگہ نہیں لیتا۔ یہ پہلا قدم ہے، ایک سہارا۔ ماہرین اور شراکت داروں کے ساتھ مل کر میں امید رکھتی ہوں کہ اسے بڑھا کر اپنے لوگوں کے اور بھی مسائل میں مدد کر سکوں۔',
+    en: 'ZehniSakoon does not replace a doctor or counsellor. It is a first step, a helping hand. With professionals and partners, I hope to grow it to help with more of the problems our people face.',
+  },
+  {
+    ps: 'که یوازې یو کس هم لږ سپک احساس کړي، نو ارزي.',
+    ur: 'اگر یہ ایک شخص کو بھی تھوڑا ہلکا محسوس کرا دے، تو یہ اس کے قابل ہے۔',
+    en: 'If it helps even one person feel a little lighter, it is worth it.',
+  },
+];
+
 function Card({ title, icon, children, id }: { title: L; icon: string; children: React.ReactNode; id?: string }) {
   const { tr } = useLanguage();
   return (
@@ -89,6 +125,13 @@ export default function AboutPage() {
       />
 
       <div className="space-y-4 sm:space-y-5">
+        <Card id="about-founder" icon="heart" title={{ ps: 'ما ذهني سکون ولې جوړ کړ', ur: 'میں نے ذہنی سکون کیوں بنایا', en: 'Why I built ZehniSakoon' }}>
+          <div className="space-y-3">
+            {FOUNDER_NOTE.map((p, i) => <p key={i} className={i === FOUNDER_NOTE.length - 1 ? 'font-semibold text-ocean-700' : ''}>{tr(p)}</p>)}
+          </div>
+          <p className="mt-4 text-ocean-700 font-bold" data-testid="founder-sign">{tr({ ps: '— فائزه مهرین بنګښ، بنسټ اېښودونکې', ur: '— فائزہ مہرین بنگش، بانی', en: '— Faiza Mahreen Bangash, Founder' })}</p>
+        </Card>
+
         <Card id="about-problem" icon="alert" title={{ ps: 'ستونزه', ur: 'مسئلہ', en: 'The problem' }}>
           <p>{tr({
             ps: 'ډېر خلک فشار، غم او اندېښنه له کورنۍ یا ډاکټر سره نه شریکوي، ځکه چې شرم، لګښت، واټن یا د ژبې ستونزه شته. ماهرین لږ دي او ډېری یې په لویو ښارونو کې دي.',
