@@ -1,5 +1,5 @@
 /* ZehniSakoon service worker: makes the app work offline.
- * - On install: caches every page and asset listed in /precache.json (made at build time).
+ * - On install: caches every page and asset in PRECACHE (written in at build time).
  * - Pages: network first, falls back to the cached copy when offline.
  * - Static assets (JS, CSS, fonts, images): cache first.
  * - When a new version activates, open pages are told so they can offer a reload.
@@ -7,19 +7,54 @@
  */
 const VERSION = '__BUILD_ID__';
 const CACHE = `zs-app-${VERSION}`;
+// Every page and file to keep for offline use; filled in at build time by scripts/gen-precache.mjs
+const PRECACHE = '__PRECACHE_LIST__';
+
+// Keep a copy of a URL; for pages and stylesheets, also return the Next.js
+// files they use. The host can name those files differently from the local
+// build (Vercel serves them under /_next/static/immutable/), so they are read
+// from the deployed pages themselves instead of from the build list.
+async function keep(cache, url) {
+  try {
+    const res = await fetch(new Request(url, { cache: 'reload' }));
+    if (!res.ok) return [];
+    await cache.put(url, res.clone());
+    const type = res.headers.get('content-type') || '';
+    if (!type.includes('text/html') && !type.includes('text/css')) return [];
+    const text = await res.text();
+    const found = (text.match(/\/_next\/static\/[^"'\s)\\]+/g) || []).map((u) => u.replace(/[,;]+$/, ''));
+    if (type.includes('text/css')) {
+      // Fonts are linked relative to the stylesheet, e.g. url(../media/x.woff2)
+      for (const m of text.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+        if (!m[1].startsWith('data:')) found.push(new URL(m[1], self.location.origin + url).pathname);
+      }
+    }
+    return found;
+  } catch (e) {
+    return []; // offline or not found: runtime caching still works
+  }
+}
+
+async function addAll(cache, urls, seen) {
+  // Small batches so one failure does not stop the rest
+  let next = [];
+  for (let i = 0; i < urls.length; i += 20) {
+    const batch = urls.slice(i, i + 20).filter((u) => !seen.has(u));
+    batch.forEach((u) => seen.add(u));
+    (await Promise.all(batch.map((u) => keep(cache, u)))).forEach((l) => { next = next.concat(l); });
+  }
+  return [...new Set(next)].filter((u) => !seen.has(u));
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const res = await fetch('/precache.json', { cache: 'no-store' });
-      const urls = await res.json();
-      // Add in small batches so one failure does not stop the rest
-      for (let i = 0; i < urls.length; i += 20) {
-        // cache: 'reload' skips the browser's HTTP cache, so a new version never
-        // stores an older copy of a page
-        await Promise.all(urls.slice(i, i + 20).map((u) => cache.add(new Request(u, { cache: 'reload' })).catch(() => {})));
-      }
+      const list = Array.isArray(PRECACHE) ? PRECACHE : await (await fetch('/precache.json', { cache: 'no-store' })).json();
+      const seen = new Set();
+      // 1. pages and public files; 2. the scripts and styles they use; 3. fonts in the styles
+      let todo = list.filter((u) => !u.startsWith('/_next/'));
+      for (let round = 0; round < 3 && todo.length; round++) todo = await addAll(cache, todo, seen);
     } catch (e) { /* offline during install: runtime caching still works */ }
     await self.skipWaiting();
   })());

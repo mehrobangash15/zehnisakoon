@@ -11,6 +11,13 @@ test('version.json, page metadata and footer all carry the package.json version'
   expect((await res.json()).version).toBe(pkg.version);
   const precache = JSON.parse(fs.readFileSync('out/precache.json', 'utf8')) as string[];
   expect(precache).not.toContain('/version.json');
+  // version.json must live in public/ (Vercel does not deploy files added to out/ after the build)
+  expect(JSON.parse(fs.readFileSync('public/version.json', 'utf8')).version).toBe(pkg.version);
+  // The offline list is written into sw.js itself, for the same reason
+  const sw = fs.readFileSync('out/sw.js', 'utf8');
+  expect(sw).not.toContain('__PRECACHE_LIST__');
+  expect(sw).not.toContain('__BUILD_ID__');
+  expect(sw).toContain('"/crisis"');
   await page.goto('/about');
   await ready(page);
   await expect(page.locator('meta[name="application-version"]')).toHaveAttribute('content', pkg.version);
