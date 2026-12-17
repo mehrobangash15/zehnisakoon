@@ -55,7 +55,7 @@ test('presenter guide: ten steps with working links, honest note, delete button'
 test('About page separates what works today from reviews and plans', async ({ page }) => {
   await page.goto('/about');
   await ready(page);
-  for (const id of ['about-problem', 'about-mission', 'about-who', 'about-capabilities', 'about-privacy', 'about-languages', 'about-impact', 'about-status', 'about-builder']) {
+  for (const id of ['about-founder', 'about-problem', 'about-mission', 'about-who', 'about-capabilities', 'about-privacy', 'about-languages', 'about-impact', 'about-status', 'about-builder']) {
     await expect(page.getByTestId(id)).toBeVisible();
   }
   await expect(page.getByTestId('status-rows').locator('li')).toHaveCount(8);
@@ -84,4 +84,14 @@ test('professional support says "coming soon", never "in development", and has n
   await expect(page.locator('main')).not.toContainText(/In development|still being developed|زیرِ تیاری|Register your interest/);
   await page.goto('/');
   await expect(page.locator('main')).not.toContainText(/In development|زیرِ تیاری/);
+});
+
+test('About page opens with the founder’s own note', async ({ page }) => {
+  await page.goto('/about');
+  const card = page.getByTestId('about-founder');
+  await expect(card).toBeVisible();
+  await expect(card.locator('p')).toHaveCount(7);
+  await expect(page.getByTestId('founder-sign')).toBeVisible();
+  // It is the first card on the page
+  await expect(page.locator('main section[data-testid]').first()).toHaveAttribute('data-testid', 'about-founder');
 });
