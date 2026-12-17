@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, ready } from './fixtures';
 
-const PAGES = ['/', '/crisis', '/mood', '/screening', '/games', '/games/breathing', '/games/memory', '/journal', '/learn', '/learn/healthy-sleep', '/women', '/youth', '/directory', '/privacy', '/peaceful', '/daily', '/grief/letters'];
+const PAGES = ['/', '/crisis', '/mood', '/screening', '/games', '/games/breathing', '/games/memory', '/journal', '/learn', '/learn/healthy-sleep', '/women', '/youth', '/directory', '/privacy', '/peaceful', '/peaceful/let-go', '/daily', '/grief/letters'];
 
 for (const p of PAGES) {
   test(`accessibility ${p}`, async ({ page }) => {

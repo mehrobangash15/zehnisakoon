@@ -5,6 +5,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 import Choice from '@/components/games/Choice';
 import GameNote from '@/components/games/GameNote';
+import WinPopup from '@/components/games/WinPopup';
 import { logActivity } from '@/lib/activity';
 import Icon from '@/components/Icon';
 
@@ -29,6 +30,7 @@ export default function BreathingBubbles() {
   const [phase, setPhase] = useState<'in' | 'out'>('in');
   const [left, setLeft] = useState(0); // seconds left in session
   const [phaseLeft, setPhaseLeft] = useState(0);
+  const [popup, setPopup] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const audio = useRef<{ ctx: AudioContext; gain: GainNode; osc: OscillatorNode } | null>(null);
 
@@ -110,6 +112,7 @@ export default function BreathingBubbles() {
     if (status === 'running' && left <= 0) {
       clear(); silence();
       setStatus('done');
+      setPopup(true);
       logActivity('breathing');
     }
   }, [left, status, silence]);
@@ -156,7 +159,7 @@ export default function BreathingBubbles() {
         </div>
       )}
 
-      {(status === 'running' || status === 'paused') && (
+      {(status === 'running' || status === 'paused' || status === 'done') && (
         <div className="band-forest relative overflow-hidden rounded-[2rem] px-5 py-8 sm:py-10 flex flex-col items-center text-center">
           <span className="grain" aria-hidden="true" />
           <div className="relative flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-4 py-1.5 text-[#dde9e1]">
@@ -178,13 +181,19 @@ export default function BreathingBubbles() {
             </div>
           </div>
           <p className="relative text-2xl sm:text-3xl font-bold text-white mt-2" aria-live="polite">
-            {status === 'paused' ? tr({ ps: 'درول شوی', ur: 'رکا ہوا', en: 'Paused' })
+            {status === 'done' ? tr({ ps: 'بشپړ شو', ur: 'مکمل', en: 'Complete' })
+              : status === 'paused' ? tr({ ps: 'درول شوی', ur: 'رکا ہوا', en: 'Paused' })
               : phase === 'in' ? tr({ ps: 'ورو ساه واخلئ', ur: 'آہستہ سانس لیں', en: 'Breathe in' })
               : tr({ ps: 'ورو ساه پرېږدئ', ur: 'آہستہ سانس چھوڑیں', en: 'Breathe out' })}
           </p>
           <p className="relative text-sm text-[#c3dad3] mt-1">
             {tr({ ps: `${inhale} ثانیې ساه اخیستل، ${exhale} ثانیې پرېښودل`, ur: `${inhale} سیکنڈ سانس لیں، ${exhale} سیکنڈ چھوڑیں`, en: `In for ${inhale} seconds, out for ${exhale}` })}
           </p>
+          {status === 'done' ? (
+            <div className="relative flex flex-wrap justify-center gap-3 mt-6">
+              <button onClick={() => setStatus('setup')} className="btn btn-light">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Again' })}</button>
+            </div>
+          ) : (<>
           <div className="relative flex flex-wrap justify-center gap-3 mt-6">
             {status === 'running'
               ? <button data-testid="breath-pause" onClick={pause} className="btn btn-light"><Icon name="pause" className="w-4 h-4" />{tr({ ps: 'ودروئ', ur: 'وقفہ', en: 'Pause' })}</button>
@@ -198,16 +207,19 @@ export default function BreathingBubbles() {
           <p className="relative text-sm text-[#dde9e1] mt-4 max-w-xs">
             {tr({ ps: 'که سر مو ګرځي یا ناارامه یاست، ودرېږئ او عادي ساه واخلئ.', ur: 'اگر چکر آئے یا بے آرامی ہو تو رک جائیں اور عام سانس لیں۔', en: 'If you feel dizzy or uncomfortable, stop and breathe normally.' })}
           </p>
+          </>)}
         </div>
       )}
 
-      {status === 'done' && (
-        <div className="glass-card rounded-3xl p-6 text-center" role="status">
-          <p className="text-2xl font-bold text-ocean-700 mb-2">{tr({ ps: 'ښه کار مو وکړ', ur: 'بہت خوب', en: 'Well done' })}</p>
-          <p className="text-gray-600 mb-4">{tr({ ps: 'تاسو د ځان لپاره څو دقیقې وایستلې. ستاسو باغ ته یو څاڅکی اوبه ورزیاتې شوې.', ur: 'آپ نے اپنے لیے چند منٹ نکالے۔ آپ کے باغ کے لیے پانی کا ایک قطرہ مل گیا۔', en: 'You took a few minutes for yourself. Your garden earned a water drop.' })}</p>
-          <button onClick={() => setStatus('setup')} className="btn btn-primary">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Again' })}</button>
-        </div>
-      )}
+      <WinPopup
+        open={status === 'done' && popup}
+        testId="breath-done"
+        onClose={() => setPopup(false)}
+        title={tr({ ps: 'ښه کار مو وکړ', ur: 'بہت خوب', en: 'Well done' })}
+        message={tr({ ps: 'تاسو د ځان لپاره څو دقیقې وایستلې. ستاسو باغ ته یو څاڅکی اوبه ورزیاتې شوې.', ur: 'آپ نے اپنے لیے چند منٹ نکالے۔ آپ کے باغ کے لیے پانی کا ایک قطرہ مل گیا۔', en: 'You took a few minutes for yourself. Your garden earned a water drop.' })}
+      >
+        <button onClick={() => { setPopup(false); setStatus('setup'); }} className="btn btn-primary">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Again' })}</button>
+      </WinPopup>
 
       <GameNote />
     </div>

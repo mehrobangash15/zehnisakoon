@@ -26,7 +26,7 @@ test('works offline after the first visit', async ({ page, context, problems }, 
   await page.reload();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30_000 });
   await context.setOffline(true);
-  for (const r of ['/', '/games/breathing', '/journal', '/mood', '/crisis', '/learn/healthy-sleep', '/games/memory', '/peaceful']) {
+  for (const r of ['/', '/games/breathing', '/journal', '/mood', '/crisis', '/learn/healthy-sleep', '/games/memory', '/peaceful', '/peaceful/let-go']) {
     await page.goto(r);
     await expect(page.locator('h1').first(), r).toBeVisible();
   }

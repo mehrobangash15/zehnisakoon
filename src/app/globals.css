@@ -347,6 +347,19 @@ html[lang="ur"] .eyebrow, html[lang="ps"] .eyebrow { letter-spacing: 0; text-tra
 
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 .pop-in { animation: pop .45s var(--zs-ease) both; }
+@keyframes win-fade { from { opacity: 0; } to { opacity: 1; } }
+.win-backdrop { animation: win-fade .25s ease both; }
+
+/* Let a worry drift away (peaceful/let-go) */
+.letgo-sky { background: #1f3d33; }
+.letgo-orb {
+  background: radial-gradient(circle, #fffaf0 0%, #f6efd2 58%, rgba(246,239,210,0) 72%);
+  box-shadow: 0 0 60px 18px rgba(246,239,210,.22);
+  transition: transform .3s linear, opacity .3s linear;
+  will-change: transform, opacity;
+}
+@keyframes letgo-twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
+.letgo-dot { opacity: .4; animation: letgo-twinkle 5s ease-in-out infinite; }
 
 @keyframes skeleton { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .skeleton { border-radius: 1rem; background: linear-gradient(90deg, #eef0e9 25%, #f7f7f2 50%, #eef0e9 75%); background-size: 200% 100%; animation: skeleton 1.4s ease-in-out infinite; }
@@ -486,6 +499,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
   .stagger-children > *, .reveal, .page-enter { opacity: 1 !important; transform: none !important; }
   .zs-sky, .zs-sky *, .hero-art *, .brand-breathe, .shine::after, .breath-ring, .mini-breathe { animation: none !important; }
   .breath-ring { display: none; }
+  .letgo-dot { animation: none !important; }
   .shine::after { display: none; }
   .hl::after { transform: none !important; }
   html.zs-lang-pending body::after { animation-duration: 3s !important; animation-iteration-count: infinite !important; }
