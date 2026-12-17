@@ -1,117 +1,78 @@
-// Nature sounds generated live in the browser with the Web Audio API.
-// No audio files: nothing to license, nothing to download, works offline.
+// Nature sounds: short real recordings (public domain / CC0, credits in
+// docs/SOUND-CREDITS.md) made into smooth loops. They are cached by the
+// service worker, so they also work offline. Played through the Web Audio API
+// so the loop is gapless and starts/stops with a gentle fade.
 
 export type SoundKind = 'rain' | 'river' | 'wind' | 'birds';
 
-function noiseBuffer(ctx: AudioContext, color: 'white' | 'pink' | 'brown') {
-  const len = ctx.sampleRate * 3;
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-  const d = buf.getChannelData(0);
-  let b0 = 0, b1 = 0, b2 = 0, last = 0;
-  for (let i = 0; i < len; i++) {
-    const w = Math.random() * 2 - 1;
-    if (color === 'white') d[i] = w * 0.5;
-    else if (color === 'pink') {
-      b0 = 0.99765 * b0 + w * 0.099046; b1 = 0.963 * b1 + w * 0.2965164; b2 = 0.57 * b2 + w * 1.0526913;
-      d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.11;
-    } else {
-      last = (last + 0.02 * w) / 1.02;
-      d[i] = last * 3.5;
-    }
-  }
-  return buf;
-}
+export const SOUND_FILES: Record<SoundKind, string> = {
+  rain: '/sounds/rain.mp3',
+  river: '/sounds/river.mp3',
+  wind: '/sounds/wind.mp3',
+  birds: '/sounds/birds.mp3',
+};
+
+const FADE = 1.5; // seconds
 
 export class NatureSound {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
-  private nodes: AudioNode[] = [];
-  private timers: ReturnType<typeof setTimeout>[] = [];
+  private src: AudioBufferSourceNode | null = null;
+  private buffers = new Map<SoundKind, AudioBuffer>();
+  private volume = 0.6;
+  private token = 0;
 
-  start(kind: SoundKind, volume = 0.6) {
+  private async load(kind: SoundKind) {
+    const ctx = this.ctx!;
+    const cached = this.buffers.get(kind);
+    if (cached) return cached;
+    const res = await fetch(SOUND_FILES[kind]);
+    if (!res.ok) throw new Error('sound not available');
+    const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+    this.buffers.set(kind, buf);
+    return buf;
+  }
+
+  /** Starts a sound (stopping any other). Resolves false if it could not load. */
+  async start(kind: SoundKind, volume = this.volume): Promise<boolean> {
     this.stop();
+    this.volume = volume;
+    const my = ++this.token;
     const ctx = (this.ctx ||= new AudioContext());
-    ctx.resume();
+    ctx.resume().catch(() => {});
+    let buf: AudioBuffer;
+    try { buf = await this.load(kind); } catch { return false; }
+    if (my !== this.token) return true; // stopped or switched while loading
     const master = ctx.createGain();
     master.gain.setValueAtTime(0, ctx.currentTime);
-    master.gain.linearRampToValueAtTime(volume, ctx.currentTime + 1.5);
+    master.gain.linearRampToValueAtTime(this.volume, ctx.currentTime + FADE);
     master.connect(ctx.destination);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.connect(master);
+    src.start();
     this.master = master;
-
-    const loop = (color: 'white' | 'pink' | 'brown') => {
-      const src = ctx.createBufferSource();
-      src.buffer = noiseBuffer(ctx, color);
-      src.loop = true;
-      src.start();
-      this.nodes.push(src);
-      return src;
-    };
-    const lfo = (rate: number, depth: number, target: AudioParam) => {
-      const o = ctx.createOscillator(); const g = ctx.createGain();
-      o.frequency.value = rate; g.gain.value = depth;
-      o.connect(g).connect(target); o.start();
-      this.nodes.push(o, g);
-    };
-
-    if (kind === 'rain') {
-      const src = loop('pink');
-      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7000;
-      src.connect(hp).connect(lp).connect(master);
-      this.nodes.push(hp, lp);
-    } else if (kind === 'river') {
-      const src = loop('brown');
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
-      const g = ctx.createGain(); g.gain.value = 0.8;
-      src.connect(lp).connect(g).connect(master);
-      lfo(0.13, 0.15, g.gain);
-      lfo(0.07, 200, lp.frequency);
-      this.nodes.push(lp, g);
-    } else if (kind === 'wind') {
-      const src = loop('white');
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = 0.8;
-      const g = ctx.createGain(); g.gain.value = 0.5;
-      src.connect(bp).connect(g).connect(master);
-      lfo(0.09, 300, bp.frequency);
-      lfo(0.05, 0.3, g.gain);
-      this.nodes.push(bp, g);
-    } else if (kind === 'birds') {
-      // a soft breeze underneath, plus occasional chirps
-      const src = loop('brown');
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 400;
-      const g = ctx.createGain(); g.gain.value = 0.25;
-      src.connect(lp).connect(g).connect(master);
-      this.nodes.push(lp, g);
-      const chirpSeries = () => {
-        const base = 2200 + Math.random() * 1800;
-        const n = 2 + Math.floor(Math.random() * 4);
-        for (let i = 0; i < n; i++) {
-          const t = ctx.currentTime + i * (0.12 + Math.random() * 0.08);
-          const o = ctx.createOscillator(); const e = ctx.createGain();
-          o.type = 'sine';
-          o.frequency.setValueAtTime(base, t);
-          o.frequency.exponentialRampToValueAtTime(base * (1.3 + Math.random() * 0.4), t + 0.08);
-          e.gain.setValueAtTime(0, t);
-          e.gain.linearRampToValueAtTime(0.12, t + 0.015);
-          e.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-          o.connect(e).connect(master);
-          o.start(t); o.stop(t + 0.12);
-        }
-        this.timers.push(setTimeout(chirpSeries, 1500 + Math.random() * 4500));
-      };
-      chirpSeries();
-    }
+    this.src = src;
+    return true;
   }
 
   setVolume(v: number) {
-    if (this.ctx && this.master) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.2);
+    this.volume = v;
+    if (this.ctx && this.master) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1);
   }
 
   stop() {
-    this.timers.forEach(clearTimeout); this.timers = [];
-    this.nodes.forEach((n) => { try { (n as AudioScheduledSourceNode).stop?.(); } catch { /* already stopped */ } n.disconnect(); });
-    this.nodes = [];
-    this.master?.disconnect(); this.master = null;
+    this.token++;
+    const ctx = this.ctx, master = this.master, src = this.src;
+    this.master = null; this.src = null;
+    if (!ctx || !master || !src) return;
+    const now = ctx.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.linearRampToValueAtTime(0, now + 0.6);
+    try { src.stop(now + 0.65); } catch { /* already stopped */ }
+    setTimeout(() => master.disconnect(), 800);
   }
 
   close() { this.stop(); this.ctx?.close().catch(() => {}); this.ctx = null; }

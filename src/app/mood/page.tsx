@@ -6,7 +6,7 @@ import PageHeader from '@/components/PageHeader';
 import MoodFace from '@/components/MoodFace';
 import { MOOD_LABELS } from '@/components/MoodCheckIn';
 import { addMood, loadMoods, saveMoods, MoodEntry, MoodFactor } from '@/lib/mood';
-import { loadActivity, ActivityKind } from '@/lib/activity';
+import { loadActivity, clearActivity, ActivityKind } from '@/lib/activity';
 import { todayKey } from '@/lib/storage';
 
 const FACTORS: { id: MoodFactor; label: L }[] = [
@@ -85,6 +85,7 @@ export default function MoodPage() {
   const [range, setRange] = useState<7 | 30>(7);
   const [savedMsg, setSavedMsg] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmActs, setConfirmActs] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
   useEffect(() => { setEntries(loadMoods()); setActs(loadActivity()); }, []);
@@ -103,7 +104,10 @@ export default function MoodPage() {
     setEntries(next); saveMoods(next);
   }
 
-  function clearAll() { setEntries([]); saveMoods([]); setConfirmClear(false); }
+  // Deleting all check-ins also clears the activity history shown on this page,
+  // so nothing from before is left in the dashboard. The garden is kept.
+  function clearAll() { setEntries([]); saveMoods([]); clearActivity(); setActs([]); setConfirmClear(false); }
+  function clearActs() { clearActivity(); setActs([]); setConfirmActs(false); }
 
   const days = useMemo(() => lastDays(range), [range]);
   // Show dates in the reader's language and local time zone (older entries keep their saved text)
@@ -209,6 +213,15 @@ export default function MoodPage() {
             {actCounts.map(([k, n]) => <li key={k} className="rounded-full bg-calm-50 border border-calm-200 px-3 py-1 text-sm text-calm-800">{tr(ACT_LABELS[k as ActivityKind])} · {n}</li>)}
           </ul>
         )}
+        {acts.length > 0 && (!confirmActs ? (
+          <button data-testid="acts-clear" onClick={() => setConfirmActs(true)} className="mt-3 text-sm text-red-600 font-semibold underline">{tr({ ps: 'د فعالیتونو تاریخچه پاکه کړئ', ur: 'سرگرمیوں کا ریکارڈ حذف کریں', en: 'Clear activity history' })}</button>
+        ) : (
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-red-700">{tr({ ps: 'ستاسو باغ پاتې کیږي. ډاډه یاست؟', ur: 'آپ کا باغ برقرار رہے گا۔ کیا آپ کو یقین ہے؟', en: 'Your garden is kept. Are you sure?' })}</span>
+            <button data-testid="acts-clear-yes" onClick={clearActs} className="bg-red-500 text-white rounded-xl px-4 py-2 font-bold">{tr({ ps: 'هو', ur: 'ہاں', en: 'Yes' })}</button>
+            <button onClick={() => setConfirmActs(false)} className="bg-white border border-[#e4e6dd] rounded-xl px-4 py-2">{tr({ ps: 'نه', ur: 'نہیں', en: 'No' })}</button>
+          </div>
+        ))}
       </section>
 
       {reflections.length > 0 && (
@@ -241,7 +254,7 @@ export default function MoodPage() {
             <button onClick={() => setShowAll(true)} className="mt-3 me-4 text-ocean-700 font-semibold underline">{tr({ ps: `ټول ${entries.length} ثبتونه وښایاست`, ur: `تمام ${entries.length} اندراجات دکھائیں`, en: `Show all ${entries.length} check-ins` })}</button>
           )}
           {!confirmClear ? (
-            <button onClick={() => setConfirmClear(true)} className="mt-3 text-red-600 font-semibold underline">{tr({ ps: 'د مزاج ټول ثبتونه پاک کړئ', ur: 'تمام موڈ اندراجات حذف کریں', en: 'Delete all mood check-ins' })}</button>
+            <button onClick={() => setConfirmClear(true)} className="mt-3 text-red-600 font-semibold underline">{tr({ ps: 'د مزاج او فعالیتونو ټول ثبتونه پاک کړئ', ur: 'تمام موڈ اور سرگرمیوں کا ریکارڈ حذف کریں', en: 'Delete all mood check-ins and activity history' })}</button>
           ) : (
             <div className="mt-3 flex items-center gap-2">
               <span className="text-red-700">{tr({ ps: 'ډاډه یاست؟', ur: 'کیا آپ کو یقین ہے؟', en: 'Are you sure?' })}</span>

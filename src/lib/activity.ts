@@ -27,6 +27,11 @@ export function logActivity(kind: ActivityKind) {
   if (firstOfKindToday) earnDrop(ev.day);
 }
 
+/** Forget the activity history (the garden and its drops are kept). */
+export function clearActivity() {
+  writeJSON(KEY, []);
+}
+
 /* ===== Garden ===== */
 
 export type GardenState = {

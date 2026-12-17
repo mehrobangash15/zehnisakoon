@@ -97,6 +97,11 @@ export const HUBS: Record<string, TileItem[]> = {
       desc: { ps: 'د طبیعت غږونه او لارښود آرام', ur: 'فطرت کی آوازیں اور رہنمائی والا آرام', en: 'Nature sounds and guided relaxation' },
     },
     {
+      href: '/peaceful/let-go', icon: 'star',
+      title: { ps: 'اندېښنه لرې ته پرېږدئ', ur: 'پریشانی کو دور جانے دیں', en: 'Let a worry drift away' },
+      desc: { ps: 'د فشار لپاره یوه دقیقه', ur: 'دباؤ کے لیے ایک منٹ کا وقفہ', en: 'A one-minute pause for stress' },
+    },
+    {
       href: '/exercises', icon: 'wind',
       title: { ps: 'د سکون تمرینونه', ur: 'سکون کی مشقیں', en: 'Calming exercises' },
       desc: { ps: 'ساه، ۵-۴-۳-۲-۱، د بدن آرام، فکرونه', ur: 'سانس، ۵-۴-۳-۲-۱، جسم کا آرام، سوچ', en: 'Breathing, 5-4-3-2-1, body relaxation, thoughts' },
