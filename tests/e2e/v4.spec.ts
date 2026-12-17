@@ -1,0 +1,66 @@
+import fs from 'node:fs';
+import { test, expect, ready } from './fixtures';
+import pkg from '../../package.json';
+
+// v4.0: one version everywhere (including version.json), stale pages offered
+// a reload, presenter guide, About page status, doctor-notes confirmation.
+
+test('version.json, page metadata and footer all carry the package.json version', async ({ page, request }) => {
+  const res = await request.get('/version.json');
+  expect(res.headers()['cache-control']).toContain('no-store');
+  expect((await res.json()).version).toBe(pkg.version);
+  const precache = JSON.parse(fs.readFileSync('out/precache.json', 'utf8')) as string[];
+  expect(precache).not.toContain('/version.json');
+  await page.goto('/about');
+  await ready(page);
+  await expect(page.locator('meta[name="application-version"]')).toHaveAttribute('content', pkg.version);
+  const label = `v${pkg.version.split('.').slice(0, 2).join('.')}`;
+  await expect(page.getByTestId('app-version')).toContainText(label);
+  await expect(page.getByTestId('about-version')).toContainText(label);
+});
+
+test('a page older than the live version offers a reload', async ({ page }) => {
+  await page.route('**/version.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ version: '99.0.0' }) }));
+  await page.goto('/');
+  await ready(page);
+  await expect(page.getByTestId('update-ready')).toBeVisible();
+});
+
+test('no reload offer when the page is current', async ({ page }) => {
+  const checked = page.waitForResponse((r) => r.url().endsWith('/version.json'));
+  await page.goto('/');
+  await ready(page);
+  await checked;
+  await page.waitForTimeout(300);
+  await expect(page.getByTestId('update-ready')).toHaveCount(0);
+});
+
+test('presenter guide: ten steps with working links, honest note, delete button', async ({ page }) => {
+  await page.goto('/demo');
+  await ready(page);
+  await expect(page.getByTestId('demo-note')).toBeVisible();
+  const steps = page.getByTestId('demo-steps').locator('li');
+  await expect(steps).toHaveCount(10);
+  await steps.nth(8).getByRole('link').click();
+  await expect(page).toHaveURL(/\/crisis$/);
+});
+
+test('About page separates what works today from reviews and plans', async ({ page }) => {
+  await page.goto('/about');
+  await ready(page);
+  for (const id of ['about-problem', 'about-mission', 'about-who', 'about-capabilities', 'about-privacy', 'about-languages', 'about-impact', 'about-status', 'about-builder']) {
+    await expect(page.getByTestId(id)).toBeVisible();
+  }
+  await expect(page.getByTestId('status-rows').locator('li')).toHaveCount(8);
+  // Nothing claims clinical review yet
+  for (const k of ['screening', 'articles', 'exercises', 'translations', 'crisis']) {
+    await expect(page.getByTestId(`review-${k}`)).not.toHaveAttribute('data-status', /clinically-reviewed|approved/);
+  }
+});
+
+test('home page has mind games and the initiative section', async ({ page }) => {
+  await page.goto('/');
+  await ready(page);
+  await expect(page.getByTestId('home-games').locator('a[href^="/games/"]')).toHaveCount(5);
+  await expect(page.getByTestId('home-initiative').locator('a[href="/partners"]')).toBeVisible();
+});

@@ -9,6 +9,7 @@ import ReminderWatcher from '@/components/ReminderWatcher';
 import BottomNav from '@/components/BottomNav';
 import SkipLink from '@/components/SkipLink';
 import FancyCursor from '@/components/FancyCursor';
+import { APP_VERSION } from '@/lib/app-config';
 
 // Runs before the first paint. Pages are prerendered in Urdu, so when the saved language is
 // Pashto or English the page stays hidden until React has switched it (see LanguageContext).
@@ -50,10 +51,23 @@ const naskh = Noto_Naskh_Arabic({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://zehnisakoon.vercel.app'),
   title: 'ZehniSakoon — ذہنی سکون',
   description: 'Your Peace Matters. We Are With You. Free mental wellbeing support in Pashto, Urdu and English for Khyber Pakhtunkhwa.',
+  // Link previews (WhatsApp, Facebook, LinkedIn) use the original logo
+  openGraph: {
+    type: 'website',
+    siteName: 'ZehniSakoon',
+    title: 'ZehniSakoon — ذہنی سکون',
+    description: 'Free mental wellbeing support in Pashto, Urdu and English for Khyber Pakhtunkhwa. Private by design: no account, no ads, no tracking.',
+    url: '/',
+    images: [{ url: '/logo.png', alt: 'ZehniSakoon logo' }],
+  },
+  twitter: { card: 'summary', title: 'ZehniSakoon — ذہنی سکون', images: ['/logo.png'] },
   appleWebApp: { capable: true, title: 'ZehniSakoon', statusBarStyle: 'default' },
   manifest: '/manifest.json',
+  // Same single version as the footer (src/lib/app-config.ts)
+  other: { 'application-version': APP_VERSION },
   icons: {
     icon: '/icons/icon-192.png',
     apple: '/icons/apple-touch-icon.png',

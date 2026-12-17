@@ -4,7 +4,7 @@ import pkg from '../../package.json';
 import { HELPLINES } from '../../src/data/helplines';
 import { SERVICES, DISTRICTS, PRIORITY_DISTRICTS } from '../../src/data/directory';
 import { ARTICLES } from '../../src/data/articles';
-import { REVIEW } from '../../src/data/review-status';
+import { REVIEW, isClinicallyReviewed } from '../../src/data/review-status';
 import { STUDIES } from '../../src/data/research';
 
 // Checks the content data files themselves (no browser needed), so a bad
@@ -60,7 +60,7 @@ test('articles: three languages, dated, review status honest, no forced positive
     if (a.updated) expect(isDate(a.updated)).toBe(true);
     for (const r of a.refs ?? []) expect(https(r.url), `${a.id} ref`).toBe(true);
     // No article may claim review before the review record says so
-    if (a.clinicallyReviewed) expect(REVIEW.articles.status).toBe('reviewed');
+    if (a.clinicallyReviewed) expect(isClinicallyReviewed(REVIEW.articles.status)).toBe(true);
     expect(a.tips.en + a.summary.en).not.toMatch(/replace (it|them|negative thoughts?) with (a )?(good|positive)|\bhold (your|the) breath (for|until|\d)/i);
   }
   expect(ARTICLES.length).toBeGreaterThanOrEqual(42);

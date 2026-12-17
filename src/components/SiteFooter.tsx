@@ -34,6 +34,7 @@ const COLS: { title: L; links: FLink[] }[] = [
       { href: '/privacy', label: { ps: 'محرمیت', ur: 'رازداری', en: 'Privacy' } },
       { href: '/terms', label: { ps: 'د کارونې شرطونه', ur: 'استعمال کی شرائط', en: 'Terms of use' } },
       { href: '/partners', label: { ps: 'ملګرتیا', ur: 'شراکت داری', en: 'Partnerships' } },
+      { href: '/demo', label: { ps: 'د ښودنې لارښود', ur: 'مظاہرے کی رہنمائی', en: 'Presenter guide' } },
       { href: '/library/research', label: { ps: 'څېړنه', ur: 'تحقیق', en: 'Research' } },
     ],
   },

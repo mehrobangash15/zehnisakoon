@@ -34,7 +34,7 @@ test('worry control (youth): add, remove, sort, plan, save, start again', async 
   await expect(page.getByTestId('control-plan')).toHaveCount(0);
 });
 
-test('doctor-visit notes: saved on the phone, cleared on request, print does not crash', async ({ page, pick }) => {
+test('doctor-visit notes: saved on the phone, cleared only after confirming, print does not crash', async ({ page, pick }) => {
   await page.goto('/prepare');
   await ready(page);
   await page.evaluate(() => { window.print = () => {}; });
@@ -46,6 +46,11 @@ test('doctor-visit notes: saved on the phone, cleared on request, print does not
   await page.evaluate(() => { window.print = () => {}; });
   await page.getByRole('button', { name: pick({ ps: 'چاپ / PDF', ur: 'پرنٹ / PDF', en: 'Print / save as PDF' }) }).click();
   await page.getByRole('button', { name: pick({ ps: 'پاک یې کړئ', ur: 'صاف کریں', en: 'Clear' }) }).click();
+  // Asks first; Cancel keeps the notes
+  await page.getByRole('button', { name: pick({ ps: 'نه', ur: 'نہیں', en: 'Cancel' }), exact: true }).click();
+  await expect(page.locator('main textarea').first()).toHaveValue('trouble-sleeping-notes');
+  await page.getByRole('button', { name: pick({ ps: 'پاک یې کړئ', ur: 'صاف کریں', en: 'Clear' }) }).click();
+  await page.getByRole('button', { name: pick({ ps: 'هو، پاک یې کړئ', ur: 'ہاں، مٹا دیں', en: 'Yes, delete' }) }).click();
   await expect(page.locator('main textarea').first()).toHaveValue('');
 });
 

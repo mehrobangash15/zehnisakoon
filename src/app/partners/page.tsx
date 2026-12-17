@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useLanguage, L } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 import { CONTACT_EMAIL } from '@/lib/site-config';
@@ -36,6 +37,11 @@ export default function PartnersPage() {
           <li>{tr({ ps: 'ملګري یوازې د دوی په اجازه لیست کیږي.', ur: 'شراکت دار صرف ان کی اجازت سے درج ہوں گے۔', en: 'Partners are only listed with their permission.' })}</li>
         </ul>
       </div>
+      <p className="text-sm text-gray-700 mb-4">
+        <Link href="/demo" className="underline font-bold text-ocean-700">{tr({ ps: 'د ښودنې لارښود', ur: 'مظاہرے کی رہنمائی', en: 'Presenter demo guide' })}</Link>
+        {' · '}
+        <Link href="/about" className="underline font-bold text-ocean-700">{tr({ ps: 'اوسنی حالت', ur: 'موجودہ حالت', en: 'Current status' })}</Link>
+      </p>
       <p className="text-gray-700">
         {CONTACT_EMAIL
           ? <a className="underline font-bold text-ocean-700" href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a>

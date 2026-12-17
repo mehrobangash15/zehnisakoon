@@ -5,7 +5,7 @@ import { join, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const OUT = 'out';
-const SKIP = [/^404/, /^_not-found/, /^precache\.json$/, /^sw\.js$/, /\.map$/, /^(next|vercel|window|globe|file)\.svg$/, /^logo\.png$/];
+const SKIP = [/^404/, /^_not-found/, /^precache\.json$/, /^version\.json$/, /^sw\.js$/, /\.map$/, /^(next|vercel|window|globe|file)\.svg$/, /^logo\.png$/];
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -31,6 +31,10 @@ for (const file of walk(OUT)) {
 const list = [...urls].sort();
 writeFileSync(join(OUT, 'precache.json'), JSON.stringify(list));
 const id = hash.digest('hex').slice(0, 12);
+// version.json: open pages compare it with their own version, so a phone
+// showing an older cached page is told a newer version exists (never cached).
+const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+writeFileSync(join(OUT, 'version.json'), JSON.stringify({ version: pkg.version, build: id }));
 const swPath = join(OUT, 'sw.js');
 writeFileSync(swPath, readFileSync(swPath, 'utf8').replace('__BUILD_ID__', id));
 const kb = list.reduce((n, u) => {
