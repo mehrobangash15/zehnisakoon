@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useLanguage, L } from '@/lib/LanguageContext';
 import MoodCheckIn, { MOOD_LABELS } from '@/components/MoodCheckIn';
 import MoodFace from '@/components/MoodFace';
+import GuidedHelper from '@/components/GuidedHelper';
 import Icon from '@/components/Icon';
 import Reveal from '@/components/Reveal';
 import SectionTile, { TileItem } from '@/components/SectionTile';
@@ -78,7 +79,11 @@ export default function Home() {
               })}
             </p>
             <div className="mt-7 flex flex-wrap justify-center lg:justify-start gap-3">
-              <Link href="/wellness" className="btn btn-primary btn-lg">
+              <a href="#helper" className="btn btn-primary btn-lg" data-testid="hero-helper">
+                {tr({ ps: 'همدا اوس څه مرسته کوي؟', ur: 'ابھی کیا مدد کرے گا؟', en: 'What would help me now?' })}
+                <Icon name="arrow" className="w-5 h-5 rotate-90" />
+              </a>
+              <Link href="/wellness" className="btn btn-soft btn-lg">
                 {tr({ ps: 'خپل د ښه والي سفر پیل کړئ', ur: 'اپنا تندرستی کا سفر شروع کریں', en: 'Start your wellness journey' })}
                 <Icon name="arrow" className="w-5 h-5 rtl:rotate-180" />
               </Link>
@@ -119,6 +124,13 @@ export default function Home() {
       </section>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        {/* ===== Guided helper: how you feel -> one remedy, in two taps ===== */}
+        <section className="mt-10 sm:mt-14 scroll-mt-24" id="helper" aria-labelledby="helper-title">
+          <p className="eyebrow"><Icon name="sparkle" className="w-4 h-4" />{tr({ ps: 'ګړندۍ لارښوونه', ur: 'فوری رہنمائی', en: 'Quick guide' })}</p>
+          <h2 id="helper-title" className="sr-only">{tr({ ps: 'ګړندۍ لارښوونه', ur: 'فوری رہنمائی', en: 'Quick guide' })}</h2>
+          <div className="mt-3"><GuidedHelper /></div>
+        </section>
+
         {/* ===== Mood check-in ===== */}
         <section className="band mt-14 sm:mt-20 p-5 sm:p-8 lg:p-10 scroll-mt-24" id="checkin" aria-label={tr({ ps: 'د مزاج ثبت', ur: 'موڈ چیک اِن', en: 'Mood check-in' })}>
           <div className="grid lg:grid-cols-[0.8fr_1.4fr] gap-6 lg:gap-10 items-center">
