@@ -58,7 +58,7 @@ test.describe('self-reflection check', () => {
   test('is labelled an informal reflection, lists frequent areas without scores, back and restart work', async ({ page }) => {
     await page.goto('/screening');
     await expect(page.getByTestId('experimental-note')).toBeVisible();
-    await expect(page.getByTestId('review-status')).toHaveAttribute('data-status', 'pending');
+    await expect(page.getByTestId('review-status')).toHaveAttribute('data-status', 'editorial');
     await page.getByTestId('screening-start').click();
     // Back keeps the previous answer selected
     await page.getByTestId('answer-1').click();

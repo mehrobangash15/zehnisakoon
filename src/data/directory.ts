@@ -53,6 +53,8 @@ export type Service = {
   address?: L;
   /** Only set when a source says so */
   femaleStaff?: L;
+  /** How to be seen: walk-in, referral letter needed, fee... Only when a source says so */
+  referral?: L;
   source: string;
   verification: Verification;
   lastChecked: string;

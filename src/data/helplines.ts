@@ -67,7 +67,7 @@ export const HELPLINES: Helpline[] = [
     hours: { ps: 'بیړني خدمت', ur: 'ہنگامی سروس', en: 'Emergency service' },
     contact: CALL,
     source: 'https://rescuekp.gov.pk/site/faq', source2: 'https://findahelpline.com/countries/pk',
-    status: 'verified', lastChecked: '2026-12-15',
+    status: 'verified', lastChecked: '2026-12-17',
   },
   {
     id: 'police', group: 'emergency', number: '15', dial: '15',
@@ -78,7 +78,7 @@ export const HELPLINES: Helpline[] = [
     hours: { ps: 'بیړني خدمت', ur: 'ہنگامی سروس', en: 'Emergency service' },
     contact: CALL,
     source: 'https://www.kppolice.gov.pk/phone-directory.php?tid=10', source2: 'https://asiapacific.unwomen.org/en/countries/pakistan/evaw-pakistan/emergency-contacts',
-    status: 'verified', lastChecked: '2026-12-16',
+    status: 'verified', lastChecked: '2026-12-17',
   },
   {
     id: 'rozan', group: 'talk', number: '0304-111-1741', dial: '03041111741',
@@ -89,7 +89,7 @@ export const HELPLINES: Helpline[] = [
     hours: { ps: 'سهار ۱۰ تر ماښام ۸، د اونۍ اوه ورځې (د روزن د پاڼې له مخې)', ur: 'صبح ۱۰ سے رات ۸، ہفتے کے ساتوں دن (روزن کی ویب سائٹ کے مطابق)', en: '10am to 8pm, seven days a week (as published by Rozan)' },
     contact: CALL,
     source: 'https://rozan.org/rozan-counselling-helpline', source2: 'https://findahelpline.com/countries/pk',
-    status: 'verified', lastChecked: '2026-12-16',
+    status: 'verified', lastChecked: '2026-12-17',
     caution: { ps: 'دا ۲۴ ساعته بحراني لاین نه دی. د سخت خطر په وخت کې ۱۱۲۲ ته زنګ ووهئ.', ur: 'یہ ۲۴ گھنٹے کی بحرانی لائن نہیں ہے۔ فوری خطرے میں ۱۱۲۲ پر کال کریں۔', en: 'This is not a 24-hour crisis line. If you are in immediate danger, call 1122.' },
   },
   {
@@ -104,7 +104,7 @@ export const HELPLINES: Helpline[] = [
     hours: HOURS_UNKNOWN,
     contact: { ps: 'وړیا زنګ. findahelpline.com د زنګ او SMS لپاره 0336-1097123 هم ښيي (د څانګې په پاڼه نشته).', ur: 'مفت کال۔ findahelpline.com کال اور SMS کے لیے 0336-1097123 بھی دیتا ہے (محکمے کے صفحے پر نہیں)۔', en: 'Toll-free call. findahelpline.com also lists 0336-1097123 for calls and SMS (not on the department’s page).' },
     source: 'https://swkpk.gov.pk/bolohelpline.php', source2: 'https://findahelpline.com/countries/pk',
-    status: 'verified', lastChecked: '2026-12-16',
+    status: 'verified', lastChecked: '2026-12-17',
   },
   {
     id: 'bedari', group: 'women', number: '0300-5251717', dial: '03005251717',
@@ -123,10 +123,10 @@ export const HELPLINES: Helpline[] = [
     org: { ps: 'ډیجیټل رایټس فاونډېشن (DRF)', ur: 'ڈیجیٹل رائٹس فاؤنڈیشن (DRF)', en: 'Digital Rights Foundation (DRF)' },
     desc: { ps: 'که څوک تاسو آنلاین ځوروي، بلیک میل کوي یا ستاسو انځورونه خپروي: ډیجیټل امنیت، رواني ملاتړ او قانوني لارښوونه', ur: 'اگر کوئی آن لائن ہراساں کرے، بلیک میل کرے یا آپ کی تصاویر پھیلائے: ڈیجیٹل حفاظت، نفسیاتی مدد اور قانونی رہنمائی', en: 'If someone harasses, blackmails or shares your pictures online: digital security, emotional support and legal guidance' },
     coverage: PAKISTAN,
-    hours: { ps: 'د اونۍ ټولې ورځې، ۹ تر ۵', ur: 'ہفتے کے ساتوں دن، ۹ سے ۵', en: 'Every day, 9am–5pm' },
+    hours: { ps: 'د اونۍ ټولې ورځې، ۹ تر ۵ (د DRF خپاره شوي دفتري وختونه)', ur: 'ہفتے کے ساتوں دن، ۹ سے ۵ (DRF کے شائع کردہ دفتری اوقات)', en: 'Every day, 9am–5pm (DRF’s published office hours)' },
     contact: { ps: 'وړیا زنګ، برېښنالیک یا ټولنیزې رسنۍ', ur: 'مفت کال، ای میل یا سوشل میڈیا', en: 'Free call, email or social media' },
     source: 'https://digitalrightsfoundation.pk/?p=1412', source2: 'https://findahelpline.com/countries/pk',
-    status: 'verified', lastChecked: '2026-12-16',
+    status: 'verified', lastChecked: '2026-12-17',
   },
   {
     id: 'child', group: 'children', number: '1121', dial: '1121',

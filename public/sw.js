@@ -46,6 +46,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // The version check must always reach the network (see OfflineStatus.tsx)
+  if (url.pathname === '/version.json') return;
 
   if (isStatic(url)) {
     event.respondWith((async () => {
@@ -58,10 +60,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Pages and Next.js data files (.txt): network first, then cache
+  // Pages and Next.js data files (.txt): network first, then cache.
+  // 'no-cache' makes the browser re-check with the server every time, so an
+  // old copy in the HTTP cache can never be shown as the current version.
   event.respondWith((async () => {
     try {
-      const res = await fetch(req);
+      const res = await fetch(req, { cache: 'no-cache' });
       if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
       return res;
     } catch (e) {

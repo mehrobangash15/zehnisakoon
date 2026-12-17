@@ -23,7 +23,7 @@ export const KP: Article[] = [
     tips: { ps: '• ستاسو ارزښت ستاسو له عاید ډېر دی: پلار، زوی، ملګری یاست.\n• ورځنی مهال وېش وساتئ.\n• له یوه باوري ملګري سره زړه خالي کړئ.', ur: '• آپ کی قدر آپ کی آمدنی سے زیادہ ہے: آپ باپ، بیٹے، دوست ہیں۔\n• روزانہ کا معمول رکھیں۔\n• کسی قابلِ اعتماد دوست سے دل کی بات کریں۔', en: '• Your worth is more than your income: you are a father, son, friend.\n• Keep a daily routine.\n• Open up to a trusted friend.' },
   },
   {
-    ...base, id: 'family-conflict',
+    ...base, id: 'family-conflict', refs: [WHO.selfHelp],
     title: { ps: 'کورنۍ شخړې', ur: 'خاندانی جھگڑے', en: 'Family conflict' },
     summary: { ps: 'د ځمکې، میراث یا پرېکړو په سر شخړې کولی شي اوږد فشار او کینه راوړي.', ur: 'زمین، وراثت یا فیصلوں پر جھگڑے طویل دباؤ اور رنجش لا سکتے ہیں۔', en: 'Disputes over land, inheritance or decisions can bring long-lasting stress and resentment.' },
     tips: { ps: '• کله چې غوسه یاست، پرېکړه مه کوئ.\n• یو بې طرفه مشر یا جرګه وغواړئ.\n• ماشومان له شخړو لرې وساتئ.', ur: '• غصے میں فیصلہ نہ کریں۔\n• کسی غیر جانبدار بزرگ یا جرگے سے مدد لیں۔\n• بچوں کو جھگڑوں سے دور رکھیں۔', en: '• Do not make decisions while angry.\n• Ask a neutral elder or jirga to help.\n• Keep children away from the conflict.' },
@@ -48,7 +48,7 @@ export const KP: Article[] = [
     tips: { ps: '• د ځمکې ته د ستنېدو تمرین (۵-۴-۳-۲-۱) وکړئ.\n• خپله کیسه له یوه باوري کس سره، په خپل وخت، شریکه کړئ.\n• منظم خوب او حرکت وساتئ.', ur: '• حال میں واپسی کی مشق (۵-۴-۳-۲-۱) کریں۔\n• اپنی کہانی کسی قابلِ اعتماد شخص سے، اپنے وقت پر، بانٹیں۔\n• باقاعدہ نیند اور حرکت رکھیں۔', en: '• Try the grounding exercise (5-4-3-2-1).\n• Share your story with someone you trust, when you are ready.\n• Keep regular sleep and movement.' },
   },
   {
-    ...base, id: 'loss-kp',
+    ...base, id: 'loss-kp', refs: [WHO.selfHelp],
     title: { ps: 'د ګرانو له لاسه ورکول', ur: 'پیاروں کو کھونا', en: 'Loss of loved ones' },
     summary: { ps: 'زموږ په ټولنه کې تعزیه او ټولنیز ملاتړ قوي دی، خو غم له دې ورځو وروسته هم دوام کوي.', ur: 'ہمارے معاشرے میں تعزیت اور اجتماعی سہارا مضبوط ہے، لیکن غم ان دنوں کے بعد بھی جاری رہتا ہے۔', en: 'Our communities give strong support during condolence, but grief continues after those days end.' },
     tips: { ps: '• د غم او رغېدو برخه ولولئ.\n• "هغه لیکونه چې ما ونه لېږل" وکاروئ.\n• له تعزیې میاشتې وروسته هم له غمجنو کسانو خبر واخلئ.', ur: '• غم اور شفا کا حصہ پڑھیں۔\n• "وہ خط جو میں نے نہیں بھیجے" استعمال کریں۔\n• تعزیت کے مہینوں بعد بھی غمزدہ لوگوں کا حال پوچھیں۔', en: '• Read the Grief & Healing section.\n• Try “Letters I Never Sent”.\n• Keep checking on grieving people months after the condolence days.' },
@@ -66,13 +66,13 @@ export const KP: Article[] = [
     tips: { ps: '• د ښځو د ښه والي برخه وګورئ.\n• شخصي ډایري د PIN سره وکاروئ.\n• بولو هیلپ لاین KP ته زنګ ووهئ.', ur: '• خواتین کی فلاح کا حصہ دیکھیں۔\n• PIN کے ساتھ ذاتی جرنل استعمال کریں۔\n• بولو ہیلپ لائن کے پی پر کال کریں۔', en: '• See the Women’s Wellbeing section.\n• Use the private journal with a PIN.\n• Call Bolo Helpline KP.' },
   },
   {
-    ...base, id: 'caregivers-kp',
+    ...base, id: 'caregivers-kp', refs: [WHO.selfHelp],
     title: { ps: 'پاملرنه کوونکي', ur: 'دیکھ بھال کرنے والے', en: 'Caregivers' },
     summary: { ps: 'په لویو کورنیو کې ډېری وخت یو کس د ټولو ناروغانو او زړو پاملرنه کوي. دا کس هم ملاتړ ته اړتیا لري.', ur: 'بڑے خاندانوں میں اکثر ایک شخص سب بیماروں اور بزرگوں کی دیکھ بھال کرتا ہے۔ اس شخص کو بھی سہارا چاہیے۔', en: 'In large families, one person often cares for everyone who is ill or elderly. That person needs support too.' },
     tips: { ps: '• کارونه وویشئ او مرسته وغواړئ.\n• هره ورځ د ځان لپاره لږ وخت.\n• که ستړیا ډېره شي، له ډاکټر سره خبرې وکړئ.', ur: '• کام بانٹیں اور مدد مانگیں۔\n• روزانہ اپنے لیے تھوڑا وقت۔\n• تھکن بہت بڑھ جائے تو ڈاکٹر سے بات کریں۔', en: '• Share tasks and ask for help.\n• A little time for yourself every day.\n• If exhaustion builds up, talk to a doctor.' },
   },
   {
-    ...base, id: 'isolated',
+    ...base, id: 'isolated', refs: [WHO.selfHelp],
     title: { ps: 'په لرې پرتو سیمو کې ژوند', ur: 'دور دراز علاقوں میں زندگی', en: 'Living in isolated communities' },
     summary: { ps: 'په غرنیو او لرې سیمو کې ژمي، سړکونه او فاصلې کولی شي یوازیتوب او له مرستې لرې والی راوړي.', ur: 'پہاڑی اور دور دراز علاقوں میں سردیاں، سڑکیں اور فاصلے تنہائی اور مدد سے دوری لا سکتے ہیں۔', en: 'In mountain and remote areas, winters, roads and distance can bring isolation and make help feel far away.' },
     tips: { ps: '• دا ایپ بې انټرنېټه هم کار کوي: یو ځل یې پرانیزئ چې خوندي شي.\n• د خپلوانو او ګاونډیانو سره منظمه اړیکه وساتئ.\n• د بیړنۍ مرستې شمېرې مخکې له مخکې خوندي کړئ.', ur: '• یہ ایپ بغیر انٹرنیٹ بھی چلتی ہے: ایک بار کھول لیں تاکہ محفوظ ہو جائے۔\n• رشتہ داروں اور پڑوسیوں سے باقاعدہ رابطہ رکھیں۔\n• ہنگامی نمبر پہلے سے محفوظ کر لیں۔', en: '• This app works offline: open it once so it is saved.\n• Keep regular contact with relatives and neighbours.\n• Save emergency numbers in advance.' },

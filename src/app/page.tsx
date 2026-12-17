@@ -9,7 +9,7 @@ import Icon from '@/components/Icon';
 import Reveal from '@/components/Reveal';
 import SectionTile, { TileItem } from '@/components/SectionTile';
 import ArticleArt from '@/components/ArticleArt';
-import { SECTIONS } from '@/data/sections';
+import { SECTIONS, HUBS } from '@/data/sections';
 import { dailyFor, DAILY } from '@/data/daily';
 import { articleById, CATEGORY_NAMES } from '@/data/articles';
 import { loadMoods } from '@/lib/mood';
@@ -22,6 +22,8 @@ const MORE: TileItem[] = [
   { href: '/youth', icon: 'sparkle', title: { ps: 'د ځوانانو ښه والی', ur: 'نوجوانوں کی فلاح', en: 'Youth wellbeing' }, desc: { ps: 'ازموینې، مسلک، ټولنیزې رسنۍ', ur: 'امتحانات، کیریئر، سوشل میڈیا', en: 'Exams, careers, social media' } },
   { href: '/kp', icon: 'mountain', title: { ps: 'د خیبر پښتونخوا ملاتړ', ur: 'خیبر پختونخوا کے لیے مدد', en: 'Support for KP' }, desc: { ps: 'کلی، سېلاب، بې ځایه کېدل، غم', ur: 'دیہات، سیلاب، نقل مکانی، غم', en: 'Rural life, floods, displacement, loss' } },
   { href: '/directory', icon: 'map', title: { ps: 'د ولسوالۍ خدمتونه', ur: 'ضلعی سروسز', en: 'Local KP services' }, desc: { ps: 'یوازې تصدیق شوي روغتونونه', ur: 'صرف تصدیق شدہ ہسپتال', en: 'Verified hospitals only' } },
+  { href: '/healing', icon: 'path', title: { ps: 'غم او رغېدل', ur: 'غم اور شفا', en: 'Grief and healing' }, desc: { ps: 'غم، شخصي ډایري او نه لېږل شوي لیکونه', ur: 'غم، ذاتی جرنل اور نہ بھیجے گئے خط', en: 'Grief support, a private journal, unsent letters' } },
+  { href: '/prepare', icon: 'clipboard', title: { ps: 'ډاکټر ته د تګ چمتووالی', ur: 'ڈاکٹر کے پاس جانے کی تیاری', en: 'Prepare for a doctor’s visit' }, desc: { ps: 'خپل یادښتونه ولیکئ او چاپ یې کړئ', ur: 'اپنے نوٹس لکھیں اور پرنٹ کریں', en: 'Write your notes and print them' } },
   { href: '/professional', icon: 'user', title: { ps: 'مسلکي مرسته', ur: 'پیشہ ورانہ مدد', en: 'Professional help' }, desc: { ps: 'لا جوړېږي. نور لارې دلته دي.', ur: 'ابھی زیرِ تیاری۔ دیگر راستے یہاں۔', en: 'Still in development. Other routes here.' }, badge: { ps: 'جوړېږي', ur: 'زیرِ تیاری', en: 'In development' } },
 ];
 
@@ -287,15 +289,32 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ===== Mind games ===== */}
+        <section className="mt-20 sm:mt-24" aria-labelledby="games-title" data-testid="home-games">
+          <Reveal className="flex items-end justify-between gap-4 flex-wrap">
+            <div>
+              <p className="eyebrow"><Icon name="puzzle" className="w-4 h-4" />{tr({ ps: 'ذهني لوبې', ur: 'ذہنی کھیل', en: 'Mind games' })}</p>
+              <h2 id="games-title" className="section-title mt-2">{tr({ ps: 'آرامې لوبې، پرته له فشاره', ur: 'پرسکون کھیل، بغیر دباؤ کے', en: 'Calm games, no pressure' })}</h2>
+              <p className="section-lead mt-3">{tr({ ps: 'هېڅ ساعت، درجه بندي یا سیالي نشته. یوازې څو آرامې دقیقې.', ur: 'نہ کوئی گھڑی، نہ درجہ بندی، نہ مقابلہ۔ بس چند پرسکون منٹ۔', en: 'No timers, rankings or competition. Just a few calm minutes.' })}</p>
+            </div>
+            <Link href="/games" className="btn btn-ghost !px-3 text-sm">{tr({ ps: 'ټولې لوبې', ur: 'تمام کھیل', en: 'All games' })}<Icon name="arrow" className="w-4 h-4 rtl:rotate-180" /></Link>
+          </Reveal>
+          <div className="mt-8 grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            {HUBS.games.map((g, i) => (
+              <Reveal key={g.href} delay={(i % 5) * 50} className={`h-full ${i === 4 ? 'col-span-2 lg:col-span-1' : ''}`}><SectionTile item={g} compact /></Reveal>
+            ))}
+          </div>
+        </section>
+
         {/* ===== More support ===== */}
         <section className="mt-20 sm:mt-24" aria-labelledby="more-title">
           <Reveal>
             <p className="eyebrow"><Icon name="support" className="w-4 h-4" />{tr({ ps: 'ستاسو لپاره نوره مرسته', ur: 'آپ کے لیے مزید مدد', en: 'More support for you' })}</p>
             <h2 id="more-title" className="section-title mt-2">{tr({ ps: 'ستاسو د ژوند لپاره جوړ شوی', ur: 'آپ کی زندگی کے مطابق', en: 'Made for your life' })}</h2>
           </Reveal>
-          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {MORE.map((f, i) => (
-              <Reveal key={f.href} delay={(i % 3) * 60} className="h-full"><SectionTile item={f} compact /></Reveal>
+              <Reveal key={f.href} delay={(i % 4) * 60} className="h-full"><SectionTile item={f} compact /></Reveal>
             ))}
           </div>
         </section>
@@ -331,6 +350,25 @@ export default function Home() {
             </div>
           </Reveal>
         </section>
+
+        {/* ===== About the initiative ===== */}
+        <Reveal as="section" className="mt-20 sm:mt-24 band p-6 sm:p-10" aria-labelledby="initiative-title" data-testid="home-initiative">
+          <div className="grid lg:grid-cols-[1.4fr_1fr] gap-6 lg:gap-10 items-center">
+            <div>
+              <p className="eyebrow"><Icon name="mountain" className="w-4 h-4" />{tr({ ps: 'د نوښت په اړه', ur: 'منصوبے کے بارے میں', en: 'About the initiative' })}</p>
+              <h2 id="initiative-title" className="section-title mt-2">{tr({ ps: 'د خیبر پښتونخوا لپاره، په خیبر پښتونخوا کې جوړ', ur: 'خیبر پختونخوا کے لیے، خیبر پختونخوا میں بنایا گیا', en: 'Made in Khyber Pakhtunkhwa, for Khyber Pakhtunkhwa' })}</h2>
+              <p className="section-lead mt-3">{tr({
+                ps: 'ذهني سکون د ټولنیز اغېز یو وړیا ټکنالوژیکي نوښت دی. د ښودنې لپاره چمتو دی، او موږ د کلینیکي کتنې، د ژباړې کتنې او د محدود ازمایښت لپاره ملګري لټوو.',
+                ur: 'ذہنی سکون سماجی اثر کا ایک مفت ٹیکنالوجی منصوبہ ہے۔ یہ مظاہرے کے لیے تیار ہے، اور ہم کلینیکل جائزے، ترجمے کے جائزے اور محدود آزمائش کے لیے شراکت دار تلاش کر رہے ہیں۔',
+                en: 'ZehniSakoon is a free social-impact technology initiative. It is ready to demonstrate, and we are looking for partners for clinical review, language review and a controlled pilot.',
+              })}</p>
+            </div>
+            <div className="flex flex-wrap gap-3 lg:flex-col lg:items-stretch">
+              <Link href="/about" className="btn btn-primary"><Icon name="heart" className="w-4 h-4" />{tr({ ps: 'زموږ په اړه', ur: 'ہمارے بارے میں', en: 'About ZehniSakoon' })}</Link>
+              <Link href="/partners" className="btn btn-soft"><Icon name="support" className="w-4 h-4" />{tr({ ps: 'ملګرتیا', ur: 'شراکت داری', en: 'Partner with us' })}</Link>
+            </div>
+          </div>
+        </Reveal>
 
         {/* ===== Emergency ===== */}
         <Reveal as="section" className="mt-20 sm:mt-24 rounded-[2rem] bg-red-50 border-2 border-red-200 p-6 sm:p-10" aria-labelledby="emergency-title">

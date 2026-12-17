@@ -94,7 +94,7 @@ export const WOMEN: Article[] = [
     },
   },
   {
-    ...base, id: 'loneliness-women',
+    ...base, id: 'loneliness-women', refs: [WHO.selfHelp],
     title: { ps: 'یوازیتوب', ur: 'تنہائی', en: 'Loneliness' },
     summary: {
       ps: 'ځینې ښځې له خپلې کورنۍ لرې، یا په کور کې د ډېرو خلکو سره هم یوازې احساسوي. یوازیتوب پر مزاج او روغتیا اغېز کوي.',
@@ -108,7 +108,7 @@ export const WOMEN: Article[] = [
     },
   },
   {
-    ...base, id: 'confidence-women',
+    ...base, id: 'confidence-women', refs: [WHO.selfHelp],
     title: { ps: 'پر ځان باور', ur: 'خود اعتمادی', en: 'Self-confidence' },
     summary: {
       ps: 'پر ځان باور د دې مانا نه لري چې هېڅکله شک ونه لرئ. دا پدې مانا ده چې خپل ارزښت ومنئ، حتی کله چې نور یې نه مني.',
@@ -122,7 +122,7 @@ export const WOMEN: Article[] = [
     },
   },
   {
-    ...base, id: 'caregiving',
+    ...base, id: 'caregiving', refs: [WHO.selfHelp],
     title: { ps: 'د پاملرنې ستړیا', ur: 'دیکھ بھال کا بوجھ', en: 'Caregiving stress' },
     summary: {
       ps: 'د ناروغ، زاړه یا معلول خپلوان پاملرنه ډېره مینه غواړي، خو ستړې کوونکې هم ده. د پاملرنې کوونکي هم پاملرنې ته اړتیا لري.',
@@ -150,7 +150,7 @@ export const WOMEN: Article[] = [
     },
   },
   {
-    ...base, id: 'financial-independence',
+    ...base, id: 'financial-independence', refs: [WHO.selfHelp],
     title: { ps: 'مالي خپلواکي او ذهني سکون', ur: 'مالی خود مختاری اور ذہنی سکون', en: 'Financial independence and wellbeing' },
     summary: {
       ps: 'په پیسو یا پرېکړو کې هېڅ ونډه نه لرل کولی شي د بې وسۍ او اندېښنې احساس راوړي. حتی کوچني ګامونه د کنټرول احساس زیاتوي.',

@@ -119,6 +119,8 @@ export default function DirectoryPage() {
               <dd>{s.hours ? tr(s.hours) : tr({ ps: 'نه دي خپاره شوي', ur: 'شائع نہیں', en: 'Not published' })}</dd>
               <dt className="font-bold">{tr({ ps: 'ښځینه ماهرانې:', ur: 'خاتون ماہرین:', en: 'Female professionals:' })}</dt>
               <dd>{s.femaleStaff ? tr(s.femaleStaff) : tr({ ps: 'نه دي تصدیق شوي', ur: 'تصدیق نہیں ہوئی', en: 'Not verified' })}</dd>
+              <dt className="font-bold">{tr({ ps: 'رجوع:', ur: 'ریفرل:', en: 'Referral:' })}</dt>
+              <dd>{s.referral ? tr(s.referral) : tr({ ps: 'نه ده خپره شوې. وپوښتئ چې د ډاکټر لیک ته اړتیا شته که نه.', ur: 'شائع نہیں۔ پوچھ لیں کہ ڈاکٹر کی پرچی ضروری ہے یا نہیں۔', en: 'Not published. Ask whether a doctor’s referral is needed.' })}</dd>
             </dl>
             {s.phone ? (
               <div className="mt-3">

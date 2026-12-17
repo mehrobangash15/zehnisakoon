@@ -27,6 +27,7 @@ export default function PreparePage() {
   const [notes, setNotes] = useState<Notes>({});
   const [moods, setMoods] = useState<MoodEntry[]>([]);
   const [withMood, setWithMood] = useState(true);
+  const [confirmClear, setConfirmClear] = useState(false);
   useEffect(() => { setNotes(readJSON<Notes>(KEY, {})); setMoods(loadMoods()); }, []);
   const set = (id: string, v: string) => { const n = { ...notes, [id]: v }; setNotes(n); writeJSON(KEY, n); };
 
@@ -83,8 +84,19 @@ export default function PreparePage() {
 
       <div className="flex flex-wrap gap-2 mt-5 print:hidden">
         <button onClick={() => window.print()} className="rounded-full bg-ocean-700 text-white px-5 py-2.5 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'چاپ / PDF', ur: 'پرنٹ / PDF', en: 'Print / save as PDF' })}</button>
-        <button onClick={() => { setNotes({}); writeJSON(KEY, {}); }} className="rounded-full bg-white border border-[#e4e6dd] px-5 py-2.5 font-bold">{tr({ ps: 'پاک یې کړئ', ur: 'صاف کریں', en: 'Clear' })}</button>
+        {!confirmClear && (
+          <button onClick={() => setConfirmClear(true)} className="rounded-full bg-white border border-[#e4e6dd] px-5 py-2.5 font-bold">{tr({ ps: 'پاک یې کړئ', ur: 'صاف کریں', en: 'Clear' })}</button>
+        )}
       </div>
+      {confirmClear && (
+        <div role="alertdialog" aria-labelledby="clear-q" className="mt-3 rounded-2xl bg-red-50 border border-red-200 p-4 print:hidden" data-testid="clear-confirm">
+          <p id="clear-q" className="text-sm text-red-800 font-semibold">{tr({ ps: 'ټول یادښتونه له دې ټیلیفون څخه پاک شي؟ بیرته نه راګرځي.', ur: 'تمام نوٹس اس فون سے مٹا دیے جائیں؟ یہ واپس نہیں آئیں گے۔', en: 'Delete all these notes from this phone? They cannot be recovered.' })}</p>
+          <div className="flex flex-wrap gap-2 mt-3">
+            <button onClick={() => { setNotes({}); writeJSON(KEY, {}); setConfirmClear(false); }} className="rounded-full bg-red-600 text-white px-5 py-2.5 font-bold">{tr({ ps: 'هو، پاک یې کړئ', ur: 'ہاں، مٹا دیں', en: 'Yes, delete' })}</button>
+            <button onClick={() => setConfirmClear(false)} className="rounded-full bg-white border border-[#e4e6dd] px-5 py-2.5 font-bold">{tr({ ps: 'نه', ur: 'نہیں', en: 'Cancel' })}</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

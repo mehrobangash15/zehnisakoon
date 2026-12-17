@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '@/lib/LanguageContext';
 import Icon from './Icon';
+import { APP_VERSION } from '@/lib/app-config';
 
 /** Registers the service worker and shows a small bar while the phone is offline. */
 export default function OfflineStatus() {
@@ -18,11 +19,34 @@ export default function OfflineStatus() {
     window.addEventListener('offline', off);
 
     const onMsg = (e: MessageEvent) => { if (e.data?.type === 'zs-updated') setUpdated(true); };
+    let reg: ServiceWorkerRegistration | undefined;
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
-      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => { /* offline mode simply stays off */ });
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((r) => { reg = r; }).catch(() => { /* offline mode simply stays off */ });
       navigator.serviceWorker.addEventListener('message', onMsg);
     }
+
+    // Version check: if this page is older than the live app (for example a
+    // tab left open, or a copy kept by the phone), offer a reload, and ask the
+    // service worker to fetch the new version. Sends nothing about the user.
+    const checkVersion = async () => {
+      if (!navigator.onLine || document.visibilityState !== 'visible') return;
+      try {
+        const res = await fetch('/version.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const live = (await res.json()) as { version?: string };
+        if (live.version && live.version !== APP_VERSION) {
+          reg?.update().catch(() => {});
+          setUpdated(true);
+        }
+      } catch { /* offline or blocked: try again next time */ }
+    };
+    checkVersion();
+    document.addEventListener('visibilitychange', checkVersion);
+    window.addEventListener('online', checkVersion);
+
     return () => {
+      document.removeEventListener('visibilitychange', checkVersion);
+      window.removeEventListener('online', checkVersion);
       navigator.serviceWorker?.removeEventListener('message', onMsg);
       window.removeEventListener('online', on);
       window.removeEventListener('offline', off);
