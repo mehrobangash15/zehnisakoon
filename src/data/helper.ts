@@ -133,6 +133,11 @@ const R = {
     title: { ps: 'نه لېږل کېدونکی لیک ولیکئ', ur: 'ایک نہ بھیجا جانے والا خط لکھیں', en: 'Write a letter you never send' },
     why: { ps: 'هغه څه ووایاست چې ویلای مو نه شول. ستاسو په ټیلیفون کې پاتې کېږي.', ur: 'وہ کہیں جو کہہ نہ سکے۔ یہ آپ کے فون پر ہی رہتا ہے۔', en: 'Say what you never got to say. It stays on your phone.' },
   },
+  letGo: {
+    href: '/peaceful/let-go', icon: 'wind', kind: K.exercise, time: min(1),
+    title: { ps: 'اندېښنه لرې ته پرېږدئ', ur: 'پریشانی کو دور جانے دیں', en: 'Let a worry drift away' },
+    why: { ps: 'یوه دقیقه ځنډ د بوخت ذهن لپاره. هېڅ نه ساتل کېږي.', ur: 'مصروف ذہن کے لیے ایک منٹ کا وقفہ۔ کچھ محفوظ نہیں ہوتا۔', en: 'A one-minute pause for a busy mind. Nothing is saved.' },
+  },
   women: {
     href: '/women', icon: 'flower', kind: K.help,
     title: { ps: 'د ښځو ښه والی', ur: 'خواتین کی فلاح', en: 'Women’s wellbeing' },
@@ -203,8 +208,8 @@ export const FEELINGS: Feeling[] = [
   {
     id: 'overthinking', icon: 'search',
     label: { ps: 'ډېر فکر کول', ur: 'حد سے زیادہ سوچنا', en: 'Overthinking' },
-    mild: R.focus, strong: R.grounding,
-    alts: [R.journal, R.thinking],
+    mild: R.letGo, strong: R.grounding,
+    alts: [R.focus, R.journal],
     words: ['overthink', 'thoughts', 'cant stop thinking', "can't stop thinking", 'mind racing', 'soch', 'sochta', 'sochti', 'khayal', 'khayalat', 'سوچ', 'سوچتا', 'سوچتی', 'خیالات', 'زیادہ سوچ', 'فکرونه', 'ډېر فکر'],
   },
   {
