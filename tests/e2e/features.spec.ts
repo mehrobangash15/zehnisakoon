@@ -195,6 +195,7 @@ test.describe('focus challenge', () => {
     await page.goto('/games/focus');
     await page.getByTestId('focus-start').click();
     const spots = page.locator('[data-testid="diff-spot"][data-diff="1"]');
+    await expect(spots.first()).toBeAttached(); // wait for the pictures before counting
     const half = (await spots.count()) / 2;
     for (let i = 0; i < half; i++) await spots.nth(i).dispatchEvent('click');
     await expect(page.getByTestId('focus-won')).toBeVisible();
