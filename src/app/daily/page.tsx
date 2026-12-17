@@ -88,6 +88,9 @@ function ActivityCard({ a, done, onDone, featured }: { a: DailyActivity; done: b
       {a.id === 'nature-sound' && (
         <Link href="/peaceful" className="inline-block mb-3 text-calm-600 font-semibold underline">{tr({ ps: 'پرسکونه شېبې پرانیزئ', ur: 'پرسکون لمحات کھولیں', en: 'Open Peaceful Moments' })}</Link>
       )}
+      {(a.id === 'worry' || a.id === 'nature-sound') && (
+        <Link href="/peaceful/let-go" className="inline-block mb-3 ms-3 text-calm-600 font-semibold underline">{tr({ ps: 'اندېښنه لرې ته پرېږدئ', ur: 'پریشانی کو دور جانے دیں', en: 'Let a worry drift away' })}</Link>
+      )}
       {(a.id === 'worry' || a.id === 'three-good' || a.id === 'goal') && (
         <Link href="/journal" className="inline-block mb-3 ms-3 text-calm-600 font-semibold underline">{tr({ ps: 'په ډایري کې ولیکئ', ur: 'جرنل میں لکھیں', en: 'Write in your journal' })}</Link>
       )}

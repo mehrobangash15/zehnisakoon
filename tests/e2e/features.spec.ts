@@ -122,7 +122,12 @@ test('breathing: start, pause, resume, stop, finish, mute', async ({ page }) => 
   // Full session runs to the end and counts for the garden
   await page.getByTestId('breath-start').click();
   await page.clock.runFor(121_000);
-  await expect(page.locator('main [role="status"]')).toBeVisible();
+  // Well-done popup over the finished exercise, which stays on screen
+  await expect(page.getByTestId('breath-done')).toBeVisible();
+  await expect(time).toHaveText('0:00');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('breath-done')).toHaveCount(0);
+  await expect(time).toBeVisible();
   expect((await store(page, 'zs-activity'))[0].kind).toBe('breathing');
 });
 
@@ -148,7 +153,14 @@ test('memory match: mismatch flips back, cards lock, all pairs completes', async
     await cards.nth(j).click();
     await expect(cards.nth(j)).toHaveAttribute('data-matched', 'true');
   }
+  // Congratulations pop up OVER the finished board, which stays on screen
   await expect(page.getByTestId('memory-won')).toBeVisible();
+  await expect(page.getByTestId('memory-won')).toHaveAttribute('role', 'dialog');
+  await expect(cards).toHaveCount(faces.length);
+  await expect(cards.first()).toHaveAttribute('data-matched', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('memory-won')).toHaveCount(0);
+  await expect(cards.first()).toBeVisible();
 });
 
 test('puzzle: pieces swap, picture is not mirrored in RTL, completes', async ({ page }) => {
@@ -167,6 +179,13 @@ test('puzzle: pieces swap, picture is not mirrored in RTL, completes', async ({ 
     await pieces.nth(from).click();
   }
   await expect(page.getByTestId('puzzle-solved')).toBeVisible();
+  // The completed picture stays visible behind the popup
+  await expect(page.getByTestId('puzzle-grid')).toBeVisible();
+  const done = await pieces.evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-piece'))));
+  expect(done).toEqual([...done.keys()]);
+  await page.getByTestId('puzzle-solved').getByRole('button', { name: /./ }).first().click(); // close (X)
+  await expect(page.getByTestId('puzzle-solved')).toHaveCount(0);
+  await expect(page.getByTestId('puzzle-grid')).toBeVisible();
   await page.getByTestId('puzzle-shuffle').click();
   await expect(page.getByTestId('puzzle-solved')).toHaveCount(0);
 });
@@ -179,6 +198,11 @@ test.describe('focus challenge', () => {
     const half = (await spots.count()) / 2;
     for (let i = 0; i < half; i++) await spots.nth(i).dispatchEvent('click');
     await expect(page.getByTestId('focus-won')).toBeVisible();
+    // The finished pictures stay on screen behind the popup
+    await expect(page.getByTestId('focus-board').locator('svg').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('focus-won')).toHaveCount(0);
+    await expect(page.getByTestId('focus-board')).toBeVisible();
   });
 
   test('find the object and odd colour out, with feedback for a wrong tap', async ({ page }) => {
@@ -475,6 +499,26 @@ test('nature sounds never autoplay and start/stop on tap', async ({ page }) => {
   await expect(page.getByTestId('sound-river')).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('nature sounds are real recordings that load, decode and loop', async ({ page }) => {
+  await page.goto('/peaceful');
+  await expect(page.getByTestId('sound-credits')).toBeVisible();
+  const resp = page.waitForResponse((r) => r.url().endsWith('/sounds/rain.mp3'));
+  await page.getByTestId('sound-rain').click();
+  expect((await resp).status()).toBe(200);
+  await expect(page.getByTestId('sound-failed')).toHaveCount(0);
+  await expect(page.getByTestId('sound-rain')).toHaveAttribute('aria-pressed', 'true');
+  const info = await page.evaluate(async () => {
+    const ctx = new OfflineAudioContext(2, 44100, 44100);
+    const out: Record<string, number> = {};
+    for (const k of ['rain', 'river', 'wind', 'birds']) {
+      const buf = await ctx.decodeAudioData(await (await fetch(`/sounds/${k}.mp3`)).arrayBuffer());
+      out[k] = buf.duration;
+    }
+    return out;
+  });
+  for (const [k, d] of Object.entries(info)) expect(d, k).toBeGreaterThan(10);
+});
+
 test('delete all my data removes everything except the language', async ({ page }) => {
   await page.goto('/');
   await ready(page);
@@ -497,4 +541,103 @@ test('reduced motion turns animations off', async ({ page }) => {
   }
   const reveal = page.locator('.reveal').last();
   await expect(reveal).toHaveCSS('opacity', '1');
+});
+
+test('delete all my data: every stored item is gone and the dashboard shows nothing', async ({ page }) => {
+  await page.goto('/');
+  await ready(page);
+  await page.getByTestId('mood-4').click();
+  await page.getByTestId('mood-save').click();
+  // Fill every kind of record the app can keep
+  await page.evaluate(() => {
+    const day = new Date().toISOString().slice(0, 10);
+    const acts = Array.from({ length: 21 }, (_, i) => ({ kind: ['relax', 'focus', 'puzzle'][i % 3], day, ts: new Date().toISOString() }));
+    localStorage.setItem('zs-activity', JSON.stringify(acts));
+    for (const k of ['zs-journal', 'zs-letters', 'zs-daily', 'zs-garden', 'zs-games', 'zs-reminders', 'zs-control', 'zs-prepare', 'zs-district', 'zs-journal-lock']) localStorage.setItem(k, '{"x":1}');
+    sessionStorage.setItem('zs-session-test', '1');
+  });
+  await page.goto('/mood');
+  await ready(page);
+  await expect(page.getByText(/\(21\)|\(۲۱\)/).first()).toBeVisible();
+  await page.goto('/privacy');
+  await page.getByTestId('delete-all').click();
+  await page.getByTestId('delete-all-yes').click();
+  const left = await page.evaluate(() => ({
+    local: Object.keys(localStorage).filter((k) => k.startsWith('zs-')),
+    session: Object.keys(sessionStorage).filter((k) => k.startsWith('zs-')),
+  }));
+  expect(left.local).toEqual(['zs-lang']);
+  expect(left.session).toEqual([]);
+  await page.goto('/mood');
+  await ready(page);
+  await expect(page.getByTestId('acts-clear')).toHaveCount(0);
+  await expect(page.locator('main li.rounded-full')).toHaveCount(0);
+});
+
+test('mood page: activity history can be cleared on its own, garden kept', async ({ page }) => {
+  await page.goto('/');
+  await ready(page);
+  await page.evaluate(() => {
+    const day = new Date().toISOString().slice(0, 10);
+    localStorage.setItem('zs-activity', JSON.stringify([{ kind: 'focus', day, ts: new Date().toISOString() }]));
+    localStorage.setItem('zs-garden', JSON.stringify({ drops: 1, watered: 4, earned: {} }));
+  });
+  await page.goto('/mood');
+  await ready(page);
+  await page.getByTestId('acts-clear').click();
+  await page.getByTestId('acts-clear-yes').click();
+  await expect(page.getByTestId('acts-clear')).toHaveCount(0);
+  const s = await page.evaluate(() => ({ a: localStorage.getItem('zs-activity'), g: JSON.parse(localStorage.getItem('zs-garden') || '{}') }));
+  expect(s.a).toBe('[]');
+  expect(s.g.watered).toBe(4);
+});
+
+test('grounding 5-4-3-2-1 says clearly that no writing is needed', async ({ page }) => {
+  await page.goto('/exercises#grounding');
+  await expect(page.getByTestId('ground-no-writing')).toBeVisible();
+  await page.getByTestId('ground-start').click();
+  await expect(page.getByTestId('ground-step-note')).toBeVisible();
+  await expect(page.locator('main textarea, main input[type="text"]')).toHaveCount(0);
+  await page.goto('/peaceful');
+  await page.getByRole('button', { name: /5-4-3-2-1|۵-۴-۳-۲-۱/ }).click();
+  await expect(page.getByTestId('guided-note')).toBeVisible();
+});
+
+test('let a worry drift away: runs for a minute, never stores the worry', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/peaceful');
+  await page.getByTestId('letgo-link').click();
+  await expect(page).toHaveURL(/\/peaceful\/let-go\/?$/);
+  await expect(page.getByTestId('letgo-privacy')).toBeVisible();
+  const secret = 'zz-private-worry-4821';
+  await page.getByTestId('letgo-text').fill(secret);
+  await page.getByTestId('letgo-start').click();
+  await expect(page.getByTestId('letgo-orb')).toContainText(secret);
+  await page.clock.runFor(15000);
+  await expect(page.getByTestId('letgo-line')).not.toBeEmpty();
+  await page.clock.runFor(47000);
+  await expect(page.getByTestId('letgo-done')).toBeVisible();
+  await expect(page.getByText(secret)).toHaveCount(0);
+  const dump = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + location.href + document.cookie);
+  expect(dump).not.toContain(secret);
+  const acts = await store(page, 'zs-activity');
+  expect(acts[0].kind).toBe('relax');
+  // "Keep it in my mind" needs no typing at all
+  await page.getByTestId('letgo-again').click();
+  await page.getByTestId('letgo-mode-mind').click();
+  await expect(page.getByTestId('letgo-text')).toHaveCount(0);
+  await expect(page.getByTestId('letgo-mind-note')).toBeVisible();
+  await page.getByTestId('letgo-start').click();
+  await page.getByTestId('letgo-stop').click();
+  await expect(page.getByTestId('letgo-intro')).toBeVisible();
+});
+
+test('let a worry drift away: with reduced motion the light fades instead of moving', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
+  await page.goto('/peaceful/let-go');
+  await page.getByTestId('letgo-start').click();
+  await page.clock.runFor(20000);
+  const t = await page.getByTestId('letgo-orb').evaluate((e) => getComputedStyle(e).transform);
+  expect(t).toBe('none');
 });

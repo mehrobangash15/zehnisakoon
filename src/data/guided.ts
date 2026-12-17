@@ -1,7 +1,14 @@
 import type { L } from '@/lib/LanguageContext';
 
 // Short guided practices. Each step is shown for `secs` seconds (the user can also move on).
-export type Guided = { id: string; title: L; intro: L; steps: { text: L; secs: number }[] };
+// `note` is shown during every step, for practices where people may think they must write something down.
+export type Guided = { id: string; title: L; intro: L; note?: L; steps: { text: L; secs: number }[] };
+
+export const NO_WRITING_NOTE: L = {
+  ps: 'لیکلو ته اړتیا نشته. هر شی په زړه کې ونومئ، یا یې ورو په ژبه ووایاست.',
+  ur: 'لکھنے کی ضرورت نہیں۔ ہر چیز کا نام دل میں لیں، یا آہستہ سے زبان سے کہیں۔',
+  en: 'No writing needed. Name each thing silently in your mind, or say it softly out loud.',
+};
 
 export const GUIDED: Guided[] = [
   {
@@ -44,6 +51,7 @@ export const GUIDED: Guided[] = [
     id: 'ground',
     title: { ps: 'ځمکې ته ستنېدل (۵-۴-۳-۲-۱)', ur: 'حال میں واپسی (۵-۴-۳-۲-۱)', en: 'Grounding (5-4-3-2-1)' },
     intro: { ps: 'کله چې ذهن ډېر ګړندی وي، دا تمرین تاسو اوسنۍ شېبې ته راولي.', ur: 'جب ذہن بہت تیز چل رہا ہو، یہ مشق آپ کو موجودہ لمحے میں لاتی ہے۔', en: 'When your mind is racing, this brings you back to the present moment.' },
+    note: NO_WRITING_NOTE,
     steps: [
       { secs: 30, text: { ps: 'پنځه شیان ونومئ چې یې وینئ.', ur: 'پانچ چیزوں کے نام لیں جو آپ دیکھ رہے ہیں۔', en: 'Name five things you can see.' } },
       { secs: 25, text: { ps: 'څلور شیان چې یې لمس کولی شئ.', ur: 'چار چیزیں جنہیں آپ چھو سکتے ہیں۔', en: 'Four things you can touch.' } },

@@ -5,6 +5,7 @@ import { useLanguage, L } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 import Choice from '@/components/games/Choice';
 import GameNote from '@/components/games/GameNote';
+import WinPopup from '@/components/games/WinPopup';
 import { pick, shuffle } from '@/lib/random';
 import { logActivity } from '@/lib/activity';
 
@@ -31,12 +32,14 @@ export default function MemoryMatch() {
   const [open, setOpen] = useState<number[]>([]);
   const [moves, setMoves] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [popup, setPopup] = useState(false);
 
   function newGame() {
     const faces = pick(THEMES[theme].items, LEVELS[level]);
     setCards(shuffle([...faces, ...faces]).map((face, id) => ({ id, face, matched: false })));
     setOpen([]);
     setMoves(0);
+    setPopup(false);
     setPlaying(true);
   }
 
@@ -57,7 +60,7 @@ export default function MemoryMatch() {
   }
 
   const won = playing && cards.length > 0 && cards.every((c) => c.matched);
-  useEffect(() => { if (won) logActivity('memory'); }, [won]);
+  useEffect(() => { if (won) { logActivity('memory'); setPopup(true); } }, [won]);
 
   const cols = level === 'hard' ? 'grid-cols-4 sm:grid-cols-6' : 'grid-cols-4';
 
@@ -101,13 +104,23 @@ export default function MemoryMatch() {
             })}
           </div>
           <p className="text-sm text-gray-500 mt-3">{tr({ ps: `هڅې: ${moves}`, ur: `باریاں: ${moves}`, en: `Turns: ${moves}` })}</p>
-          {won && (
-            <div className="glass-card rounded-3xl p-5 mt-4 text-center pop-in" role="status" data-testid="memory-won">
-              <p className="text-xl font-bold text-ocean-700 mb-1">{tr({ ps: 'ټولې جوړې مو وموندلې!', ur: 'آپ نے تمام جوڑے ڈھونڈ لیے!', en: 'You found every pair!' })}</p>
-              <p className="text-gray-600 mb-3">{tr({ ps: 'ستاسو باغ ته یو څاڅکی اوبه ورزیاتې شوې.', ur: 'آپ کے باغ کے لیے پانی کا ایک قطرہ مل گیا۔', en: 'Your garden earned a water drop.' })}</p>
-              <button onClick={newGame} className="bg-ocean-700 text-white rounded-full px-6 py-3 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Play again' })}</button>
+          {won && !popup && (
+            <div className="glass-card rounded-2xl p-4 mt-4 flex flex-wrap items-center gap-2" role="status">
+              <p className="font-bold text-ocean-700 me-auto">{tr({ ps: 'ټولې جوړې مو وموندلې!', ur: 'آپ نے تمام جوڑے ڈھونڈ لیے!', en: 'You found every pair!' })}</p>
+              <button onClick={newGame} className="btn btn-primary">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Play again' })}</button>
             </div>
           )}
+          {/* The finished board stays on screen behind the congratulations */}
+          <WinPopup
+            open={won && popup}
+            testId="memory-won"
+            onClose={() => setPopup(false)}
+            title={tr({ ps: 'ټولې جوړې مو وموندلې!', ur: 'آپ نے تمام جوڑے ڈھونڈ لیے!', en: 'You found every pair!' })}
+            message={`${tr({ ps: `هڅې: ${moves}`, ur: `باریاں: ${moves}`, en: `Turns: ${moves}` })} · ${tr({ ps: 'ستاسو باغ ته یو څاڅکی اوبه ورزیاتې شوې.', ur: 'آپ کے باغ کے لیے پانی کا ایک قطرہ مل گیا۔', en: 'Your garden earned a water drop.' })}`}
+          >
+            <button onClick={newGame} className="bg-ocean-700 text-white rounded-full px-6 py-3 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Play again' })}</button>
+            <button onClick={() => { setPopup(false); setPlaying(false); }} className="bg-white border border-[#e4e6dd] text-ocean-700 rounded-full px-6 py-3 font-bold">{tr({ ps: 'ترتیبات', ur: 'سیٹنگز', en: 'Settings' })}</button>
+          </WinPopup>
           <button onClick={() => setPlaying(false)} className="mt-4 text-calm-600 font-semibold">{tr({ ps: 'ترتیبات', ur: 'سیٹنگز', en: 'Settings' })}</button>
         </>
       )}
