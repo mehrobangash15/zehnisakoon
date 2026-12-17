@@ -5,6 +5,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 import Choice from '@/components/games/Choice';
 import GameNote from '@/components/games/GameNote';
+import WinPopup from '@/components/games/WinPopup';
 import { LANDSCAPES, svgUrl } from '@/data/landscapes';
 import { shuffle } from '@/lib/random';
 import { logActivity } from '@/lib/activity';
@@ -19,6 +20,7 @@ export default function PeacefulPuzzle() {
   const [order, setOrder] = useState<number[]>([]);
   const [sel, setSel] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);
+  const [popup, setPopup] = useState(false);
   const scene = LANDSCAPES.find((l) => l.id === sceneId)!;
   const bg = svgUrl(scene.svg);
 
@@ -39,7 +41,7 @@ export default function PeacefulPuzzle() {
   }
 
   const solved = order.length > 0 && order.every((v, i) => v === i);
-  useEffect(() => { if (solved) logActivity('puzzle'); }, [solved]);
+  useEffect(() => { if (solved) { logActivity('puzzle'); setPopup(true); } }, [solved]);
 
   return (
     <div className="max-w-2xl mx-auto px-5 py-6" dir={dir}>
@@ -95,12 +97,20 @@ export default function PeacefulPuzzle() {
             <button data-testid="puzzle-shuffle" onClick={start} className="bg-white border border-[#e4e6dd] text-ocean-700 rounded-2xl px-4 py-2 font-semibold">{tr({ ps: 'بیا ګډوډ کړئ', ur: 'دوبارہ ملائیں', en: 'Shuffle again' })}</button>
             <button onClick={() => setOrder([])} className="bg-white border border-[#e4e6dd] text-ocean-700 rounded-2xl px-4 py-2 font-semibold">{tr({ ps: 'بل انځور', ur: 'دوسری تصویر', en: 'Another picture' })}</button>
           </div>
-          {solved && (
-            <div className="glass-card rounded-3xl p-5 mt-4 text-center pop-in" role="status" data-testid="puzzle-solved">
-              <p className="text-xl font-bold text-ocean-700 mb-1">{tr({ ps: 'ښکلی! انځور بشپړ شو.', ur: 'خوبصورت! تصویر مکمل ہو گئی۔', en: 'Beautiful! The picture is complete.' })}</p>
-              <p className="text-gray-600">{tr(scene.name)} · {tr({ ps: 'ستاسو باغ ته یو څاڅکی اوبه.', ur: 'آپ کے باغ کے لیے ایک قطرہ۔', en: 'A water drop for your garden.' })}</p>
-            </div>
+          {solved && !popup && (
+            <p className="mt-4 font-bold text-ocean-700" role="status">{tr({ ps: 'ښکلی! انځور بشپړ شو.', ur: 'خوبصورت! تصویر مکمل ہو گئی۔', en: 'Beautiful! The picture is complete.' })}</p>
           )}
+          {/* The finished picture stays on screen behind the congratulations */}
+          <WinPopup
+            open={solved && popup}
+            testId="puzzle-solved"
+            onClose={() => setPopup(false)}
+            title={tr({ ps: 'ښکلی! انځور بشپړ شو.', ur: 'خوبصورت! تصویر مکمل ہو گئی۔', en: 'Beautiful! The picture is complete.' })}
+            message={`${tr(scene.name)} · ${tr({ ps: 'ستاسو باغ ته یو څاڅکی اوبه.', ur: 'آپ کے باغ کے لیے ایک قطرہ۔', en: 'A water drop for your garden.' })}`}
+          >
+            <button onClick={() => { setPopup(false); start(); }} className="bg-ocean-700 text-white rounded-full px-6 py-3 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Play again' })}</button>
+            <button onClick={() => { setPopup(false); setOrder([]); }} className="bg-white border border-[#e4e6dd] text-ocean-700 rounded-full px-6 py-3 font-bold">{tr({ ps: 'بل انځور', ur: 'دوسری تصویر', en: 'Another picture' })}</button>
+          </WinPopup>
         </>
       )}
       <GameNote />

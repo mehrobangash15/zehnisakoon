@@ -6,6 +6,7 @@ import PageHeader from '@/components/PageHeader';
 import ReviewNotice from '@/components/ReviewNotice';
 import { logActivity } from '@/lib/activity';
 import { L } from '@/lib/LanguageContext';
+import { NO_WRITING_NOTE } from '@/data/guided';
 
 type Exercise = 'breathing' | 'grounding' | 'muscle' | 'thinking';
 
@@ -250,6 +251,7 @@ function GroundingExercise({ onBack }: { onBack: () => void }) {
             ur: 'جب خیالات یا جذبات بہت زیادہ ہو جائیں تو یہ مشق کچھ لوگوں کو اپنے اردگرد سے دوبارہ جڑنے میں مدد دے سکتی ہے۔ یہ ڈر کو ختم نہیں کرتی، لیکن تھوڑی گنجائش دے سکتی ہے۔ اپنے وقت پر کریں؛ کوئی جلدی نہیں۔',
             en: 'When thoughts or feelings get overwhelming, this exercise may help some people reconnect with their surroundings. It will not make fear disappear, but it can give a little space. Go at your own pace; there is no rush.',
           })}</p>
+          <p data-testid="ground-no-writing" className="text-calm-700 bg-[#edf3eb] rounded-xl px-3 py-2 mb-4 text-sm">{tr(NO_WRITING_NOTE)}</p>
           <button data-testid="ground-start" onClick={() => setStep(0)} className={BTN}>{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Begin' })}</button>
         </div>
       )}
@@ -258,7 +260,8 @@ function GroundingExercise({ onBack }: { onBack: () => void }) {
         <div className="mt-4 text-center animate-fade-in" key={step}>
           <div className="text-7xl font-bold text-ocean-700 mb-4" aria-hidden="true">{steps[step].count}</div>
           <p className="text-xl leading-relaxed text-gray-700 mb-2 px-2" aria-live="polite" data-testid="ground-step">{tr(steps[step].label)}</p>
-          <p className="text-sm text-gray-500 mb-6 px-2">{tr(steps[step].alt)}</p>
+          <p className="text-sm text-gray-500 mb-3 px-2">{tr(steps[step].alt)}</p>
+          <p className="text-sm text-calm-700 mb-6 px-2" data-testid="ground-step-note">{tr(NO_WRITING_NOTE)}</p>
           <div className="flex justify-center gap-2 mb-8" aria-hidden="true">
             {steps.map((_, i) => <div key={i} className={`h-2 rounded-full transition-all duration-300 ${i <= step ? 'w-8 bg-calm-600' : 'w-2 bg-gray-200'}`} />)}
           </div>

@@ -5,6 +5,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import PageHeader from '@/components/PageHeader';
 import Choice from '@/components/games/Choice';
 import GameNote from '@/components/games/GameNote';
+import WinPopup from '@/components/games/WinPopup';
 import { pick, shuffle } from '@/lib/random';
 import { logActivity } from '@/lib/activity';
 
@@ -199,8 +200,14 @@ export default function FocusChallenge() {
   const [level, setLevel] = useState<Level>(1);
   const [playing, setPlaying] = useState(0); // key to restart
   const [won, setWon] = useState(false);
+  const [popup, setPopup] = useState(false);
 
-  function win() { setWon(true); logActivity('focus'); }
+  function win() { setWon(true); setPopup(true); logActivity('focus'); }
+  function again() { setWon(false); setPopup(false); setPlaying((p) => p + 1); }
+  function otherGame() { setWon(false); setPopup(false); setPlaying(0); }
+
+  const againLabel = tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Again' });
+  const otherLabel = tr({ ps: 'بله لوبه', ur: 'دوسرا کھیل', en: 'Other game' });
 
   return (
     <div className="max-w-2xl mx-auto px-5 py-6" dir={dir}>
@@ -221,21 +228,33 @@ export default function FocusChallenge() {
           <p className="text-sm text-gray-500 mb-4">{tr({ ps: 'لنډه لوبه، شاوخوا یوه دوه دقیقې. هېڅ ساعت نشته.', ur: 'مختصر کھیل، تقریباً ایک دو منٹ۔ کوئی گھڑی نہیں۔', en: 'A short game, about a minute or two. No clock.' })}</p>
           <button data-testid="focus-start" onClick={() => { setWon(false); setPlaying((p) => p + 1); }} className="w-full bg-ocean-700 hover:bg-ocean-800 text-white py-4 rounded-full text-lg font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'پیل', ur: 'شروع کریں', en: 'Start' })}</button>
         </div>
-      ) : won ? (
-        <div className="glass-card rounded-3xl p-6 text-center pop-in" role="status" data-testid="focus-won">
-          <p className="text-2xl font-bold text-ocean-700 mb-2">{tr({ ps: 'ډېر ښه تمرکز!', ur: 'زبردست توجہ!', en: 'Great focus!' })}</p>
-          <p className="text-gray-600 mb-4">{tr({ ps: 'ستاسو باغ ته یو څاڅکی اوبه ورزیاتې شوې.', ur: 'آپ کے باغ کے لیے پانی کا ایک قطرہ مل گیا۔', en: 'Your garden earned a water drop.' })}</p>
-          <div className="flex justify-center gap-2">
-            <button onClick={() => { setWon(false); setPlaying((p) => p + 1); }} className="bg-ocean-700 text-white rounded-full px-6 py-3 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{tr({ ps: 'بیا', ur: 'دوبارہ', en: 'Again' })}</button>
-            <button onClick={() => setPlaying(0)} className="bg-white border border-[#e4e6dd] text-ocean-700 rounded-full px-6 py-3 font-bold">{tr({ ps: 'بله لوبه', ur: 'دوسرا کھیل', en: 'Other game' })}</button>
-          </div>
-        </div>
       ) : (
         <div key={playing}>
-          {mode === 'diff' && <Differences level={level} onWin={win} />}
-          {mode === 'find' && <FindObject level={level} onWin={win} />}
-          {mode === 'odd' && <OddOneOut level={level} onWin={win} />}
-          <button onClick={() => setPlaying(0)} className="mt-4 text-calm-600 font-semibold">{tr({ ps: 'ترتیبات', ur: 'سیٹنگز', en: 'Settings' })}</button>
+          {/* The finished board stays visible behind the congratulations; it no longer reacts to taps */}
+          <div inert={won} className={won ? 'pointer-events-none' : ''} data-testid="focus-board">
+            {mode === 'diff' && <Differences level={level} onWin={win} />}
+            {mode === 'find' && <FindObject level={level} onWin={win} />}
+            {mode === 'odd' && <OddOneOut level={level} onWin={win} />}
+          </div>
+          {won && !popup ? (
+            <div className="glass-card rounded-2xl p-4 mt-4 flex flex-wrap items-center gap-2" role="status">
+              <p className="font-bold text-ocean-700 me-auto">{tr({ ps: 'ډېر ښه تمرکز!', ur: 'زبردست توجہ!', en: 'Great focus!' })}</p>
+              <button onClick={again} className="btn btn-primary">{againLabel}</button>
+              <button onClick={otherGame} className="btn btn-soft">{otherLabel}</button>
+            </div>
+          ) : (
+            <button onClick={() => setPlaying(0)} className="mt-4 text-calm-600 font-semibold">{tr({ ps: 'ترتیبات', ur: 'سیٹنگز', en: 'Settings' })}</button>
+          )}
+          <WinPopup
+            open={popup}
+            testId="focus-won"
+            onClose={() => setPopup(false)}
+            title={tr({ ps: 'ډېر ښه تمرکز!', ur: 'زبردست توجہ!', en: 'Great focus!' })}
+            message={tr({ ps: 'ستاسو باغ ته یو څاڅکی اوبه ورزیاتې شوې.', ur: 'آپ کے باغ کے لیے پانی کا ایک قطرہ مل گیا۔', en: 'Your garden earned a water drop.' })}
+          >
+            <button onClick={again} className="bg-ocean-700 text-white rounded-full px-6 py-3 font-bold shadow-[0_10px_24px_-12px_rgba(36,92,72,.7)]">{againLabel}</button>
+            <button onClick={otherGame} className="bg-white border border-[#e4e6dd] text-ocean-700 rounded-full px-6 py-3 font-bold">{otherLabel}</button>
+          </WinPopup>
         </div>
       )}
       <GameNote />
