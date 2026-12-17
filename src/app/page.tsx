@@ -24,7 +24,7 @@ const MORE: TileItem[] = [
   { href: '/directory', icon: 'map', title: { ps: 'د ولسوالۍ خدمتونه', ur: 'ضلعی سروسز', en: 'Local KP services' }, desc: { ps: 'یوازې تصدیق شوي روغتونونه', ur: 'صرف تصدیق شدہ ہسپتال', en: 'Verified hospitals only' } },
   { href: '/healing', icon: 'path', title: { ps: 'غم او رغېدل', ur: 'غم اور شفا', en: 'Grief and healing' }, desc: { ps: 'غم، شخصي ډایري او نه لېږل شوي لیکونه', ur: 'غم، ذاتی جرنل اور نہ بھیجے گئے خط', en: 'Grief support, a private journal, unsent letters' } },
   { href: '/prepare', icon: 'clipboard', title: { ps: 'ډاکټر ته د تګ چمتووالی', ur: 'ڈاکٹر کے پاس جانے کی تیاری', en: 'Prepare for a doctor’s visit' }, desc: { ps: 'خپل یادښتونه ولیکئ او چاپ یې کړئ', ur: 'اپنے نوٹس لکھیں اور پرنٹ کریں', en: 'Write your notes and print them' } },
-  { href: '/professional', icon: 'user', title: { ps: 'مسلکي مرسته', ur: 'پیشہ ورانہ مدد', en: 'Professional help' }, desc: { ps: 'ژر راځي. خپله علاقه ثبت کړئ.', ur: 'جلد آ رہا ہے۔ اپنی دلچسپی درج کریں۔', en: 'Coming soon. Register your interest.' }, badge: { ps: 'ژر راځي', ur: 'جلد آ رہا ہے', en: 'Coming soon' } },
+  { href: '/professional', icon: 'user', title: { ps: 'مسلکي مرسته', ur: 'پیشہ ورانہ مدد', en: 'Professional help' }, desc: { ps: 'ژر راځي. تر هغه وخته نورې لارې دلته دي.', ur: 'جلد آ رہا ہے۔ تب تک دیگر راستے یہاں۔', en: 'Coming soon. Other routes here meanwhile.' }, badge: { ps: 'ژر راځي', ur: 'جلد آ رہا ہے', en: 'Coming soon' } },
 ];
 
 const READS = ['everyday-stress', 'healthy-sleep', 'understanding-grief'];

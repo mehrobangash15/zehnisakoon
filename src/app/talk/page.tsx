@@ -13,7 +13,7 @@ export default function TalkHub() {
       items={[
         { href: '/journal', icon: 'pen', title: { ps: 'شخصي ډایري', ur: 'ذاتی جرنل', en: 'Private journal' }, desc: { ps: 'یوازې ستاسو په ټیلیفون کې، د PIN قلف سره', ur: 'صرف آپ کے فون پر، PIN لاک کے ساتھ', en: 'Only on your phone, with an optional PIN lock' } },
         { href: '/talk/listener', icon: 'headphones', title: { ps: 'روزل شوی اورېدونکی', ur: 'تربیت یافتہ سننے والا', en: 'Trained listener' }, desc: { ps: 'لا فعال نه دی', ur: 'ابھی فعال نہیں', en: 'Not active yet' }, badge: { ps: 'ژر', ur: 'جلد', en: 'Soon' } },
-        { href: '/professional', icon: 'user', title: { ps: 'مسلکي مرسته', ur: 'پیشہ ورانہ مدد', en: 'Professional help' }, desc: { ps: 'ژر راځي. علاقه ثبت کړئ، او تر هغه وخته مرسته چېرته ومومئ', ur: 'جلد آ رہا ہے۔ دلچسپی درج کریں، اور تب تک مدد کہاں ملے', en: 'Coming soon. Register your interest, and where to get help meanwhile' } },
+        { href: '/professional', icon: 'user', title: { ps: 'مسلکي مرسته', ur: 'پیشہ ورانہ مدد', en: 'Professional help' }, desc: { ps: 'ژر راځي. تر هغه وخته مرسته چېرته ومومئ', ur: 'جلد آ رہا ہے۔ تب تک مدد کہاں ملے', en: 'Coming soon. Where to get help meanwhile' } },
         { href: '/crisis', icon: 'phone', tone: 'emergency', title: { ps: 'اوس مرسته', ur: 'ابھی مدد', en: 'Help right now' }, desc: { ps: 'تصدیق شوي شمېرې', ur: 'تصدیق شدہ نمبر', en: 'Checked helpline numbers' } },
       ]}
     />
