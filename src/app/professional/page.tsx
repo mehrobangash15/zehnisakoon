@@ -6,6 +6,7 @@ import PageHeader from '@/components/PageHeader';
 import Icon from '@/components/Icon';
 import ProfessionalList from '@/components/ProfessionalList';
 import { PROFESSIONALS } from '@/data/professionals';
+import InterestForm from '@/components/InterestForm';
 
 const PLANNED: { icon: string; title: L; desc: L }[] = [
   {
@@ -39,18 +40,20 @@ export default function ProfessionalPage() {
 
       <ProfessionalList />
       {PROFESSIONALS.length === 0 && (
-      <div className="rounded-3xl bg-sunset-50 border border-sunset-200 p-5 mb-6">
-        <h2 className="text-lg font-bold text-ocean-700 mb-1">
-          {tr({ ps: 'دا خدمت لا جوړېږي', ur: 'یہ سروس ابھی تیار ہو رہی ہے', en: 'This service is still being developed' })}
+      <section className="rounded-3xl bg-[#edf3eb] border border-[#cfe0cb] p-5 mb-6" data-testid="coming-soon">
+        <p className="inline-block rounded-full bg-ocean-700 text-white text-sm font-bold px-3 py-1 mb-2">{tr({ ps: 'ژر راځي', ur: 'جلد آ رہا ہے', en: 'Coming soon' })}</p>
+        <h2 className="text-xl font-bold text-ocean-700 mb-1">
+          {tr({ ps: 'خپله علاقه ثبت کړئ', ur: 'اپنی دلچسپی درج کریں', en: 'Register your interest' })}
         </h2>
-        <p className="text-gray-700 leading-relaxed">
+        <p className="text-gray-700 leading-relaxed mb-4">
           {tr({
-            ps: 'تر اوسه هیڅ ماهر نه دی لیست شوی او ملاقاتونه نه شي بوک کېدای. موږ به یوازې هغه ماهران اضافه کړو چې اسناد یې تصدیق شوي وي. فیسونه به یوازې هغه وخت وښودل شي چې تایید شي.',
-            ur: 'ابھی کوئی ماہر درج نہیں ہے اور ملاقات بُک نہیں ہو سکتی۔ ہم صرف ان ماہرین کو شامل کریں گے جن کی اسناد کی تصدیق ہو چکی ہو۔ فیس صرف تصدیق کے بعد دکھائی جائے گی۔',
-            en: 'No professionals are listed yet and appointments cannot be booked. We will only add professionals whose credentials have been verified. Fees will only be shown once they are confirmed.',
+            ps: 'موږ له تصدیق شویو رواني پوهانو او رواني ډاکټرانو سره د خبرو خدمت جوړوو. خپل معلومات پرېږدئ او کله چې پیل شي، خبر به مو کړو. تر اوسه هېڅ ماهر نه دی لیست شوی او ملاقاتونه نه شي بوک کېدای.',
+            ur: 'ہم تصدیق شدہ سائیکالوجسٹ اور سائیکاٹرسٹ سے بات کرنے کی سروس بنا رہے ہیں۔ اپنی تفصیل چھوڑیں، سروس شروع ہونے پر ہم آپ کو بتائیں گے۔ ابھی کوئی ماہر درج نہیں اور ملاقات بُک نہیں ہو سکتی۔',
+            en: 'We are building a service to talk with verified psychologists and psychiatrists. Leave your details and we will let you know when it opens. No professionals are listed yet and appointments cannot be booked.',
           })}
         </p>
-      </div>
+        <InterestForm />
+      </section>
       )}
 
       <h2 className="text-lg font-bold text-ocean-700 mb-3">
@@ -98,9 +101,9 @@ export default function ProfessionalPage() {
         </h2>
         <p className="text-sm text-gray-600 leading-relaxed">
           {tr({
-            ps: 'که تاسو رواني ډاکټر یا کلینیکي رواني پوه یاست او غواړئ یوځای شئ، نوم لیکنه لا نه ده پرانیستل شوې. د تصدیق پروسه (لکه د PMDC ثبت) به مخکې له مخکې اعلان شي.',
-            ur: 'اگر آپ سائیکاٹرسٹ یا کلینیکل سائیکالوجسٹ ہیں اور شامل ہونا چاہتے ہیں تو رجسٹریشن ابھی شروع نہیں ہوئی۔ تصدیق کا طریقہ (جیسے PMDC رجسٹریشن) پہلے سے بتایا جائے گا۔',
-            en: 'If you are a psychiatrist or clinical psychologist and would like to join, registration is not open yet. The verification process (such as PMDC registration) will be published first.',
+            ps: 'که تاسو رواني ډاکټر یا کلینیکي رواني پوه یاست او غواړئ یوځای شئ، پورته فورمه کې «زه رواني پوه یا رواني ډاکټر یم» وټاکئ. د تصدیق پروسه (لکه د PMDC ثبت) به مخکې له مخکې اعلان شي.',
+            ur: 'اگر آپ سائیکاٹرسٹ یا کلینیکل سائیکالوجسٹ ہیں اور شامل ہونا چاہتے ہیں تو اوپر فارم میں «میں سائیکالوجسٹ یا سائیکاٹرسٹ ہوں» چنیں۔ تصدیق کا طریقہ (جیسے PMDC رجسٹریشن) پہلے سے بتایا جائے گا۔',
+            en: 'If you are a psychiatrist or clinical psychologist and would like to join, choose “I am a psychologist or psychiatrist” in the form above. The verification process (such as PMDC registration) will be published first.',
           })}
         </p>
       </section>

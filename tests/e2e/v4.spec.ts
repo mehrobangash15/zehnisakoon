@@ -71,3 +71,21 @@ test('home page has mind games and the initiative section', async ({ page }) => 
   await expect(page.getByTestId('home-games').locator('a[href^="/games/"]')).toHaveCount(5);
   await expect(page.getByTestId('home-initiative').locator('a[href="/partners"]')).toBeVisible();
 });
+
+test('home page links to the journal only once', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('main a[href="/journal"], main a[href="/journal/"]')).toHaveCount(1);
+});
+
+test('professional support says "coming soon" with a register-interest form, never "in development"', async ({ page }) => {
+  await page.goto('/professional');
+  await expect(page.getByTestId('coming-soon')).toBeVisible();
+  await expect(page.getByTestId('interest-form')).toBeVisible();
+  await expect(page.getByTestId('interest-contact')).toHaveAttribute('required', '');
+  // Until a destination is connected the form never pretends to send
+  await expect(page.getByTestId('interest-submit')).toHaveCount(0);
+  await expect(page.getByTestId('interest-not-live')).toBeVisible();
+  await expect(page.locator('main')).not.toContainText(/In development|still being developed|زیرِ تیاری/);
+  await page.goto('/');
+  await expect(page.locator('main')).not.toContainText(/In development|زیرِ تیاری/);
+});
