@@ -31,12 +31,14 @@ for (const file of walk(OUT)) {
 const list = [...urls].sort();
 writeFileSync(join(OUT, 'precache.json'), JSON.stringify(list));
 const id = hash.digest('hex').slice(0, 12);
-// version.json: open pages compare it with their own version, so a phone
-// showing an older cached page is told a newer version exists (never cached).
-const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-writeFileSync(join(OUT, 'version.json'), JSON.stringify({ version: pkg.version, build: id }));
+// The list is written INTO sw.js (and also to precache.json for reference).
+// Vercel deploys only files it knows from public/ or the Next.js build, so a
+// new file added to out/ after the build (like precache.json) is not served
+// there; sw.js comes from public/ and is served with these changes.
 const swPath = join(OUT, 'sw.js');
-writeFileSync(swPath, readFileSync(swPath, 'utf8').replace('__BUILD_ID__', id));
+writeFileSync(swPath, readFileSync(swPath, 'utf8')
+  .replace('__BUILD_ID__', id)
+  .replace("'__PRECACHE_LIST__'", JSON.stringify(list)));
 const kb = list.reduce((n, u) => {
   try { return n + statSync(join(OUT, u === '/' ? 'index.html' : u.endsWith('.txt') || u.includes('.') ? u.slice(1) : u.slice(1) + '.html')).size; } catch { return n; }
 }, 0) / 1024;
